@@ -6,9 +6,9 @@ Es nuestro proyecto final de Web 3 en la USFQ (noviembre y diciembre de 2026).
 
 ## Integrantes
 
-- [Nombre Apellido]
-- [Nombre Apellido]
-- [Nombre Apellido]
+- Emilse Simbaña
+- Ariana Puerta
+- Violetta Delle-Donne
 
 ## Qué hay en el repositorio
 
