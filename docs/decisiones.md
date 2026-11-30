@@ -16,6 +16,10 @@ Formato: ID, fecha, decisión, por qué, estado. Lo nuevo va al final.
 | DE-07 | 2026-11-30 | TypeScript fijado en 6.0.x (el template de Vite trae 7.0, que typescript-eslint aún no soporta). Lint con ESLint 9 en vez de oxlint. | Que lint y typecheck corran hoy. | Firme |
 | DE-08 | 2026-11-30 | Rutas y menú se descubren con `import.meta.glob` desde `features/*/routes.tsx` y `features/*/nav.ts`. | Nadie edita un archivo compartido al sumar pantallas. | Firme |
 | DE-09 | 2026-11-30 | Locales: un JSON por carril en `app/src/i18n/locales/{es,en}/` (common, acceso, catalogo, reservas), español por defecto. | Cada dueña edita solo su archivo (RN-34). | Firme |
+| DE-10 | 2026-11-30 | `supabase/config.jsonc` en lugar de `config.toml`. | Es lo que genera `supabase init` con la CLI 3.x; misma información. | Firme |
+| DE-11 | 2026-11-30 | `npm run test` pasa por `app/scripts/vitest.mjs`, que pone en mayúscula la letra de unidad. | En Windows, con la terminal en `c:\` (VS Code), Vitest 5 carga su módulo dos veces y falla todo. | Firme |
+| DE-12 | 2026-11-30 | Pantallas admin Hoy y Solicitudes viven en `features/catalogo` (carril B). | Son la 2.ª tarea de B; consumen funciones de C. | Firme |
+| DE-13 | 2026-11-30 | Nombres en inglés de estados de unidad ("Available", "In use", "Maintenance", "Damaged", "Lost") y de cuenta: propuestos por el equipo, DESIGN.md no los define. | RN-34 pide todo traducido. | [PROVISIONAL] |
 
 ## Esquema de la base: pendiente de completar
 
