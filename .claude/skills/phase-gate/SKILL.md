@@ -21,7 +21,7 @@ No digas "listo" sin haber corrido cada punto y pegado la **salida real**. Si un
 - [ ] Nada fuera de alcance se coló.
 
 ## 3. Base de datos
-- [ ] Toda tabla nueva tiene `enable row level security` y políticas por rol (estudiante/admin con `es_admin()`).
+- [ ] Toda tabla nueva tiene `enable row level security` y políticas por rol (estudiante/admin con `is_admin()`).
 - [ ] Vistas nuevas con `security_invoker = true`.
 - [ ] Migración nueva (nunca editar una aplicada), nombre `YYYYMMDDHHMMSS_<carril>_<descripcion>.sql`, solo en el esquema del propio carril.
 - [ ] Si cambió el esquema: se pidió aplicar a la dueña del proyecto y luego `npm run db:types` (no editar `database.ts` a mano).

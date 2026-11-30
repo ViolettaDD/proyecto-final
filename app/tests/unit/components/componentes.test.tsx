@@ -9,12 +9,12 @@ import i18n from '../../../src/i18n'
 
 describe('EtiquetaEstado', () => {
   it('muestra el nombre exacto del estado, no solo color (RN-35)', () => {
-    render(<EtiquetaEstado estado="no_retirada" />)
+    render(<EtiquetaEstado estado="not_picked_up" />)
     expect(screen.getByText('No retirada')).toBeInTheDocument()
   })
   it('cambia de idioma completo', async () => {
     await i18n.changeLanguage('en')
-    render(<EtiquetaEstado estado="en_espera" />)
+    render(<EtiquetaEstado estado="pending" />)
     expect(screen.getByText('Pending')).toBeInTheDocument()
     await i18n.changeLanguage('es')
   })

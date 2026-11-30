@@ -17,18 +17,20 @@ Fuente: [docs/prd/prd.md](../../../docs/prd/prd.md) y [DESIGN.md](../../../DESIG
 - **Nota externa** (estudiante → admin, máx. 280) y **nota interna** (solo admin) [PROVISIONAL P-12].
 
 ## Estados de una reserva (RN-35) — 8, con estos nombres exactos
-| Valor SQL / TS | Español | Inglés | Pasa a |
-|---|---|---|---|
-| `en_espera` | En espera | Pending | aprobada, rechazada, cancelada |
-| `aprobada` | Aprobada | Approved | en_curso, cancelada, no_retirada |
-| `rechazada` | Rechazada | Declined | — (final; sin motivo, RN-18) |
-| `cancelada` | Cancelada | Cancelled | — (final) |
-| `no_retirada` | No retirada | Not picked up | — (final; 30 min sin retiro, RN-20) |
-| `en_curso` | En curso | In progress | finalizada, atrasada |
-| `atrasada` | Atrasada | Overdue | finalizada (y bloquea 14 días, RN-22) |
-| `finalizada` | Finalizada | Completed | — (final) |
+El esquema está en inglés (enum `reservation_status`); en pantalla se muestran los nombres de RN-35 vía i18n.
 
-- Fuente de código: `app/src/lib/estados.ts` (`TRANSICIONES`). La validación real vive en `cambiar_estado_solicitud` (carril C).
+| Valor SQL / TS | Pantalla (es) | Pantalla (en) | Pasa a |
+|---|---|---|---|
+| `pending` | En espera | Pending | approved, declined, cancelled |
+| `approved` | Aprobada | Approved | in_progress, cancelled, not_picked_up |
+| `declined` | Rechazada | Declined | — (final; sin motivo, RN-18) |
+| `cancelled` | Cancelada | Cancelled | — (final) |
+| `not_picked_up` | No retirada | Not picked up | — (final; 30 min sin retiro, RN-20) |
+| `in_progress` | En curso | In progress | completed, overdue |
+| `overdue` | Atrasada | Overdue | completed (y bloquea 14 días, RN-22) |
+| `completed` | Finalizada | Completed | — (final) |
+
+- Fuente de código: `app/src/lib/estados.ts` (`TRANSICIONES`). La validación real vive en `change_request_status` (carril C).
 - Cancelar: el estudiante hasta **1 h antes** del inicio de la primera cosa (RN-19, P-26); el admin siempre (RN-21).
 - Pestañas de Mis reservas: Futuras = En espera, Aprobada · En curso = En curso, Atrasada · Pasadas = Rechazada, Cancelada, No retirada, Finalizada.
 
@@ -37,13 +39,13 @@ Fuente: [docs/prd/prd.md](../../../docs/prd/prd.md) y [DESIGN.md](../../../DESIG
 - Gana la que se mandó primero (RN-11). El sistema deja aprobar la segunda pero avisa [PROVISIONAL P-32]. Al aprobar una, las que chocan quedan marcadas (P-11).
 - Se quita cuando la otra se rechaza o se cancela. El estudiante no la ve; el admin ve "Choca con #R-10439, enviada antes."
 
-## Estados de unidad (RN-25, RN-38)
+## Estados de unidad (RN-25, RN-38) — enum `unit_status`
 | Valor | Pantalla | ¿Reservable? |
 |---|---|---|
-| `disponible` | Disponible | Sí |
-| `ocupado` | Ocupado | No en esa franja |
-| `mantenimiento` | Mantenimiento | No (RN-25) |
-| `danado` / `extraviado` | Dañado / Extraviado (solo admin) | No; sale del catálogo (RN-24) |
+| `available` | Disponible | Sí |
+| `occupied` | Ocupado | No en esa franja |
+| `maintenance` | Mantenimiento | No (RN-25) |
+| `damaged` / `lost` | Dañado / Extraviado (solo admin) | No; sale del catálogo (RN-24) |
 El estado dice cómo está la unidad **ahora**; si está libre para una fecha depende de las reservas de esa franja.
 
 ## Disponibilidad (RN-10, RN-11, P-31, P-32)

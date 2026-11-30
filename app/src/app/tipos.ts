@@ -24,8 +24,8 @@ export interface ItemNav {
 
 /** A dónde va cada rol al entrar o si cae en una ruta que no le toca. */
 export const INICIO_POR_ROL: Readonly<Record<Rol, string>> = {
-  estudiante: '/',
-  administrador: '/admin/hoy',
+  student: '/',
+  admin: '/admin/hoy',
 }
 
 export const RUTA_ACCESO = '/acceso'

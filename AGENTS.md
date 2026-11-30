@@ -50,9 +50,9 @@ Prototipo para presentar al cliente el **miércoles 2 de diciembre de 2026**: pr
 ## Carriles y propiedad
 | Carril | Carpeta | Dueña de | Reglas |
 |---|---|---|---|
-| A. Acceso, cuentas y correos | `app/src/features/acceso`, `specs/01-acceso-y-cuentas` | perfiles, correos autorizados, bloqueos, configuración de acceso; Edge Functions; pg_cron de recordatorios y fin de bloqueos; helper `es_admin()` | RN-01–04, RN-22/23/37, RN-27–32 |
+| A. Acceso, cuentas y correos | `app/src/features/acceso`, `specs/01-acceso-y-cuentas` | `profiles`, `authorized_emails`, `account_blocks`, `settings`; Edge Functions; pg_cron de recordatorios y fin de bloqueos; helper `is_admin()` | RN-01–04, RN-22/23/37, RN-27–32 |
 | B. Catálogo e inventario | `app/src/features/catalogo`, `specs/02-catalogo-e-inventario` | tablas de catálogo existentes (products, assets, stock_items, kits, kit_items, categories, product_images, vistas), espacios y horarios por artículo. 2.ª tarea: pantallas admin Solicitudes y Hoy usando funciones de C | RN-12–17, RN-24–26 |
-| C. Reservas | `app/src/features/reservas`, `specs/03-reservas` | reservas, ítems de reserva, carrito; funciones `buscar_disponibilidad`, `crear_solicitud`, `cambiar_estado_solicitud` (transiciones y marca Conflicto) | RN-05–11, RN-18–21, RN-35/36 |
+| C. Reservas | `app/src/features/reservas`, `specs/03-reservas` | `reservations`, `reservation_items`, `reservation_events`, `carts`; funciones `search_availability`, `create_request`, `change_request_status` (transiciones y marca Conflicto) | RN-05–11, RN-18–21, RN-35/36 |
 
 Responsables en [docs/reparto.md](docs/reparto.md). Contratos (tablas, funciones, tipos) en [docs/arquitectura.md](docs/arquitectura.md).
 Un carril **lee** lo de otro solo por su contrato; **nunca escribe su esquema**. Si necesita un cambio, lo pide en el PR de la dueña.
@@ -79,6 +79,8 @@ Un carril **lee** lo de otro solo por su contrato; **nunca escribe su esquema**.
 Desde la raíz: `node scripts/crear-usuarios-demo.mjs` (necesita `scripts/.env.local` con la service_role; ver [.env.example](.env.example)).
 
 ## Convenciones
-- Código, tablas y textos en español (sin tildes en identificadores: `estado_reserva`, `danado`). Las tablas heredadas del catálogo siguen en inglés hasta que B decida.
+- **Base de datos en inglés**, como las tablas existentes del catálogo: tablas, columnas, enums y sus valores, funciones y vistas (`reservations`, `reservation_status = 'pending'`, `is_admin()`). snake_case.
+- **Código TypeScript en español** (`ESTADOS_RESERVA`, `useSession`), usando los valores de la base tal cual (`'pending'`, `'student'`). Textos de pantalla solo por i18n.
+- Carpetas de carril, ramas y prefijos de migración en español (`acceso`, `catalogo`, `reservas`): son nombres del equipo, no del esquema.
 - Componentes en PascalCase, un componente por archivo, estilos en `*.module.css` con tokens.
 - Commits pequeños en imperativo, en español, con el carril: `acceso: agrega pantalla de login`.

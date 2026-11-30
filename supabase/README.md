@@ -11,21 +11,21 @@ Esquema, semillas y Edge Functions del proyecto **alojado**. No usamos base loca
 
 ## Reglas de migraciones
 
-1. **Nombre:** `YYYYMMDDHHMMSS_<carril>_<descripcion>.sql`, con `<carril>` = `base`, `acceso`, `catalogo` o `reservas`, y la descripción en snake_case. Ej.: `20261201093000_reservas_tabla_reservas.sql`.
+1. **Nombre:** `YYYYMMDDHHMMSS_<carril>_<descripcion>.sql`, con `<carril>` = `base`, `acceso`, `catalogo` o `reservas`, y la descripción en snake_case e **inglés**, igual que el esquema (DE-14). Ej.: `20261201093000_reservas_create_reservations.sql`.
 2. **Nunca se edita una migración ya aplicada.** Para corregir, se escribe una nueva.
 3. **Una migración por cambio**, pequeña, que solo toca el esquema de su carril. Para cambiar una tabla de otro carril, se pide en el PR de su dueña.
 4. **RLS en toda tabla nueva** (`enable row level security` + políticas por rol) en la misma migración. Vistas con `with (security_invoker = true)`.
 5. **Una dueña de migraciones por turno** (docs/reparto.md). Si al hacer rebase choca el orden de timestamps, **renombra la tuya** a un timestamp posterior.
 6. **Solo la dueña del proyecto aplica** migraciones en la base alojada, y **avisa en el grupo antes**. Las demás dejan la migración en su rama y la piden en el PR. Nunca se corre DDL a mano en el SQL Editor sin avisar.
 7. Después de aplicar: `npm run db:types` en `app/` y se sube el `database.ts` regenerado en el mismo PR. Si hay conflicto en ese archivo, se regenera, no se resuelve a mano.
-8. Los enums compartidos (`..._base_enums_compartidos.sql`) se cambian solo por PR pequeño y avisado, junto con `app/src/lib/estados.ts`.
+8. Todo identificador de base va en inglés (tablas, columnas, enums, funciones, vistas). Los enums compartidos (`..._base_shared_enums.sql`) se cambian solo por PR pequeño y avisado, junto con `app/src/lib/estados.ts`.
 
 ## Estado al 30 nov 2026
 
 | Migración | Estado |
 |---|---|
 | `20261130000000_catalogo_baseline_esquema_existente.sql` | **Borrador, NO aplicar**: las tablas ya existen. Marcar como aplicada con `npx supabase migration repair --status applied 20261130000000` y completar con las consultas de `specs/00-modelo-datos/README.md`. |
-| `20261130000100_base_enums_compartidos.sql` | Pendiente de aplicar por la dueña del proyecto. Idempotente. |
+| `20261130000100_base_shared_enums.sql` | Pendiente de aplicar por la dueña del proyecto. Idempotente. |
 
 ## Comandos para la dueña del proyecto (con CLI enlazada)
 

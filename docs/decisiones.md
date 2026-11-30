@@ -19,6 +19,7 @@ Formato: ID, fecha, decisión, por qué, estado. Lo nuevo va al final.
 | DE-10 | 2026-11-30 | `supabase/config.jsonc` en lugar de `config.toml`. | Es lo que genera `supabase init` con la CLI 3.x; misma información. | Firme |
 | DE-11 | 2026-11-30 | `npm run test` pasa por `app/scripts/vitest.mjs`, que pone en mayúscula la letra de unidad. | En Windows, con la terminal en `c:\` (VS Code), Vitest 5 carga su módulo dos veces y falla todo. | Firme |
 | DE-12 | 2026-11-30 | Pantallas admin Hoy y Solicitudes viven en `features/catalogo` (carril B). | Son la 2.ª tarea de B; consumen funciones de C. | Firme |
+| DE-14 | 2026-11-30 | **Esquema de base de datos en inglés** (tablas, columnas, enums, valores, funciones, vistas), para coincidir con las tablas existentes del catálogo. El código TS sigue en español y usa los valores de la base; la interfaz se traduce por i18n. Reemplaza la convención anterior (esquema en español). | Las tablas que ya existen (`products`, `assets`…) están en inglés y renombrarlas rompería el catálogo; un esquema mezclado confunde. Ninguna tabla nueva estaba aplicada, así que el cambio no costó nada. | Firme |
 | DE-13 | 2026-11-30 | Nombres en inglés de estados de unidad ("Available", "In use", "Maintenance", "Damaged", "Lost") y de cuenta: propuestos por el equipo, DESIGN.md no los define. | RN-34 pide todo traducido. | [PROVISIONAL] |
 
 ## Esquema de la base: pendiente de completar
@@ -34,8 +35,8 @@ Formato: ID, fecha, decisión, por qué, estado. Lo nuevo va al final.
 | PR-01 | Acceso | **Plan B confirmado:** no hay registro ni login con Google (RN-02, RN-03). El administrador da de alta correos institucionales; solo esos reciben un enlace mágico de Supabase con `shouldCreateUser: false`. En el dashboard: Auth > "Allow new users to sign up" apagado. | P-05 (TI de la USFQ) |
 | PR-02 | Dominio institucional | Es un dato configurable (tabla de configuración del carril A), no se escribe fijo en el código. | P-30 |
 | PR-03 | Correos transaccionales | Proveedor por definir. Sugerencia: Resend llamado desde la Edge Function `enviar-correo`. La clave va como secreto de la función, nunca en el repo. | Equipo |
-| PR-04 | Rol y estado de cuenta en `useSession()` | Hasta que exista la tabla `perfiles` (carril A), se lee `app_metadata.rol` del usuario y `estadoCuenta = 'activa'`. Stub marcado en `app/src/app/AuthProvider.tsx`. | Spec 01 |
-| PR-05 | Sesión simulada en desarrollo | Con `VITE_SESION_SIMULADA=estudiante|administrador` en `app/.env.local` y solo en `npm run dev`, la app entra sin login para que B y C vean sus pantallas antes de que A termine el acceso. Nunca funciona en build. | Spec 01 |
+| PR-04 | Rol y estado de cuenta en `useSession()` | Hasta que exista la tabla `profiles` (carril A), se lee `app_metadata.role` del usuario y `estadoCuenta = 'active'`. Stub marcado en `app/src/app/AuthProvider.tsx`. | Spec 01 |
+| PR-05 | Sesión simulada en desarrollo | Con `VITE_SESION_SIMULADA=student` (o `admin`) en `app/.env.local` y solo en `npm run dev`, la app entra sin login para que B y C vean sus pantallas antes de que A termine el acceso. Nunca funciona en build. | Spec 01 |
 | PR-06 | Bodega COCOA | Usa una cuenta de administrador; no hay tercer rol. | P-03 |
 | PR-07 | Disponibilidad | Una reserva Aprobada (o En curso / Atrasada) ocupa la unidad en esa franja; En espera no aparta nada. | P-31, RN-10 |
 | PR-08 | Choques | El sistema deja aprobar la segunda, pero muestra la marca Conflicto y avisa que hay una anterior con prioridad. | P-32, RN-11 |
@@ -44,9 +45,9 @@ Formato: ID, fecha, decisión, por qué, estado. Lo nuevo va al final.
 | PR-11 | Correo al rechazar | Se manda (RN-29). | P-41 |
 | PR-12 | Carrito y sesión | Tras 1 h sin cambios se cierra la sesión, el carrito se queda guardado en la base. | P-33, P-07 |
 | PR-13 | Paleta y tipografía | Valores de DESIGN.md; Montserrat en lugar de Nexa si no hay licencia. | P-42 |
-| PR-14 | Estado de unidad Dañado/Extraviado | Se incluyen en el enum `estado_unidad` como `danado` y `extraviado` (RN-38). | Spec 02 |
+| PR-14 | Estado de unidad Dañado/Extraviado | Se incluyen en el enum `unit_status` como `damaged` y `lost` (RN-38). | Spec 02 |
 
 ## Riesgos detectados en el esquema existente
 
-- `assets` tiene la política "usuarios autenticados editan" (UPDATE para cualquier `authenticated`, `true/true`): **cualquier estudiante logueado puede editar unidades**. El carril B debe cambiarla a solo administradores en cuanto exista `es_admin()` (carril A).
+- `assets` tiene la política "usuarios autenticados editan" (UPDATE para cualquier `authenticated`, `true/true`): **cualquier estudiante logueado puede editar unidades**. El carril B debe cambiarla a solo administradores en cuanto exista `is_admin()` (carril A).
 - `v_catalogo` y `v_kits`: no sabemos si son `security_invoker`. Si no, saltan RLS. Confirmar con las consultas pendientes.

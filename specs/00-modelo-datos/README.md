@@ -24,10 +24,10 @@ Baseline borrador: [supabase/migrations/20261130000000_catalogo_baseline_esquema
 Tipos: [app/src/types/database.ts](../../app/src/types/database.ts) (transcripción provisional; se reemplaza con `npm run db:types`).
 
 ## Lo que se agrega (contratos en [docs/arquitectura.md](../../docs/arquitectura.md))
-- Enums compartidos: `estado_reserva`, `estado_unidad`, `rol_usuario`, `estado_cuenta` ([migración](../../supabase/migrations/20261130000100_base_enums_compartidos.sql)).
-- Carril A: `perfiles`, `correos_autorizados`, `bloqueos`, `configuracion`, `es_admin()`.
-- Carril B: horarios por artículo, espacios, `estado_unidad` en `assets`.
-- Carril C: `reservas`, `reserva_items`, `reserva_eventos`, `carritos` y sus funciones.
+- Enums compartidos: `reservation_status`, `unit_status`, `user_role`, `account_status` ([migración](../../supabase/migrations/20261130000100_base_shared_enums.sql)).
+- Carril A: `profiles`, `authorized_emails`, `account_blocks`, `settings`, `is_admin()`.
+- Carril B: horarios por artículo, espacios, `unit_status` en `assets`.
+- Carril C: `reservations`, `reservation_items`, `reservation_events`, `carts` y sus funciones.
 
 ## Pendiente de baseline
 

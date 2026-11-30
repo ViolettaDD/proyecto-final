@@ -24,6 +24,12 @@ Reglas de capa:
 - Entre carriles, el contrato es una **función SQL o una vista**, no la tabla interna. Así la dueña puede cambiar su tabla sin romper a las demás.
 - La lógica de negocio que debe ser cierta para todos (transiciones, disponibilidad, bloqueos) vive en SQL. El frontend la refleja (`lib/estados.ts`) para mostrar, no para decidir.
 
+## Convención de nombres (DE-14)
+- **Base de datos en inglés**: tablas, columnas, enums y sus valores, funciones y vistas (`reservations`, `reservation_status = 'pending'`, `is_admin()`), igual que las tablas existentes del catálogo (`products`, `assets`…).
+- **Código TypeScript en español** (`ESTADOS_RESERVA`, `useSession`, `features/reservas`), pero con los **valores** de la base tal cual (`'pending'`, `'student'`).
+- **Interfaz** en español o inglés por i18n. Las claves de estado en `common.json` usan el valor de la base: `estados.reserva.pending` → "En espera" / "Pending".
+- Carpetas de carril, ramas y prefijos de migración siguen en español (`acceso`, `catalogo`, `reservas`): son nombres del equipo, no del esquema.
+
 ## Estructura de carpetas
 
 ```
@@ -33,7 +39,7 @@ AGENTS.md  CLAUDE.md  render.yaml  .env.example
 docs/           prd/, diseno/, esquema-inicial/, arquitectura.md, decisiones.md, reparto.md
 specs/          _plantilla/, 00-modelo-datos/, 01-acceso-y-cuentas/, 02-catalogo-e-inventario/, 03-reservas/
 scripts/        crear-usuarios-demo.mjs (Node, service_role desde scripts/.env.local)
-supabase/       config.toml, migrations/, seeds/, functions/
+supabase/       config.jsonc, migrations/, seeds/, functions/
 app/
   src/
     main.tsx            importa tokens.css, base.css e i18n
@@ -58,17 +64,17 @@ app/
 
 ## Sesión y roles (contrato de `app/`)
 `useSession()` devuelve `{ cargando, usuario, rol, estadoCuenta, cerrarSesion }`.
-- `rol`: `'estudiante' | 'administrador' | null`; `estadoCuenta`: `'activa' | 'bloqueada' | 'dada_de_baja' | null`.
-- Lee `supabase.auth` y la fila del usuario en `perfiles` (carril A). [PROVISIONAL PR-04] Mientras no exista `perfiles`, usa `app_metadata.rol`.
-- `GuardiaRol` redirige a `/acceso` sin sesión, y al inicio de su rol si el rol no corresponde (`/` estudiante, `/admin/hoy` administrador).
+- `rol`: `'student' | 'admin' | null`; `estadoCuenta`: `'active' | 'blocked' | 'deactivated' | null`.
+- Lee `supabase.auth` y la fila del usuario en `profiles` (columnas `role`, `account_status`; carril A). [PROVISIONAL PR-04] Mientras no exista `profiles`, usa `app_metadata.role`.
+- `GuardiaRol` redirige a `/acceso` sin sesión, y al inicio de su rol si el rol no corresponde (`/` student, `/admin/hoy` admin).
 
-## Tipos compartidos (migración `..._base_enums_compartidos.sql`)
-| Enum | Valores | Fuente |
+## Tipos compartidos (migración `20261130000100_base_shared_enums.sql`)
+| Enum | Valores (pantalla) | Fuente |
 |---|---|---|
-| `estado_reserva` | en_espera, aprobada, rechazada, cancelada, no_retirada, en_curso, atrasada, finalizada | RN-35 |
-| `estado_unidad` | disponible, ocupado, mantenimiento, danado, extraviado | RN-25, RN-38 |
-| `rol_usuario` | estudiante, administrador | D-01, P-03 |
-| `estado_cuenta` | activa, bloqueada, dada_de_baja | RN-37 |
+| `reservation_status` | pending (En espera), approved (Aprobada), declined (Rechazada), cancelled (Cancelada), not_picked_up (No retirada), in_progress (En curso), overdue (Atrasada), completed (Finalizada) | RN-35 |
+| `unit_status` | available (Disponible), occupied (Ocupado), maintenance (Mantenimiento), damaged (Dañado), lost (Extraviado) | RN-25, RN-38 |
+| `user_role` | student, admin | D-01, P-03 |
+| `account_status` | active (Activa), blocked (Bloqueada), deactivated (Dada de baja) | RN-37 |
 Espejo en TypeScript: `app/src/lib/estados.ts` (con transiciones como datos). Si cambian, cambian los dos en el mismo PR.
 
 ---
@@ -79,52 +85,52 @@ Espejo en TypeScript: `app/src/lib/estados.ts` (con transiciones como datos). Si
 Tablas propias (propuesta):
 | Tabla | Columnas clave | RLS |
 |---|---|---|
-| `perfiles` | `id uuid pk → auth.users`, `correo text unique`, `nombre text`, `rol rol_usuario`, `estado_cuenta estado_cuenta`, `bloqueada_hasta timestamptz null`, `creado_en` | Cada quien lee su fila; admin lee y edita todas |
-| `correos_autorizados` | `correo text pk`, `rol rol_usuario`, `creado_por uuid`, `creado_en` | Solo admin |
-| `bloqueos` | `id`, `perfil_id`, `motivo text ('atraso'\|'dano')`, `reserva_id bigint null`, `desde`, `hasta`, `levantado_en null`, `levantado_por null` | Estudiante lee los suyos; admin todo |
-| `configuracion` | `clave text pk`, `valor jsonb` (dominio institucional [PROVISIONAL P-30], recordatorios) | Lectura autenticados; escritura admin |
+| `profiles` | `id uuid pk → auth.users`, `email text unique`, `full_name text`, `role user_role`, `account_status account_status`, `blocked_until timestamptz null`, `created_at` | Cada quien lee su fila; admin lee y edita todas |
+| `authorized_emails` | `email text pk`, `role user_role`, `created_by uuid`, `created_at` | Solo admin |
+| `account_blocks` | `id`, `profile_id`, `reason text ('late_return'\|'damage')`, `reservation_id bigint null`, `starts_at`, `ends_at`, `lifted_at null`, `lifted_by null` | Estudiante lee los suyos; admin todo |
+| `settings` | `key text pk`, `value jsonb` (dominio institucional [PROVISIONAL P-30], recordatorios) | Lectura autenticados; escritura admin |
 
 Funciones expuestas:
 | Nombre | Argumentos | Retorno | Quién la usa |
 |---|---|---|---|
-| `es_admin()` | — | `boolean` (security definer, estable) | **Todas** las políticas RLS de B y C |
-| `puede_solicitar(p_perfil uuid)` | perfil | `boolean` (activa y sin bloqueo vigente) | C en `crear_solicitud` (RN-22, RN-04) |
-| `bloquear_estudiante(p_perfil uuid, p_motivo text, p_reserva bigint)` | perfil, motivo, reserva | `bloqueos` (14 días, RN-22/23) | C al pasar Atrasada → Finalizada; B/admin al marcar daño |
-| `desbloquear_estudiante(p_perfil uuid)` | perfil | `void` (admin, P-38) | Pantalla Estudiantes |
+| `is_admin()` | — | `boolean` (security definer, estable) | **Todas** las políticas RLS de B y C |
+| `can_request(p_profile_id uuid)` | perfil | `boolean` (activa y sin bloqueo vigente) | C en `create_request` (RN-22, RN-04) |
+| `block_student(p_profile_id uuid, p_reason text, p_reservation_id bigint)` | perfil, motivo, reserva | `account_blocks` (14 días, RN-22/23) | C al pasar overdue → completed; B/admin al marcar daño |
+| `unblock_student(p_profile_id uuid)` | perfil | `void` (admin, P-38) | Pantalla Estudiantes |
 
-Edge Functions (`supabase/functions/`): `crear-estudiante` (admin da de alta un correo), `enviar-enlace-acceso` (valida dominio y lista; llama `signInWithOtp` con `shouldCreateUser:false`), `enviar-correo` (`{ tipo, reserva_id }`; tipos: solicitud_admin, aprobada, rechazada, cancelada, recordatorio_inicio, recordatorio_devolucion). pg_cron: recordatorios (PR-09) y fin de bloqueos vencidos.
+Edge Functions (`supabase/functions/`): `crear-estudiante` (admin da de alta un correo), `enviar-enlace-acceso` (valida dominio y lista; llama `signInWithOtp` con `shouldCreateUser:false`), `enviar-correo` (`{ type, reservation_id }`; tipos: request_admin, approved, declined, cancelled, reminder_start, reminder_return). pg_cron: recordatorios (PR-09) y fin de bloqueos vencidos.
 
 ### Carril B. Catálogo e inventario
-Tablas propias: existentes `categories`, `products`, `assets` (unidades numeradas, RN-12), `stock_items` (sin número, por cantidad), `kits`, `kit_items`, `product_images` (máx. 2 por producto, RN-26), vistas `v_catalogo`, `v_kits`. Propuestas: `horarios_articulo` (`product_id`, `dia_semana`, `abre time`, `cierra time`, `fuera_de_horario boolean` para computadoras RN-16), `dias_laborables` (P-35), y cómo modelar **espacios** (hoy están como kits; decidir en spec 02).
-Cambios pendientes que propone B: `assets.status text` → `estado_unidad`; política UPDATE de `assets` solo admin.
+Tablas propias: existentes `categories`, `products`, `assets` (unidades numeradas, RN-12), `stock_items` (sin número, por cantidad), `kits`, `kit_items`, `product_images` (máx. 2 por producto, RN-26), vistas `v_catalogo`, `v_kits`. Propuestas: `item_schedules` (`product_id`, `weekday`, `opens_at time`, `closes_at time`, `after_hours boolean` para computadoras RN-16), `business_days` (P-35), y cómo modelar **espacios** (hoy están como kits; decidir en spec 02).
+Cambios pendientes que propone B: `assets.status text` (hoy con valores en español, default `'disponible'`) → `unit_status`, mapeando cada valor; política UPDATE de `assets` solo admin.
 
 Funciones/vistas expuestas:
 | Nombre | Argumentos | Retorno | Quién la usa |
 |---|---|---|---|
 | `v_catalogo`, `v_kits` | — | filas de catálogo (ya existen) | C (búsqueda), pantallas B |
-| `horario_permitido(p_product bigint, p_inicio timestamptz, p_fin timestamptz)` | artículo, franja | `boolean` (bloques de 30 min RN-13; retiro/devolución 08:30–17:00 RN-15 salvo RN-16) | C en `crear_solicitud` y `buscar_disponibilidad` |
-| `unidades_reservables(p_product bigint)` | artículo | `setof assets` con estado `disponible`/`ocupado` (excluye mantenimiento, dañado, extraviado; RN-24/25) | C |
-| `piezas_de_kit(p_kit bigint)` | kit | `table(product_id, asset_id, cantidad)` | C (kit libre solo si todas sus piezas lo están, P-18) |
+| `is_schedule_allowed(p_product_id bigint, p_starts_at timestamptz, p_ends_at timestamptz)` | artículo, franja | `boolean` (bloques de 30 min RN-13; retiro/devolución 08:30–17:00 RN-15 salvo RN-16) | C en `create_request` y `search_availability` |
+| `bookable_units(p_product_id bigint)` | artículo | `setof assets` con estado `available`/`occupied` (excluye maintenance, damaged, lost; RN-24/25) | C |
+| `kit_parts(p_kit_id bigint)` | kit | `table(product_id, asset_id, quantity)` | C (kit libre solo si todas sus piezas lo están, P-18) |
 
-Pantallas admin de la 2.ª tarea (en `features/catalogo/`): **Solicitudes** y **Hoy**, que **consumen** `v_solicitudes_admin`, `v_reservas_hoy` y `cambiar_estado_solicitud` de C.
+Pantallas admin de la 2.ª tarea (en `features/catalogo/`): **Solicitudes** y **Hoy**, que **consumen** `v_admin_requests`, `v_today_reservations` y `change_request_status` de C.
 
 ### Carril C. Reservas
 Tablas propias (propuesta):
 | Tabla | Columnas clave | RLS |
 |---|---|---|
-| `reservas` | `id bigint identity`, `codigo int unique` (desde 10000 → "#R-10458"), `perfil_id`, `estado estado_reserva`, `inicio`, `fin`, `nota_externa varchar(280)`, `nota_interna text`, `creada_en`, `retirada_en`, `devuelta_en`, `cancelada_por text` | Estudiante lee las suyas sin `nota_interna`; admin todo |
-| `reserva_items` | `id`, `reserva_id`, `asset_id null`, `stock_item_id null`, `kit_id null`, `cantidad`, `inicio`, `fin` | Igual que su reserva |
-| `reserva_eventos` | `id`, `reserva_id`, `de estado_reserva`, `a estado_reserva`, `por uuid`, `en` | Lectura admin |
-| `carritos` | `perfil_id pk`, `items jsonb`, `inicio`, `fin`, `nota_externa`, `actualizado_en` (RN-08: no se vacía solo) | Cada quien el suyo; admin todos (RN-21) |
+| `reservations` | `id bigint identity`, `code int unique` (desde 10000 → "#R-10458"), `profile_id`, `status reservation_status`, `starts_at`, `ends_at`, `student_note varchar(280)`, `admin_note text`, `created_at`, `picked_up_at`, `returned_at`, `cancelled_by text` | Estudiante lee las suyas sin `admin_note`; admin todo |
+| `reservation_items` | `id`, `reservation_id`, `asset_id null`, `stock_item_id null`, `kit_id null`, `quantity`, `starts_at`, `ends_at` | Igual que su reserva |
+| `reservation_events` | `id`, `reservation_id`, `from_status reservation_status`, `to_status reservation_status`, `changed_by uuid`, `changed_at` | Lectura admin |
+| `carts` | `profile_id pk`, `items jsonb`, `starts_at`, `ends_at`, `student_note`, `updated_at` (RN-08: no se vacía solo) | Cada quien el suyo; admin todos (RN-21) |
 
 Funciones expuestas:
 | Nombre | Argumentos | Retorno | Quién la usa |
 |---|---|---|---|
-| `buscar_disponibilidad(p_inicio timestamptz, p_fin timestamptz, p_tipo text default null, p_texto text default null)` | franja, filtro (producto/kit/espacio), texto | `table(tipo text, articulo_id bigint, nombre text, unidades_libres int, unidades jsonb)` (P-31: Aprobada/En curso/Atrasada ocupan; En espera no, RN-10) | B (Explorar), C |
-| `crear_solicitud(p_items jsonb, p_inicio timestamptz, p_fin timestamptz, p_nota_externa text default null)` | ítems del carrito | `table(reserva_id bigint, codigo int)`; vacía el carrito solo al enviar (RN-05, RN-08); exige `puede_solicitar` | Carrito (C) |
-| `cambiar_estado_solicitud(p_reserva bigint, p_estado estado_reserva, p_nota_interna text default null)` | reserva, nuevo estado | `reservas`; valida transiciones RN-35, RN-19 (1 h antes para estudiante), RN-18 sin motivo; recalcula Conflicto | B (Solicitudes, Hoy), C (cancelar) |
-| `v_solicitudes_admin` | — | reserva + estudiante + `en_conflicto boolean`, `conflicto_con bigint` (RN-36) | B |
-| `v_reservas_hoy` | — | reservas que retiran o devuelven hoy (America/Guayaquil) | B (Hoy) |
-| `marcar_vencidas()` | — | `void`; En espera/Aprobada → No retirada a los 30 min (RN-20), En curso → Atrasada | pg_cron (C) |
+| `search_availability(p_starts_at timestamptz, p_ends_at timestamptz, p_kind text default null, p_query text default null)` | franja, filtro (product/kit/space), texto | `table(kind text, item_id bigint, name text, free_units int, units jsonb)` (P-31: approved/in_progress/overdue ocupan; pending no, RN-10) | B (Explorar), C |
+| `create_request(p_items jsonb, p_starts_at timestamptz, p_ends_at timestamptz, p_student_note text default null)` | ítems del carrito | `table(reservation_id bigint, code int)`; vacía el carrito solo al enviar (RN-05, RN-08); exige `can_request` | Carrito (C) |
+| `change_request_status(p_reservation_id bigint, p_status reservation_status, p_admin_note text default null)` | reserva, nuevo estado | `reservations`; valida transiciones RN-35, RN-19 (1 h antes para estudiante), RN-18 sin motivo; recalcula Conflicto | B (Solicitudes, Hoy), C (cancelar) |
+| `v_admin_requests` | — | reserva + estudiante + `has_conflict boolean`, `conflicts_with bigint` (RN-36) | B |
+| `v_today_reservations` | — | reservas que retiran o devuelven hoy (America/Guayaquil) | B (Hoy) |
+| `mark_expired()` | — | `void`; approved → not_picked_up a los 30 min del inicio (RN-20), in_progress → overdue al pasar la hora de devolución (RN-35). Qué pasa con una `pending` cuyo inicio ya pasó no está en el PRD: se pregunta en la spec 03 | pg_cron (C) |
 
 Tipos TS que C publica en `features/reservas/tipos.ts`: `ItemCarrito`, `Solicitud`, `ResultadoDisponibilidad` (derivados de `database.ts`).

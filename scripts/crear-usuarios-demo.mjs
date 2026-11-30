@@ -7,9 +7,10 @@
 //   SUPABASE_SERVICE_ROLE_KEY=...      ← salta RLS: jamás con prefijo VITE_ ni en app/
 //   DEMO_DOMINIO=usfq.edu.ec            ← opcional; [PROVISIONAL P-30] dominio por confirmar
 //
-// Idempotente: si un correo ya existe, solo actualiza su rol en app_metadata.
+// Idempotente: si un correo ya existe, solo actualiza su rol en app_metadata.role.
 // El rol va en app_metadata (solo la service_role lo puede escribir), que es lo que lee el stub
-// de useSession() hasta que el carril A cree `perfiles` [PROVISIONAL PR-04].
+// de useSession() hasta que el carril A cree `profiles` [PROVISIONAL PR-04].
+// Valores del enum user_role: 'student' | 'admin'.
 // Avisa en el grupo antes de correrlo: escribe en la base alojada (AGENTS.md, regla anti-choque 5).
 
 import { existsSync } from 'node:fs'
@@ -32,9 +33,9 @@ if (!url || !claveServicio) {
 
 const dominio = process.env.DEMO_DOMINIO || 'usfq.edu.ec'
 const usuarios = [
-  { correo: `demo.admin@${dominio}`, nombre: 'Admin Demo', rol: 'administrador' },
-  { correo: `demo.estudiante1@${dominio}`, nombre: 'Estudiante Demo 1', rol: 'estudiante' },
-  { correo: `demo.estudiante2@${dominio}`, nombre: 'Estudiante Demo 2', rol: 'estudiante' },
+  { correo: `demo.admin@${dominio}`, nombre: 'Admin Demo', rol: 'admin' },
+  { correo: `demo.estudiante1@${dominio}`, nombre: 'Estudiante Demo 1', rol: 'student' },
+  { correo: `demo.estudiante2@${dominio}`, nombre: 'Estudiante Demo 2', rol: 'student' },
 ]
 
 const supabase = createClient(url, claveServicio, { auth: { persistSession: false, autoRefreshToken: false } })
@@ -55,8 +56,8 @@ for (const u of usuarios) {
     const existente = await buscarPorCorreo(u.correo)
     if (existente) {
       const { error } = await supabase.auth.admin.updateUserById(existente.id, {
-        app_metadata: { ...existente.app_metadata, rol: u.rol },
-        user_metadata: { ...existente.user_metadata, nombre: u.nombre },
+        app_metadata: { ...existente.app_metadata, role: u.rol },
+        user_metadata: { ...existente.user_metadata, full_name: u.nombre },
       })
       if (error) throw error
       console.log(`✔ ya existía, rol actualizado: ${u.correo} (${u.rol})`)
@@ -65,8 +66,8 @@ for (const u of usuarios) {
       const { error } = await supabase.auth.admin.createUser({
         email: u.correo,
         email_confirm: true,
-        app_metadata: { rol: u.rol },
-        user_metadata: { nombre: u.nombre },
+        app_metadata: { role: u.rol },
+        user_metadata: { full_name: u.nombre },
       })
       if (error) throw error
       console.log(`✔ creado: ${u.correo} (${u.rol})`)

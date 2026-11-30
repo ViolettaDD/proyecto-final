@@ -22,27 +22,27 @@
   },
   "estados": {
     "reserva": {
-      "en_espera": "En espera",
-      "aprobada": "Aprobada",
-      "rechazada": "Rechazada",
-      "cancelada": "Cancelada",
-      "no_retirada": "No retirada",
-      "en_curso": "En curso",
-      "atrasada": "Atrasada",
-      "finalizada": "Finalizada",
-      "conflicto": "Conflicto"
+      "pending": "En espera",
+      "approved": "Aprobada",
+      "declined": "Rechazada",
+      "cancelled": "Cancelada",
+      "not_picked_up": "No retirada",
+      "in_progress": "En curso",
+      "overdue": "Atrasada",
+      "completed": "Finalizada",
+      "conflict": "Conflicto"
     },
     "unidad": {
-      "disponible": "Disponible",
-      "ocupado": "Ocupado",
-      "mantenimiento": "Mantenimiento",
-      "danado": "Dañado",
-      "extraviado": "Extraviado"
+      "available": "Disponible",
+      "occupied": "Ocupado",
+      "maintenance": "Mantenimiento",
+      "damaged": "Dañado",
+      "lost": "Extraviado"
     },
     "cuenta": {
-      "activa": "Activa",
-      "bloqueada": "Bloqueada",
-      "dada_de_baja": "Dada de baja"
+      "active": "Activa",
+      "blocked": "Bloqueada",
+      "deactivated": "Dada de baja"
     }
   },
   "fechas": {

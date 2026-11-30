@@ -27,10 +27,10 @@ describe('router por carriles', () => {
 
 describe('menú (DESIGN.md §7)', () => {
   it('estudiante: Inicio, Explorar, Reservas, Perfil', () => {
-    expect(menuPara('estudiante').map((i) => i.ruta)).toEqual(['/', '/explorar', '/reservas', '/perfil'])
+    expect(menuPara('student').map((i) => i.ruta)).toEqual(['/', '/explorar', '/reservas', '/perfil'])
   })
   it('administrador: Hoy, Solicitudes, Inventario, Estudiantes', () => {
-    expect(menuPara('administrador').map((i) => i.ruta)).toEqual([
+    expect(menuPara('admin').map((i) => i.ruta)).toEqual([
       '/admin/hoy',
       '/admin/solicitudes',
       '/admin/inventario',
@@ -38,19 +38,21 @@ describe('menú (DESIGN.md §7)', () => {
     ])
   })
   it('sin rol no hay menú', () => {
-    expect(itemsDeMenu([[{ ruta: '/', claveTexto: 'x', rol: 'estudiante', orden: 1 }]], null)).toEqual([])
+    expect(itemsDeMenu([[{ ruta: '/', claveTexto: 'x', rol: 'student', orden: 1 }]], null)).toEqual([])
   })
 })
 
 describe('resolverPerfil (stub PR-04)', () => {
-  it('usa la fila de perfiles si existe', () => {
-    expect(resolverPerfil({ app_metadata: {} }, { rol: 'administrador', estado_cuenta: 'bloqueada' })).toEqual({
-      rol: 'administrador',
-      estadoCuenta: 'bloqueada',
+  it('usa la fila de profiles si existe', () => {
+    expect(resolverPerfil({ app_metadata: {} }, { role: 'admin', account_status: 'blocked' })).toEqual({
+      rol: 'admin',
+      estadoCuenta: 'blocked',
     })
   })
-  it('sin perfiles usa app_metadata.rol y nunca da admin por omisión', () => {
-    expect(resolverPerfil({ app_metadata: { rol: 'administrador' } }, null).rol).toBe('administrador')
-    expect(resolverPerfil({ app_metadata: { rol: 'jefe' } }, null)).toEqual({ rol: 'estudiante', estadoCuenta: 'activa' })
+  it('sin profiles usa app_metadata.role y nunca da admin por omisión', () => {
+    expect(resolverPerfil({ app_metadata: { role: 'admin' } }, null).rol).toBe('admin')
+    expect(resolverPerfil({ app_metadata: { role: 'jefe' } }, null)).toEqual({ rol: 'student', estadoCuenta: 'active' })
+    // Valores viejos en español ya no cuentan como rol válido.
+    expect(resolverPerfil({ app_metadata: { role: 'administrador' } }, null).rol).toBe('student')
   })
 })

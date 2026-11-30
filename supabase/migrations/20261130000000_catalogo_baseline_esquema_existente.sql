@@ -48,7 +48,7 @@ create table if not exists public.assets (
   model_number     text,
   ain              text,
   notes            text,
-  status           text not null default 'disponible'::text, -- B propone migrar a estado_unidad
+  status           text not null default 'disponible'::text, -- B propone migrar a unit_status
   published_on_web boolean not null default false,
   created_at       timestamptz not null default now()
 );
@@ -122,7 +122,7 @@ create policy "lectura publica" on public.kit_items      for select to anon, aut
 create policy "lectura publica" on public.product_images for select to anon, authenticated using (true);
 
 -- ⚠ RIESGO (docs/decisiones.md): cualquier usuario autenticado puede editar unidades.
--- El carril B la reemplaza por una política solo para administradores (es_admin(), carril A)
+-- El carril B la reemplaza por una política solo para administradores (is_admin(), carril A)
 -- en una migración NUEVA; no se edita aquí.
 create policy "usuarios autenticados editan" on public.assets
   for update to authenticated using (true) with check (true);
