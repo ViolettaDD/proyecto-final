@@ -18,6 +18,17 @@ Es nuestro proyecto final de Web 3 en la USFQ (noviembre y diciembre de 2026).
 - [docs/diseno/pantallas.png](docs/diseno/pantallas.png): nuestro layout con las ocho pantallas principales.
 - [DESIGN.md](DESIGN.md): el sistema de diseño para nosotras y para el agente, con las variables CSS.
 
+- [AGENTS.md](AGENTS.md): las reglas de trabajo para nosotras y para el agente (fuente única), con los carriles y las reglas anti-choque.
+- [docs/arquitectura.md](docs/arquitectura.md), [docs/decisiones.md](docs/decisiones.md) y [docs/reparto.md](docs/reparto.md): capas, contratos entre carriles, decisiones y quién hace qué.
+- [specs/](specs/): una carpeta por carril con su spec; [app/](app/): la página; [supabase/](supabase/): migraciones, semillas y funciones.
+
 ## Tecnología
 
-Vamos a usar Supabase (base de datos, inicio de sesión y fotos), como acordamos con el cliente.
+- Página: Vite + React + TypeScript, con react-router, supabase-js e i18next (español e inglés).
+- Pruebas: Vitest + Testing Library, y una prueba de humo con Playwright. Revisión de código con ESLint.
+- Backend: Supabase (Postgres, inicio de sesión, fotos en Storage y RLS), Edge Functions para los correos y pg_cron para los recordatorios, como acordamos con el cliente.
+- Despliegue: Render, como sitio estático ([render.yaml](render.yaml)).
+
+## Cómo correrlo
+
+Los pasos están en [docs/onboarding.md](docs/onboarding.md).

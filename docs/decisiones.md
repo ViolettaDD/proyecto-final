@@ -1,0 +1,48 @@
+# Decisiones del equipo
+
+Registro de decisiones técnicas y de todo lo [PROVISIONAL]. Las decisiones del cliente (D-xx) y las reglas (RN-xx) están en el [PRD](prd/prd.md) y mandan sobre esto.
+Formato: ID, fecha, decisión, por qué, estado. Lo nuevo va al final.
+
+## Decisiones tomadas
+
+| ID | Fecha | Decisión | Por qué | Estado |
+|---|---|---|---|---|
+| DE-01 | 2026-11-30 | Equipo: Emilse Simbaña, Ariana Puerta y Violetta Delle-Donne. Herramienta de IA: solo Claude Code (no Codex). | Una sola fuente de instrucciones (AGENTS.md + CLAUDE.md). | Firme |
+| DE-02 | 2026-11-30 | Stack: Vite + React + TypeScript estricto, react-router, supabase-js, i18next (es/en), Vitest + Testing Library, Playwright (un humo e2e), ESLint. | Rápido de montar y lo conocemos. | Firme |
+| DE-03 | 2026-11-30 | Backend: Supabase alojado (Postgres, Auth, Storage, RLS), Edge Functions y pg_cron. | D-40: el cliente pidió Supabase. | Firme |
+| DE-04 | 2026-11-30 | Despliegue: Render como sitio estático (`render.yaml`), con rewrite SPA a `/index.html`. | Gratis y simple para un SPA. | Firme |
+| DE-05 | 2026-11-30 | No usamos base local ni Docker. Todas trabajamos contra el proyecto alojado; solo su dueña aplica migraciones. | El proyecto está en la cuenta de otra integrante y no hay tiempo para montar local. | Firme |
+| DE-06 | 2026-11-30 | El catálogo provisional ya existe en el proyecto alojado (products, assets, stock_items, kits, kit_items, categories, product_images, v_catalogo, v_kits). Es del carril B. | Ya tiene datos para el demo. | Firme |
+| DE-07 | 2026-11-30 | TypeScript fijado en 6.0.x (el template de Vite trae 7.0, que typescript-eslint aún no soporta). Lint con ESLint 9 en vez de oxlint. | Que lint y typecheck corran hoy. | Firme |
+| DE-08 | 2026-11-30 | Rutas y menú se descubren con `import.meta.glob` desde `features/*/routes.tsx` y `features/*/nav.ts`. | Nadie edita un archivo compartido al sumar pantallas. | Firme |
+| DE-09 | 2026-11-30 | Locales: un JSON por carril en `app/src/i18n/locales/{es,en}/` (common, acceso, catalogo, reservas), español por defecto. | Cada dueña edita solo su archivo (RN-34). | Firme |
+
+## Esquema de la base: pendiente de completar
+
+- El 30 nov no hay CLI enlazado ni base local. El esquema se completa **con las consultas SQL** de [specs/00-modelo-datos/README.md](../specs/00-modelo-datos/README.md#pendiente-de-baseline), que la dueña del proyecto corre en el SQL Editor y pega en el chat del agente.
+- Ya tenemos un primer resultado en [docs/esquema-inicial/](esquema-inicial/) (columnas y políticas). Con eso se escribió un **borrador** de baseline (`supabase/migrations/20261130000000_catalogo_baseline_esquema_existente.sql`) y de `app/src/types/database.ts`. Faltan llaves, índices, definiciones de vistas y estado de RLS.
+- Cuando la dueña tenga `npx supabase login`, `npm run db:types` reemplaza `database.ts` y el baseline se compara con `supabase db dump --schema-only`.
+
+## [PROVISIONAL]
+
+| ID | Qué | Mientras tanto | Depende de |
+|---|---|---|---|
+| PR-01 | Acceso | **Plan B confirmado:** no hay registro ni login con Google (RN-02, RN-03). El administrador da de alta correos institucionales; solo esos reciben un enlace mágico de Supabase con `shouldCreateUser: false`. En el dashboard: Auth > "Allow new users to sign up" apagado. | P-05 (TI de la USFQ) |
+| PR-02 | Dominio institucional | Es un dato configurable (tabla de configuración del carril A), no se escribe fijo en el código. | P-30 |
+| PR-03 | Correos transaccionales | Proveedor por definir. Sugerencia: Resend llamado desde la Edge Function `enviar-correo`. La clave va como secreto de la función, nunca en el repo. | Equipo |
+| PR-04 | Rol y estado de cuenta en `useSession()` | Hasta que exista la tabla `perfiles` (carril A), se lee `app_metadata.rol` del usuario y `estadoCuenta = 'activa'`. Stub marcado en `app/src/app/AuthProvider.tsx`. | Spec 01 |
+| PR-05 | Sesión simulada en desarrollo | Con `VITE_SESION_SIMULADA=estudiante|administrador` en `app/.env.local` y solo en `npm run dev`, la app entra sin login para que B y C vean sus pantallas antes de que A termine el acceso. Nunca funciona en build. | Spec 01 |
+| PR-06 | Bodega COCOA | Usa una cuenta de administrador; no hay tercer rol. | P-03 |
+| PR-07 | Disponibilidad | Una reserva Aprobada (o En curso / Atrasada) ocupa la unidad en esa franja; En espera no aparta nada. | P-31, RN-10 |
+| PR-08 | Choques | El sistema deja aprobar la segunda, pero muestra la marca Conflicto y avisa que hay una anterior con prioridad. | P-32, RN-11 |
+| PR-09 | Recordatorios | 24 h antes del inicio y 1 h antes de la devolución. | P-13 |
+| PR-10 | Correo al cancelar | Al estudiante y a los administradores. | P-14 |
+| PR-11 | Correo al rechazar | Se manda (RN-29). | P-41 |
+| PR-12 | Carrito y sesión | Tras 1 h sin cambios se cierra la sesión, el carrito se queda guardado en la base. | P-33, P-07 |
+| PR-13 | Paleta y tipografía | Valores de DESIGN.md; Montserrat en lugar de Nexa si no hay licencia. | P-42 |
+| PR-14 | Estado de unidad Dañado/Extraviado | Se incluyen en el enum `estado_unidad` como `danado` y `extraviado` (RN-38). | Spec 02 |
+
+## Riesgos detectados en el esquema existente
+
+- `assets` tiene la política "usuarios autenticados editan" (UPDATE para cualquier `authenticated`, `true/true`): **cualquier estudiante logueado puede editar unidades**. El carril B debe cambiarla a solo administradores en cuanto exista `es_admin()` (carril A).
+- `v_catalogo` y `v_kits`: no sabemos si son `security_invoker`. Si no, saltan RLS. Confirmar con las consultas pendientes.

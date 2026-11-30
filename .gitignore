@@ -1,1 +1,25 @@
 docs/fuentes/
+
+# Secretos: nunca se suben (ver AGENTS.md, Seguridad)
+.env
+.env.*
+!.env.example
+
+# Dependencias y builds
+node_modules/
+dist/
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# Pruebas
+playwright-report/
+test-results/
+coverage/
+
+# Editor y sistema
+.DS_Store
+Thumbs.db
+*.log
+.claude/settings.local.json
