@@ -1,0 +1,9 @@
+{
+  "marcador": {
+    "inicio": "What do you need to book?",
+    "explorar": "Explore",
+    "hoy": "Today",
+    "solicitudes": "Requests",
+    "inventario": "Inventory"
+  }
+}

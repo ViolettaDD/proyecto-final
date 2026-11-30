@@ -1,0 +1,65 @@
+{
+  "app": {
+    "nombre": "USFQ Reserva COCOA",
+    "subtitulo": "Audiovisual equipment and spaces"
+  },
+  "nav": {
+    "etiquetaMenu": "Main menu",
+    "inicio": "Home",
+    "explorar": "Explore",
+    "reservas": "Bookings",
+    "perfil": "Profile",
+    "hoy": "Today",
+    "solicitudes": "Requests",
+    "inventario": "Inventory",
+    "estudiantes": "Students",
+    "volver": "Back"
+  },
+  "idioma": {
+    "etiqueta": "Language",
+    "es": "Spanish",
+    "en": "English"
+  },
+  "estados": {
+    "reserva": {
+      "en_espera": "Pending",
+      "aprobada": "Approved",
+      "rechazada": "Declined",
+      "cancelada": "Cancelled",
+      "no_retirada": "Not picked up",
+      "en_curso": "In progress",
+      "atrasada": "Overdue",
+      "finalizada": "Completed",
+      "conflicto": "Conflict"
+    },
+    "unidad": {
+      "disponible": "Available",
+      "ocupado": "In use",
+      "mantenimiento": "Maintenance",
+      "danado": "Damaged",
+      "extraviado": "Lost"
+    },
+    "cuenta": {
+      "activa": "Active",
+      "bloqueada": "Blocked",
+      "dada_de_baja": "Deactivated"
+    }
+  },
+  "fechas": {
+    "hoy": "Today",
+    "manana": "Tomorrow"
+  },
+  "pantalla": {
+    "cargando": "Loading…",
+    "sigueCargando": "Still loading...",
+    "errorGenerico": "We couldn't load this page. Check your connection and try again.",
+    "reintentar": "Try again",
+    "enviando": "Sending..."
+  },
+  "sesion": {
+    "cerrar": "Log out"
+  },
+  "marcador": {
+    "texto": "This screen isn't built yet. Lane {{carril}} owns it."
+  }
+}
