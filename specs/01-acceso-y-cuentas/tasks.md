@@ -37,7 +37,7 @@
 ## T7. Script de código de respaldo para la demo  [demo-miércoles]
 - **Qué:** `scripts/codigo-acceso-demo.mjs <correo>`: `auth.admin.generateLink({ type: 'magiclink' })` con la service_role de `scripts/.env.local` e imprime `email_otp`. No crea usuarios (si no existe, falla).
 - **Terminado cuando:** `node --check` pasa y la ayuda (`--help`) se imprime sin `.env.local`; avisa que es solo para la demo.
-- [ ] Hecho
+- [x] Hecho
 
 ## T8. Tipos y contrato en la arquitectura  [demo-miércoles]
 - **Qué:** `features/acceso/tipos.ts` (contrato §5); `docs/arquitectura.md` y `specs/0{1,3}-*/README.md`: `can_request` → `is_blocked`, sin `enviar-enlace-acceso`.
