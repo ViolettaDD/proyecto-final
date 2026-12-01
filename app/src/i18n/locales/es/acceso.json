@@ -27,6 +27,23 @@
       "inactividad": "Cerramos tu sesión después de 1 hora sin actividad. Tu carrito sigue guardado."
     }
   },
+  "perfil": {
+    "titulo": "Perfil",
+    "estado": "Estado de la cuenta",
+    "nombre": "Nombre",
+    "correo": "Correo",
+    "codigoBanner": "Código Banner",
+    "sinCodigo": "Sin código",
+    "avisoBloqueo": "Tu cuenta está bloqueada hasta el {{fecha}} por {{motivo}}.",
+    "avisoBloqueoAyuda": "Puedes entrar y ver tus reservas, pero no enviar solicitudes hasta esa fecha."
+  },
+  "cuenta": {
+    "bloqueadaHasta": "Bloqueada hasta el {{fecha}}",
+    "motivo": {
+      "late_return": "una devolución atrasada",
+      "damage": "un daño en un equipo"
+    }
+  },
   "errores": {
     "not_allowed": "No tienes permiso para hacer esto.",
     "not_found": "No encontramos esa cuenta. Actualiza la lista.",

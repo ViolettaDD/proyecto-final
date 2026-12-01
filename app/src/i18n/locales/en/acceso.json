@@ -27,6 +27,23 @@
       "inactividad": "We signed you out after 1 hour of inactivity. Your cart is still saved."
     }
   },
+  "perfil": {
+    "titulo": "Profile",
+    "estado": "Account status",
+    "nombre": "Name",
+    "correo": "Email",
+    "codigoBanner": "Banner ID",
+    "sinCodigo": "No ID",
+    "avisoBloqueo": "Your account is blocked until {{fecha}} because of {{motivo}}.",
+    "avisoBloqueoAyuda": "You can sign in and see your reservations, but you can't send requests until then."
+  },
+  "cuenta": {
+    "bloqueadaHasta": "Blocked until {{fecha}}",
+    "motivo": {
+      "late_return": "a late return",
+      "damage": "damage to equipment"
+    }
+  },
   "errores": {
     "not_allowed": "You don't have permission to do this.",
     "not_found": "We couldn't find that account. Refresh the list.",

@@ -22,7 +22,7 @@
 ## T4. Pantalla Perfil  [demo-miércoles]
 - **Qué:** `features/acceso/PaginaPerfil.tsx`: datos, `EtiquetaEstado` de cuenta, aviso de bloqueo con fecha y motivo, "Cerrar sesión".
 - **Terminado cuando:** las pruebas cubren activa, bloqueada (texto exacto con fecha), cerrar sesión que llama `signOut`, y EN.
-- [ ] Hecho
+- [x] Hecho
 
 ## T5. Edge Function `crear-estudiante` (alta)  [demo-miércoles]
 - **Qué:** `supabase/functions/crear-estudiante/index.ts` en un solo archivo (para pegar en el editor del panel): CORS, verificar admin por JWT, dominio por `ALLOWED_DOMAINS`, `createUser` + `profiles` + `authorized_emails`, y deshacer el usuario si falla el perfil. La validación de entrada va en una función pura exportada.
