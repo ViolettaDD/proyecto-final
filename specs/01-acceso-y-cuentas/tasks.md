@@ -27,7 +27,7 @@
 ## T5. Edge Function `crear-estudiante` (alta)  [demo-miércoles]
 - **Qué:** `supabase/functions/crear-estudiante/index.ts` en un solo archivo (para pegar en el editor del panel): CORS, verificar admin por JWT, dominio por `ALLOWED_DOMAINS`, `createUser` + `profiles` + `authorized_emails`, y deshacer el usuario si falla el perfil. La validación de entrada va en una función pura exportada.
 - **Terminado cuando:** la validación pura tiene pruebas Vitest (`tests/unit/acceso/crearEstudiante.test.ts`); el archivo no importa nada del frontend ni usa claves fijas. **No se despliega**: queda en T9.
-- [ ] Hecho
+- [x] Hecho
 
 ## T6. Pantalla Estudiantes (lista, alta, bloquear y desbloquear)  [demo-miércoles]
 - **Qué:** `features/acceso/PaginaEstudiantes.tsx`: lista desde `profiles` (`*, effective_status`), formulario de alta → `functions.invoke('crear-estudiante')`, Bloquear (motivo + fecha antes de confirmar) → `rpc('block_student')`, Desbloquear → `rpc('unblock_student')`, "Cerrar sesión" en la barra (Q-1).
