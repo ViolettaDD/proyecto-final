@@ -111,7 +111,9 @@ declare
   v public.profiles;
 begin
   if not public.is_admin() then raise exception using message = 'acceso.not_allowed'; end if;
-  if p_reason not in ('late_return', 'damage') then raise exception using message = 'acceso.invalid_reason'; end if;
+  if p_reason is null or p_reason not in ('late_return', 'damage') then
+    raise exception using message = 'acceso.invalid_reason';
+  end if;
 
   update public.profiles p set
     account_status = 'blocked',
@@ -120,6 +122,7 @@ begin
     block_reason   = p_reason,
     updated_at     = now()
   where p.id = p_user_id and p.account_status <> 'deactivated'
+    and p.role = 'student'                          -- solo estudiantes (no a otro admin ni a uno mismo)
   returning * into v;
 
   if not found then raise exception using message = 'acceso.not_found'; end if;
@@ -161,16 +164,19 @@ create policy profiles_update_admin on public.profiles for update to authenticat
 
 -- Nadie se asciende a sí mismo: role y email NO se pueden cambiar desde el cliente (ni el admin).
 -- El rol se cambia solo con la service_role en la Edge Function (app_metadata + espejo).
-revoke insert, update, delete on public.profiles from authenticated;
-grant  update (full_name, student_code, account_status, blocked_until, block_reason, updated_at)
-  on public.profiles to authenticated;
+-- El estado de cuenta tampoco se edita directo: solo block_student/unblock_student (y la baja, con ban,
+-- en la Edge Function). Desde el cliente el admin solo corrige nombre y código Banner.
+revoke all on public.profiles from authenticated;
+grant  select on public.profiles to authenticated;
+grant  update (full_name, student_code, updated_at) on public.profiles to authenticated;
 -- insert: solo la Edge Function (service_role salta RLS). delete: nunca; la baja es un estado (RN-04).
 
 -- authorized_emails: solo admin lee; escribe solo la Edge Function.
 drop policy if exists authorized_emails_select_admin on public.authorized_emails;
 create policy authorized_emails_select_admin on public.authorized_emails for select to authenticated
   using ((select public.is_admin()));
-revoke insert, update, delete on public.authorized_emails from authenticated;
+revoke all on public.authorized_emails from authenticated;
+grant  select on public.authorized_emails to authenticated;
 
 -- ---------- 8. Permisos de funciones ----------
 revoke execute on function public.is_blocked(uuid), public.block_student(uuid, text, bigint),

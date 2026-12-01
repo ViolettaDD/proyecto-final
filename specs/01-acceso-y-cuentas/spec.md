@@ -52,7 +52,7 @@ Flujo:
 
 **Límite del correo por defecto de Supabase.** El SMTP incluido manda muy pocos correos por hora (alrededor de 2) y **solo a correos de miembros del equipo del proyecto**. No sirve para la demo con correos de la USFQ. Qué hacer:
 1. **Recomendado:** configurar un SMTP propio en Auth > SMTP Settings. Lo más rápido es una cuenta Gmail del equipo con "contraseña de aplicación" (smtp.gmail.com:587), o Resend con un dominio verificado. Después se sube el límite en Auth > Rate Limits. *[PROVISIONAL PR-03]*
-2. **Respaldo para la demo:** `scripts/codigo-acceso-demo.mjs <correo>` usa la service_role **local** (`auth.admin.generateLink({ type: 'magiclink' })`) e imprime el código de 6 dígitos (`email_otp`) en la terminal de quien presenta. No manda correo.
+2. **Respaldo para la demo:** `scripts/codigo-acceso-demo.mjs <correo>` usa la service_role **local** (`auth.admin.generateLink({ type: 'magiclink' })`) e imprime el código de 6 dígitos (`email_otp`) en la terminal de quien presenta. No manda correo. Antes comprueba que la cuenta tenga perfil y no esté dada de baja. **Orden:** primero "Enviar código" en la página, después el script y por último pegar el código.
 
 ## 5. Cuentas por el administrador
 - **Alta** con la Edge Function `crear-estudiante`, que recibe `POST { action: 'create', email, full_name, student_code? }`.

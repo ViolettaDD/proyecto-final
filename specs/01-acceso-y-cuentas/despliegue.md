@@ -57,7 +57,10 @@ Todo tiene que salir `true`.
    - Site URL = la URL de Render.
    - Redirect URLs: agregar `http://localhost:5173/**` y la URL de Render con `/**`.
 
-**Si el SMTP no queda a tiempo:** se usa el respaldo `node scripts/codigo-acceso-demo.mjs <correo>`, que imprime el código sin mandar correo.
+**Si el SMTP no queda a tiempo:** se usa el respaldo, que imprime el código sin mandar correo. **El orden es obligatorio**, porque cada pedido nuevo reemplaza el código anterior:
+1. En `/acceso`, escribir el correo y tocar **"Enviar código"**.
+2. Correr `node scripts/codigo-acceso-demo.mjs <correo>`.
+3. Pegar el código y tocar "Entrar". No volver a tocar "Enviar código" ni "Reenviar".
 
 ## 4. Edge Function `crear-estudiante`
 1. **Edge Functions → Deploy a new function → Via Editor.**
@@ -76,7 +79,7 @@ Todo tiene que salir `true`.
 ## 6. Ensayo del recorrido de la demo (spec §13)
 | ✔ | Paso | Resultado esperado |
 |---|---|---|
-| ☐ | `/acceso` con `demo.admin@usfq.edu.ec` → "Enviar código" → código del correo (o del script) → "Entrar" | Entra a `/admin/hoy` |
+| ☐ | `/acceso` con `demo.admin@usfq.edu.ec` → "Enviar código" → código del correo (o, **después** de "Enviar código", el del script) → "Entrar" | Entra a `/admin/hoy` |
 | ☐ | Menú → Estudiantes → dar de alta `demo.estudiante3@usfq.edu.ec`, nombre y código Banner | "Cuenta creada para …" y aparece como "Activa" |
 | ☐ | "Cerrar sesión" (arriba en Estudiantes) → entrar con `demo.estudiante3@…` y su código | Entra a `/` |
 | ☐ | Menú → Perfil | Nombre, correo, código Banner y "Activa" |

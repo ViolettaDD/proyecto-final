@@ -1,14 +1,14 @@
 # Contrato del carril A (acceso, cuentas y correos) para B y C
 
-> Estado: **Borrador** (1 dic 2026). SQL **sin aplicar**: [borradores/01_acceso_contrato.sql](borradores/01_acceso_contrato.sql).
-> Convención (DE-14, confirmada el 1 dic): todo en inglés y valores de los enums compartidos (`user_role`, `account_status`).
+> Estado: **Borrador**. SQL **sin aplicar**: [borradores/01_acceso_contrato.sql](borradores/01_acceso_contrato.sql).
+> Convención (DE-14): todo en inglés y valores de los enums compartidos (`user_role`, `account_status`).
 > **Cambio respecto a [docs/arquitectura.md](../../docs/arquitectura.md):** `can_request(p_profile_id)` se reemplaza por **`is_blocked(p_user_id)`**, con la lógica invertida.
 
 ## 1. Tablas
 
 | Tabla | Columnas | Quién lee | Quién escribe |
 |---|---|---|---|
-| `profiles` | `id uuid pk = auth.users.id`, `email text unique` (minúsculas), `full_name text`, `student_code text?` [CB], `role user_role`, `account_status account_status`, `blocked_until timestamptz?`, `block_reason ('late_return'\|'damage')?`, `created_at`, `updated_at` | Estudiante: **solo su fila**. Admin: todas | Admin, solo en `full_name`, `student_code` y el estado de cuenta. `role` y `email`: solo la service_role (Edge Function) |
+| `profiles` | `id uuid pk = auth.users.id`, `email text unique` (minúsculas), `full_name text`, `student_code text?` [CB], `role user_role`, `account_status account_status`, `blocked_until timestamptz?`, `block_reason ('late_return'\|'damage')?`, `created_at`, `updated_at` | Estudiante: **solo su fila**. Admin: todas | Admin, directo solo en `full_name` y `student_code`. El estado de cuenta cambia **solo** con `block_student` y `unblock_student` (y la baja con ban, en la Edge Function). `role` y `email`: solo la service_role |
 | `authorized_emails` | `email text pk`, `role user_role`, `created_by uuid?`, `created_at` | Solo admin | Solo la Edge Function `crear-estudiante` |
 
 - **`role` es un espejo.** La verdad es `auth.users.app_metadata.role`, que solo escribe la service_role (en la Edge Function o en `scripts/crear-usuarios-demo.mjs`).
@@ -25,7 +25,7 @@ Para B y C: se leen `profiles(id, email, full_name, effective_status)` para most
 | `is_admin()` | `boolean` | `true` si el JWT trae `app_metadata.role = 'admin'`. No consulta tablas | **Todas** las políticas RLS de A, B y C: `using ((select public.is_admin()))` |
 | `is_blocked(p_user_id uuid)` | `boolean` | `true` = **no** puede crear solicitudes: bloqueo vigente, dada de baja o sin perfil (falla cerrado). Solo se puede preguntar por uno mismo, salvo el admin (si no, da `acceso.not_allowed`) | C en `create_request`: `if public.is_blocked(auth.uid()) then raise …` (RN-22, P-24) |
 | `effective_status(profiles)` | `account_status` | Estado que se muestra; un bloqueo vencido cuenta como `active` | UI de A, B y C (columna calculada) |
-| `block_student(p_user_id uuid, p_reason text, p_reservation_id bigint default null)` | `profiles` | Bloquea 14 días desde ahora (o mantiene la fecha más lejana). `p_reason`: `'late_return'` o `'damage'`. Solo admin | C al registrar una devolución atrasada (RN-22); B o admin al registrar un daño (RN-23) |
+| `block_student(p_user_id uuid, p_reason text, p_reservation_id bigint default null)` | `profiles` | Bloquea 14 días desde ahora (o mantiene la fecha más lejana). `p_reason`: `'late_return'` o `'damage'`. Solo admin y solo sobre cuentas de estudiante | C al registrar una devolución atrasada (RN-22); B o admin al registrar un daño (RN-23) |
 | `unblock_student(p_user_id uuid)` | `profiles` | Quitar el bloqueo antes de tiempo (P-38). Solo admin | Pantalla Estudiantes (A) |
 
 Errores: `raise exception` con `message = 'acceso.<codigo>'`. Los códigos son `not_allowed`, `not_found` e `invalid_reason`; se traducen con `acceso:errores.<codigo>`.
@@ -39,7 +39,7 @@ Errores: `raise exception` con `message = 'acceso.<codigo>'`. Los códigos son `
 
 | Tabla | select | insert | update | delete |
 |---|---|---|---|---|
-| `profiles` | propia o `is_admin()` | — (service_role) | `is_admin()`, solo columnas permitidas | — |
+| `profiles` | propia o `is_admin()` | — (service_role) | `is_admin()`, solo `full_name` y `student_code` | — |
 | `authorized_emails` | `is_admin()` | — (service_role) | — | — |
 
 `anon` no ve nada. La service_role vive **solo** en los secretos de las Edge Functions y en `scripts/.env.local`; nunca en `app/` ni en el repo.
