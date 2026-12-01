@@ -3,5 +3,39 @@
     "acceso": "Iniciar sesión",
     "perfil": "Perfil",
     "estudiantes": "Estudiantes"
+  },
+  "login": {
+    "marca": "RESERVA COCOA",
+    "titulo": "Iniciar sesión",
+    "correo": "Correo institucional",
+    "correoEjemplo": "nombre@usfq.edu.ec",
+    "enviarCodigo": "Enviar código",
+    "enviandoCodigo": "Enviando...",
+    "codigoEnviado": "Si tu correo está registrado, te enviamos un código de 6 dígitos a {{correo}}.",
+    "codigo": "Código de 6 dígitos",
+    "entrar": "Entrar",
+    "entrando": "Entrando...",
+    "reenviar": "Reenviar código",
+    "reenviarEn": "Puedes pedir otro código en {{segundos}} s.",
+    "otroCorreo": "Usar otro correo",
+    "exclusivo": "Acceso exclusivo con correo institucional",
+    "correoNoInstitucional": "Usa tu correo de la USFQ.",
+    "codigoIncompleto": "Escribe los 6 números del código.",
+    "motivo": {
+      "baja": "Tu cuenta fue dada de baja. Escribe a la bodega COCOA.",
+      "sin-perfil": "No pudimos abrir tu cuenta. Escribe a la bodega COCOA.",
+      "inactividad": "Cerramos tu sesión después de 1 hora sin actividad. Tu carrito sigue guardado."
+    }
+  },
+  "errores": {
+    "not_allowed": "No tienes permiso para hacer esto.",
+    "not_found": "No encontramos esa cuenta. Actualiza la lista.",
+    "invalid_reason": "Elige el motivo del bloqueo.",
+    "already_exists": "Ese correo ya tiene una cuenta.",
+    "invalid_domain": "Usa un correo de la USFQ.",
+    "codigoInvalido": "El código no es válido o ya venció. Pide uno nuevo.",
+    "demasiadosIntentos": "Pediste muchos códigos seguidos. Espera unos minutos e inténtalo otra vez.",
+    "red": "No pudimos conectarnos. Revisa tu conexión e inténtalo otra vez.",
+    "generico": "Algo salió mal. Inténtalo otra vez."
   }
 }

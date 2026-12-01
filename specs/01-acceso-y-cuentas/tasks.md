@@ -17,7 +17,7 @@
 ## T3. Pantalla Login con código  [demo-miércoles]
 - **Qué:** `features/acceso/PaginaAcceso.tsx` (correo → código, reenviar a los 60 s, mensaje uniforme, `?motivo=`), `routes.tsx`, `locales/{es,en}/acceso.json`.
 - **Terminado cuando:** las pruebas (Testing Library, Supabase simulado) cubren: dominio inválido sin llamar a Supabase; correo inexistente con el mismo texto que el feliz; código malo; redirección por rol; EN sin español; sin "Crear cuenta" ni Google.
-- [ ] Hecho
+- [x] Hecho
 
 ## T4. Pantalla Perfil  [demo-miércoles]
 - **Qué:** `features/acceso/PaginaPerfil.tsx`: datos, `EtiquetaEstado` de cuenta, aviso de bloqueo con fecha y motivo, "Cerrar sesión".

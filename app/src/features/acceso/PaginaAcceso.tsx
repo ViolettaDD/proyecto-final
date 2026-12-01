@@ -1,0 +1,178 @@
+// Login (spec 01 §4). [PROVISIONAL P-05] Código de 6 dígitos al correo institucional, solo para
+// cuentas dadas de alta (shouldCreateUser: false). Sin contraseña, sin "Crear cuenta", sin Google.
+import { useEffect, useState, type FormEvent } from 'react'
+import { Navigate, useLocation, useSearchParams } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { Boton } from '../../components/Boton'
+import { Campo } from '../../components/Campo'
+import { useSession, type MotivoCierre } from '../../app/AuthProvider'
+import { supabase } from '../../lib/supabase'
+import { destinoTrasEntrar } from './destino'
+import { DOMINIOS_INSTITUCIONALES, esCorreoInstitucional, normalizarCorreo } from './dominio'
+import { claveError, ocultarAlPedirCodigo } from './errores'
+import estilos from './PaginaAcceso.module.css'
+
+/** Lo único de supabase.auth que usa esta pantalla (se inyecta en las pruebas). */
+export interface ClienteAuthOtp {
+  signInWithOtp(c: { email: string; options: { shouldCreateUser: boolean } }): Promise<{ error: unknown }>
+  verifyOtp(c: { email: string; token: string; type: 'email' }): Promise<{ error: unknown }>
+}
+
+const SEGUNDOS_REENVIO = 60
+const MOTIVOS: readonly MotivoCierre[] = ['baja', 'sin-perfil', 'inactividad']
+
+export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthOtp }) {
+  const { t } = useTranslation('acceso')
+  const { usuario, rol, motivoCierre } = useSession()
+  const ubicacion = useLocation()
+  const [params] = useSearchParams()
+
+  const [paso, setPaso] = useState<'correo' | 'codigo'>('correo')
+  const [correo, setCorreo] = useState('')
+  const [codigo, setCodigo] = useState('')
+  const [errorCampo, setErrorCampo] = useState<string | null>(null)
+  const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
+  const [cargando, setCargando] = useState(false)
+  const [espera, setEspera] = useState(0)
+
+  useEffect(() => {
+    if (espera <= 0) return
+    const id = window.setTimeout(() => setEspera((s) => s - 1), 1000)
+    return () => window.clearTimeout(id)
+  }, [espera])
+
+  // Con sesión (recién verificada o ya abierta) se sale del login.
+  if (usuario && rol) {
+    const desde = (ubicacion.state as { desde?: string } | null)?.desde
+    return <Navigate to={destinoTrasEntrar(rol, desde)} replace />
+  }
+
+  const motivoUrl = params.get('motivo')
+  const motivo = motivoCierre ?? MOTIVOS.find((m) => m === motivoUrl) ?? null
+
+  async function enviarCodigo() {
+    setErrorCampo(null)
+    setErrorGeneral(null)
+    const email = normalizarCorreo(correo)
+    if (!esCorreoInstitucional(email, DOMINIOS_INSTITUCIONALES)) {
+      setErrorCampo(t('login.correoNoInstitucional'))
+      return
+    }
+    setCargando(true)
+    try {
+      const { error } = await auth.signInWithOtp({ email, options: { shouldCreateUser: false } })
+      // Mismo resultado exista o no el correo: no se revela quién tiene cuenta.
+      if (error && !ocultarAlPedirCodigo(error)) {
+        setErrorGeneral(t(claveError(error)))
+        return
+      }
+      setCorreo(email)
+      setPaso('codigo')
+      setEspera(SEGUNDOS_REENVIO)
+    } catch (e) {
+      setErrorGeneral(t(claveError(e)))
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  async function verificar() {
+    setErrorCampo(null)
+    setErrorGeneral(null)
+    const token = codigo.trim()
+    if (!/^\d{6}$/.test(token)) {
+      setErrorCampo(t('login.codigoIncompleto'))
+      return
+    }
+    setCargando(true)
+    try {
+      const { error } = await auth.verifyOtp({ email: correo, token, type: 'email' })
+      if (error) setErrorGeneral(t(claveError(error)))
+      // Si salió bien, AuthProvider recibe SIGNED_IN y esta pantalla redirige sola.
+    } catch (e) {
+      setErrorGeneral(t(claveError(e)))
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  function alEnviar(e: FormEvent) {
+    e.preventDefault()
+    void (paso === 'correo' ? enviarCodigo() : verificar())
+  }
+
+  return (
+    <section className={estilos.pagina} aria-labelledby="titulo-acceso">
+      <p className={estilos.marca} aria-hidden="true">
+        {t('login.marca')}
+      </p>
+      <h1 id="titulo-acceso">{t('login.titulo')}</h1>
+
+      {motivo && <p className={estilos.aviso}>{t(`login.motivo.${motivo}`)}</p>}
+
+      <form className={estilos.formulario} onSubmit={alEnviar} noValidate>
+        {paso === 'correo' ? (
+          <>
+            <Campo
+              etiqueta={t('login.correo')}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder={t('login.correoEjemplo')}
+              value={correo}
+              onChange={(e) => setCorreo(e.target.value)}
+              error={errorCampo ?? undefined}
+              required
+            />
+            <Boton type="submit" ancho cargando={cargando} textoCargando={t('login.enviandoCodigo')}>
+              {t('login.enviarCodigo')}
+            </Boton>
+          </>
+        ) : (
+          <>
+            <p className={estilos.info} role="status">
+              {t('login.codigoEnviado', { correo })}
+            </p>
+            <Campo
+              etiqueta={t('login.codigo')}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={codigo}
+              onChange={(e) => setCodigo(e.target.value)}
+              error={errorCampo ?? undefined}
+              required
+            />
+            <Boton type="submit" ancho cargando={cargando} textoCargando={t('login.entrando')}>
+              {t('login.entrar')}
+            </Boton>
+            <div className={estilos.secundarias}>
+              <Boton variante="texto" disabled={espera > 0 || cargando} onClick={() => void enviarCodigo()}>
+                {t('login.reenviar')}
+              </Boton>
+              <Boton
+                variante="texto"
+                onClick={() => {
+                  setPaso('correo')
+                  setCodigo('')
+                  setErrorCampo(null)
+                  setErrorGeneral(null)
+                }}
+              >
+                {t('login.otroCorreo')}
+              </Boton>
+            </div>
+            {espera > 0 && <p className={estilos.ayuda}>{t('login.reenviarEn', { segundos: espera })}</p>}
+          </>
+        )}
+        {errorGeneral && (
+          <p className={estilos.error} role="alert">
+            {errorGeneral}
+          </p>
+        )}
+      </form>
+
+      <p className={estilos.exclusivo}>{t('login.exclusivo')}</p>
+    </section>
+  )
+}
