@@ -1,9 +1,4 @@
 {
-  "marcador": {
-    "acceso": "Iniciar sesión",
-    "perfil": "Perfil",
-    "estudiantes": "Estudiantes"
-  },
   "login": {
     "marca": "RESERVA COCOA",
     "titulo": "Iniciar sesión",
@@ -36,6 +31,28 @@
     "sinCodigo": "Sin código",
     "avisoBloqueo": "Tu cuenta está bloqueada hasta el {{fecha}} por {{motivo}}.",
     "avisoBloqueoAyuda": "Puedes entrar y ver tus reservas, pero no enviar solicitudes hasta esa fecha."
+  },
+  "estudiantes": {
+    "titulo": "Estudiantes",
+    "tituloAlta": "Dar de alta",
+    "correo": "Correo institucional",
+    "nombre": "Nombre completo",
+    "codigo": "Código Banner (opcional)",
+    "alta": "Dar de alta",
+    "faltaNombre": "Escribe el nombre.",
+    "creado": "Cuenta creada para {{correo}}. Ya puede entrar con su correo.",
+    "lista": "Cuentas",
+    "vacio": "Todavía no hay estudiantes.",
+    "bloquear": "Bloquear",
+    "desbloquear": "Desbloquear",
+    "motivo": "Motivo del bloqueo",
+    "motivos": {
+      "late_return": "Devolución atrasada",
+      "damage": "Daño en un equipo"
+    },
+    "quedaraHasta": "Quedará bloqueada hasta el {{fecha}}.",
+    "confirmarBloqueo": "Confirmar bloqueo",
+    "cancelar": "Cancelar"
   },
   "cuenta": {
     "bloqueadaHasta": "Bloqueada hasta el {{fecha}}",

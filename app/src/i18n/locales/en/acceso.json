@@ -1,9 +1,4 @@
 {
-  "marcador": {
-    "acceso": "Sign in",
-    "perfil": "Profile",
-    "estudiantes": "Students"
-  },
   "login": {
     "marca": "RESERVA COCOA",
     "titulo": "Sign in",
@@ -36,6 +31,28 @@
     "sinCodigo": "No ID",
     "avisoBloqueo": "Your account is blocked until {{fecha}} because of {{motivo}}.",
     "avisoBloqueoAyuda": "You can sign in and see your reservations, but you can't send requests until then."
+  },
+  "estudiantes": {
+    "titulo": "Students",
+    "tituloAlta": "Add a student",
+    "correo": "Institutional email",
+    "nombre": "Full name",
+    "codigo": "Banner ID (optional)",
+    "alta": "Add student",
+    "faltaNombre": "Enter the name.",
+    "creado": "Account created for {{correo}}. They can now sign in with their email.",
+    "lista": "Accounts",
+    "vacio": "There are no students yet.",
+    "bloquear": "Block",
+    "desbloquear": "Unblock",
+    "motivo": "Reason for the block",
+    "motivos": {
+      "late_return": "Late return",
+      "damage": "Damaged equipment"
+    },
+    "quedaraHasta": "The account will be blocked until {{fecha}}.",
+    "confirmarBloqueo": "Confirm block",
+    "cancelar": "Cancel"
   },
   "cuenta": {
     "bloqueadaHasta": "Blocked until {{fecha}}",

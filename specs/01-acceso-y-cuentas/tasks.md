@@ -32,7 +32,7 @@
 ## T6. Pantalla Estudiantes (lista, alta, bloquear y desbloquear)  [demo-miércoles]
 - **Qué:** `features/acceso/PaginaEstudiantes.tsx`: lista desde `profiles` (`*, effective_status`), formulario de alta → `functions.invoke('crear-estudiante')`, Bloquear (motivo + fecha antes de confirmar) → `rpc('block_student')`, Desbloquear → `rpc('unblock_student')`, "Cerrar sesión" en la barra (Q-1).
 - **Terminado cuando:** las pruebas cubren lista vacía, alta feliz, alta con `409` y `400` (mensajes de la spec), bloqueo que muestra "Bloqueada hasta el …", error con Reintentar, y EN.
-- [ ] Hecho
+- [x] Hecho
 
 ## T7. Script de código de respaldo para la demo  [demo-miércoles]
 - **Qué:** `scripts/codigo-acceso-demo.mjs <correo>`: `auth.admin.generateLink({ type: 'magiclink' })` con la service_role de `scripts/.env.local` e imprime `email_otp`. No crea usuarios (si no existe, falla).

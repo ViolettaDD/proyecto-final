@@ -1,0 +1,90 @@
+// Datos de la pantalla Estudiantes (admin). Contrato: specs/01-acceso-y-cuentas/contrato.md.
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { EstadoCuenta } from '../../lib/estados'
+import { supabase } from '../../lib/supabase'
+import { estadoEfectivo } from './estadoCuenta'
+
+export type MotivoBloqueo = 'late_return' | 'damage'
+
+export interface Estudiante {
+  id: string
+  nombre: string
+  correo: string
+  codigoBanner: string | null
+  /** Estado efectivo (un bloqueo vencido cuenta como activa). */
+  estado: EstadoCuenta
+  bloqueadoHasta: string | null
+  motivoBloqueo: MotivoBloqueo | null
+}
+
+export interface DatosAlta {
+  email: string
+  full_name: string
+  student_code: string | null
+}
+
+/** Lo que usa la pantalla; las pruebas inyectan uno falso. Los errores se lanzan tal cual (ver errores.ts). */
+export interface RepositorioEstudiantes {
+  listar(): Promise<Estudiante[]>
+  darDeAlta(datos: DatosAlta): Promise<void>
+  bloquear(id: string, motivo: MotivoBloqueo): Promise<void>
+  desbloquear(id: string): Promise<void>
+}
+
+interface FilaPerfil {
+  id: string
+  email: string
+  full_name: string
+  student_code: string | null
+  account_status: EstadoCuenta
+  blocked_until: string | null
+  block_reason: MotivoBloqueo | null
+}
+
+// `profiles` y las RPC aún no están en database.ts (se regenera con db:types al aplicar el contrato).
+const db = supabase as unknown as SupabaseClient
+
+export const repositorioSupabase: RepositorioEstudiantes = {
+  async listar() {
+    const { data, error } = await db
+      .from('profiles')
+      .select('id, email, full_name, student_code, account_status, blocked_until, block_reason')
+      .eq('role', 'student')
+      .order('full_name')
+    if (error) throw error
+    return ((data ?? []) as FilaPerfil[]).map((f) => {
+      const estado = estadoEfectivo(f.account_status, f.blocked_until)
+      return {
+        id: f.id,
+        nombre: f.full_name,
+        correo: f.email,
+        codigoBanner: f.student_code,
+        estado,
+        bloqueadoHasta: estado === 'blocked' ? f.blocked_until : null,
+        motivoBloqueo: estado === 'blocked' ? f.block_reason : null,
+      }
+    })
+  },
+
+  async darDeAlta(datos) {
+    const { error } = await db.functions.invoke('crear-estudiante', { body: { action: 'create', ...datos } })
+    if (!error) return
+    // FunctionsHttpError trae la respuesta: { error: 'already_exists' | 'invalid_domain' | ... }.
+    const respuesta = (error as { context?: unknown }).context
+    if (respuesta instanceof Response) {
+      const cuerpo = (await respuesta.json().catch(() => null)) as { error?: unknown } | null
+      throw typeof cuerpo?.error === 'string' ? cuerpo.error : error
+    }
+    throw error
+  },
+
+  async bloquear(id, motivo) {
+    const { error } = await db.rpc('block_student', { p_user_id: id, p_reason: motivo })
+    if (error) throw error
+  },
+
+  async desbloquear(id) {
+    const { error } = await db.rpc('unblock_student', { p_user_id: id })
+    if (error) throw error
+  },
+}
