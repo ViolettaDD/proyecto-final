@@ -42,7 +42,7 @@
 ## T8. Tipos y contrato en la arquitectura  [demo-miércoles]
 - **Qué:** `features/acceso/tipos.ts` (contrato §5); `docs/arquitectura.md` y `specs/0{1,3}-*/README.md`: `can_request` → `is_blocked`, sin `enviar-enlace-acceso`.
 - **Terminado cuando:** `grep can_request` no encuentra nada fuera del historial; typecheck en verde.
-- [ ] Hecho
+- [x] Hecho. Queda `specs/03-reservas/README.md` (de la dueña de C, AGENTS.md regla 1): se le pide en el PR (Q-C1).
 
 ## T9. `despliegue.md` paso a paso  [demo-miércoles]
 - **Qué:** `specs/01-acceso-y-cuentas/despliegue.md`: SQL Editor (orden y verificación), Authentication (registro apagado, plantilla con `{{ .Token }}`, SMTP, límites, URLs), Edge Function por el editor del panel, Secrets, variable de Render, y una lista de comprobación del recorrido de la demo.

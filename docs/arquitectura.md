@@ -13,9 +13,9 @@ Navegador (React SPA en Render)
         ▼
 Supabase alojado
   Postgres + RLS     ── tablas por carril; funciones SQL (RPC) como contrato entre carriles
-  Auth               ── enlace mágico, shouldCreateUser:false [PROVISIONAL P-05]
+  Auth               ── código de 6 dígitos al correo, shouldCreateUser:false [PROVISIONAL P-05]
   Storage            ── fotos reales del inventario (carril B)
-  Edge Functions     ── crear-estudiante, enviar-enlace-acceso, enviar-correo (carril A; service_role solo aquí)
+  Edge Functions     ── crear-estudiante, enviar-correo (carril A; service_role solo aquí)
   pg_cron            ── recordatorios y fin de bloqueos (A); vencimientos de reservas (C)
 ```
 
@@ -82,23 +82,25 @@ Espejo en TypeScript: `app/src/lib/estados.ts` (con transiciones como datos). Si
 ## Contratos por carril (BORRADOR)
 
 ### Carril A. Acceso, cuentas y correos
-Tablas propias (propuesta):
+> Spec aprobada el 1 dic: [specs/01-acceso-y-cuentas](../specs/01-acceso-y-cuentas/spec.md). Detalle y SQL en su [contrato.md](../specs/01-acceso-y-cuentas/contrato.md).
+
+Tablas propias:
 | Tabla | Columnas clave | RLS |
 |---|---|---|
-| `profiles` | `id uuid pk → auth.users`, `email text unique`, `full_name text`, `role user_role`, `account_status account_status`, `blocked_until timestamptz null`, `created_at` | Cada quien lee su fila; admin lee y edita todas |
-| `authorized_emails` | `email text pk`, `role user_role`, `created_by uuid`, `created_at` | Solo admin |
-| `account_blocks` | `id`, `profile_id`, `reason text ('late_return'\|'damage')`, `reservation_id bigint null`, `starts_at`, `ends_at`, `lifted_at null`, `lifted_by null` | Estudiante lee los suyos; admin todo |
-| `settings` | `key text pk`, `value jsonb` (dominio institucional [PROVISIONAL P-30], recordatorios) | Lectura autenticados; escritura admin |
+| `profiles` | `id uuid pk → auth.users`, `email text unique`, `full_name text`, `student_code text null` (código Banner), `role user_role` (espejo de `app_metadata.role`), `account_status account_status`, `blocked_until timestamptz null`, `block_reason ('late_return'\|'damage') null`, `created_at`, `updated_at` | Cada quien lee su fila; admin lee todas y edita solo estado, nombre y código. `role` y `email` solo con service_role |
+| `authorized_emails` | `email text pk`, `role user_role`, `created_by uuid`, `created_at` | Solo admin lee; escribe la Edge Function |
+| `account_blocks`, `settings` | **Después** (historial de bloqueos; dominios y recordatorios) | — |
 
 Funciones expuestas:
 | Nombre | Argumentos | Retorno | Quién la usa |
 |---|---|---|---|
-| `is_admin()` | — | `boolean` (security definer, estable) | **Todas** las políticas RLS de B y C |
+| `is_admin()` | — | `boolean`: lee `app_metadata.role` del JWT, sin consultar tablas | **Todas** las políticas RLS de A, B y C |
 | `is_blocked(p_user_id uuid)` | usuario (uno mismo, o cualquiera si es admin) | `boolean`: `true` = no puede crear solicitudes (bloqueo vigente, baja o sin perfil). Reemplaza a `can_request` (spec 01, 1 dic) | C en `create_request` (RN-22, RN-04, P-24) |
-| `block_student(p_profile_id uuid, p_reason text, p_reservation_id bigint)` | perfil, motivo, reserva | `account_blocks` (14 días, RN-22/23) | C al pasar overdue → completed; B/admin al marcar daño |
-| `unblock_student(p_profile_id uuid)` | perfil | `void` (admin, P-38) | Pantalla Estudiantes |
+| `effective_status(profiles)` | fila (columna calculada) | `account_status`; un bloqueo vencido cuenta como `active` | UI de A, B y C |
+| `block_student(p_user_id uuid, p_reason text, p_reservation_id bigint default null)` | usuario, motivo, reserva | `profiles` (14 días, RN-22/23; solo admin) | C al registrar devolución tarde; admin al marcar daño |
+| `unblock_student(p_user_id uuid)` | usuario | `profiles` (admin, P-38) | Pantalla Estudiantes |
 
-Edge Functions (`supabase/functions/`): `crear-estudiante` (admin da de alta un correo), `enviar-enlace-acceso` (valida dominio y lista; llama `signInWithOtp` con `shouldCreateUser:false`), `enviar-correo` (`{ type, reservation_id }`; tipos: request_admin, approved, declined, cancelled, reminder_start, reminder_return). pg_cron: recordatorios (PR-09) y fin de bloqueos vencidos.
+Edge Functions (`supabase/functions/`): `crear-estudiante` (admin da de alta un correo; implementada), `enviar-correo` (después; la dispara un webhook de base sobre `reservations`, `{ type, table, record, old_record }`). `enviar-enlace-acceso` se descartó: el login llama `signInWithOtp({ shouldCreateUser: false })` directo. pg_cron: recordatorios (PR-09) y fin de bloqueos vencidos (después).
 
 ### Carril B. Catálogo e inventario
 Tablas propias: existentes `categories`, `products`, `assets` (unidades numeradas, RN-12), `stock_items` (sin número, por cantidad), `kits`, `kit_items`, `product_images` (máx. 2 por producto, RN-26), vistas `v_catalogo`, `v_kits`. Propuestas: `item_schedules` (`product_id`, `weekday`, `opens_at time`, `closes_at time`, `after_hours boolean` para computadoras RN-16), `business_days` (P-35), y cómo modelar **espacios** (hoy están como kits; decidir en spec 02).
