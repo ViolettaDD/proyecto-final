@@ -47,7 +47,7 @@
 ## T9. `despliegue.md` paso a paso  [demo-miércoles]
 - **Qué:** `specs/01-acceso-y-cuentas/despliegue.md`: SQL Editor (orden y verificación), Authentication (registro apagado, plantilla con `{{ .Token }}`, SMTP, límites, URLs), Edge Function por el editor del panel, Secrets, variable de Render, y una lista de comprobación del recorrido de la demo.
 - **Terminado cuando:** cada paso dice quién lo hace, dónde se hace clic y cómo se verifica.
-- [ ] Hecho
+- [x] Hecho
 
 ## T10. Cierre por inactividad  [después — la primera]
 - **Qué:** `useCierrePorInactividad` (en `AuthProvider`, compartido): `localStorage`, revisión cada minuto y al volver a la pestaña, `signOut` + `/acceso?motivo=inactividad`.

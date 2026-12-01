@@ -13,6 +13,9 @@ services:
         sync: false
       - key: VITE_SUPABASE_ANON_KEY
         sync: false
+      # [PROVISIONAL P-30] dominios de correo institucional (no es secreto).
+      - key: VITE_DOMINIOS_INSTITUCIONALES
+        value: usfq.edu.ec,estud.usfq.edu.ec
     routes:
       # SPA: toda ruta que no sea un archivo cae en index.html (react-router)
       - type: rewrite
