@@ -108,7 +108,7 @@ describe('Login con código (spec 01 §4)', () => {
   it('CA-13: en inglés no queda nada en español', async () => {
     await i18n.changeLanguage('en')
     pintar(authFalso())
-    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument() // igual que el humo e2e
     expect(screen.getByRole('button', { name: 'Send code' })).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/correo|código|Iniciar/i)
   })

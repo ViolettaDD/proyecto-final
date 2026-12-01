@@ -1,15 +1,15 @@
 {
   "login": {
     "marca": "RESERVA COCOA",
-    "titulo": "Sign in",
+    "titulo": "Log in",
     "correo": "Institutional email",
     "correoEjemplo": "name@usfq.edu.ec",
     "enviarCodigo": "Send code",
     "enviandoCodigo": "Sending...",
     "codigoEnviado": "If your email is registered, we sent a 6-digit code to {{correo}}.",
     "codigo": "6-digit code",
-    "entrar": "Sign in",
-    "entrando": "Signing in...",
+    "entrar": "Log in",
+    "entrando": "Logging in...",
     "reenviar": "Resend code",
     "reenviarEn": "You can request another code in {{segundos}} s.",
     "otroCorreo": "Use another email",
