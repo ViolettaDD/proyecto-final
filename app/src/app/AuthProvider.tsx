@@ -1,6 +1,6 @@
 // Sesión compartida: useSession() → { cargando, usuario, rol, estadoCuenta, perfil, ... }.
 // Spec 01 §6 (carril A). Reemplaza el stub PR-04: lee la sesión de Supabase y la fila de `profiles`.
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { supabase, supabaseConfigurado } from '../lib/supabase'
 import { ESTADOS_CUENTA, ROLES, type EstadoCuenta, type Rol } from '../lib/estados'
@@ -153,16 +153,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     motivoCierre: null,
   })
 
+  // Turno de la última llamada a aplicar(): una lectura vieja de `profiles` que termina después de
+  // un SIGNED_OUT (o de otra lectura más nueva) se descarta y no "revive" la sesión.
+  const turno = useRef(0)
+
   const aplicar = useCallback(async (usuario: User | null) => {
+    const mio = ++turno.current
     if (!usuario) {
       // SIGNED_OUT: se conserva el motivo (baja, inactividad) para que lo muestre el login.
       setEstado((e) => ({ ...e, cargando: false, usuario: null, rol: null, estadoCuenta: null, perfil: null }))
       return
     }
-    const r = resolverPerfil(usuario, await leerFilaPerfil(usuario.id))
+    const lectura = await leerFilaPerfil(usuario.id)
+    if (mio !== turno.current) return
+    const r = resolverPerfil(usuario, lectura)
     if (r.cerrarPor) {
       setEstado((e) => ({ ...e, motivoCierre: r.cerrarPor }))
-      await supabase.auth.signOut() // dispara SIGNED_OUT → aplicar(null)
+      // Local: no depende de la red, así que siempre emite SIGNED_OUT → aplicar(null).
+      await supabase.auth.signOut({ scope: 'local' })
+      return
+    }
+    if (lectura.tipo === 'error') {
+      // Falla de red al recargar: se conserva lo que ya se sabía de este mismo usuario.
+      setEstado((e) =>
+        e.usuario?.id === usuario.id
+          ? { ...e, cargando: false, usuario, rol: r.rol }
+          : { cargando: false, usuario, rol: r.rol, estadoCuenta: null, perfil: null, motivoCierre: null },
+      )
       return
     }
     setEstado({ cargando: false, usuario, rol: r.rol, estadoCuenta: r.estadoCuenta, perfil: r.perfil, motivoCierre: null })
@@ -196,7 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       simulada: false,
       cerrarSesion: async () => {
         setEstado((e) => ({ ...e, motivoCierre: null }))
-        await supabase.auth.signOut()
+        await supabase.auth.signOut({ scope: 'local' })
       },
       recargarPerfil: async () => {
         if (estado.usuario) await aplicar(estado.usuario)

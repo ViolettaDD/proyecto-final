@@ -30,6 +30,7 @@
     "codigoBanner": "Código Banner",
     "sinCodigo": "Sin código",
     "avisoBloqueo": "Tu cuenta está bloqueada hasta el {{fecha}} por {{motivo}}.",
+    "avisoBloqueoSinMotivo": "Tu cuenta está bloqueada hasta el {{fecha}}.",
     "avisoBloqueoAyuda": "Puedes entrar y ver tus reservas, pero no enviar solicitudes hasta esa fecha."
   },
   "estudiantes": {
@@ -67,6 +68,8 @@
     "invalid_reason": "Elige el motivo del bloqueo.",
     "already_exists": "Ese correo ya tiene una cuenta.",
     "invalid_domain": "Usa un correo de la USFQ.",
+    "invalid_name": "Escribe el nombre (máximo 120 caracteres).",
+    "invalid_code": "Usa solo letras, números y guiones (máximo 20).",
     "codigoInvalido": "El código no es válido o ya venció. Pide uno nuevo.",
     "demasiadosIntentos": "Pediste muchos códigos seguidos. Espera unos minutos e inténtalo otra vez.",
     "red": "No pudimos conectarnos. Revisa tu conexión e inténtalo otra vez.",

@@ -67,11 +67,23 @@ describe('Login con código (spec 01 §4)', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('demasiados envíos → se avisa (no revela nada del correo)', async () => {
+  it('límite por correo (solo cuentas reales) → mismo texto que el feliz, no delata la cuenta', async () => {
     pintar(authFalso({ error: { code: 'over_email_send_rate_limit', status: 429 } }))
+    await pedirCodigo('ana@usfq.edu.ec')
+    expect(screen.getByText(/Si tu correo está registrado, te enviamos un código de 6 dígitos/)).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('límite por IP → se avisa (igual para todos los correos)', async () => {
+    pintar(authFalso({ error: { code: 'over_request_rate_limit', status: 429 } }))
     await pedirCodigo('ana@usfq.edu.ec')
     expect(screen.getByRole('alert')).toHaveTextContent('Pediste muchos códigos seguidos')
     expect(screen.queryByLabelText('Código de 6 dígitos')).not.toBeInTheDocument()
+  })
+
+  it('desde la URL solo se acepta el motivo de inactividad (no se puede falsear "baja")', () => {
+    pintar(authFalso(), '/acceso?motivo=baja')
+    expect(screen.queryByText(/dada de baja/)).not.toBeInTheDocument()
   })
 
   it('código incompleto → mensaje y no verifica', async () => {

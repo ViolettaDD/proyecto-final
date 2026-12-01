@@ -6,7 +6,15 @@ interface ErrorConCodigo {
   message?: unknown
 }
 
-const CODIGOS_PROPIOS = ['not_allowed', 'not_found', 'invalid_reason', 'already_exists', 'invalid_domain'] as const
+const CODIGOS_PROPIOS = [
+  'not_allowed',
+  'not_found',
+  'invalid_reason',
+  'already_exists',
+  'invalid_domain',
+  'invalid_name',
+  'invalid_code',
+] as const
 const EQUIVALENTES: Readonly<Record<string, string>> = { not_admin: 'not_allowed' }
 
 function partes(error: unknown): { code: string; status: number; message: string } {
@@ -21,7 +29,9 @@ function partes(error: unknown): { code: string; status: number; message: string
 }
 
 function esErrorDeRed(error: unknown): boolean {
-  return error instanceof TypeError && /fetch|network/i.test(error.message)
+  if (error instanceof TypeError && /fetch|network/i.test(error.message)) return true
+  // supabase.functions.invoke sin conexión.
+  return typeof error === 'object' && error !== null && (error as { name?: unknown }).name === 'FunctionsFetchError'
 }
 
 export function claveError(error: unknown): string {
@@ -41,10 +51,13 @@ export function claveError(error: unknown): string {
 /**
  * Al pedir el código, estos errores delatan si el correo tiene cuenta (inexistente, baja, registro
  * apagado). Se ocultan: la pantalla dice lo mismo que si se hubiera enviado.
+ * El límite POR CORREO (over_email_send_rate_limit, 60 s) solo existe para cuentas reales: también se
+ * oculta (el código anterior sigue sirviendo). El límite por IP (over_request_rate_limit) sí se muestra.
  */
 export function ocultarAlPedirCodigo(error: unknown): boolean {
   if (esErrorDeRed(error)) return false
   const { code, message } = partes(error)
-  if (['otp_disabled', 'signup_disabled', 'user_not_found', 'user_banned'].includes(code)) return true
+  const ocultos = ['otp_disabled', 'signup_disabled', 'user_not_found', 'user_banned', 'over_email_send_rate_limit']
+  if (ocultos.includes(code)) return true
   return /signups not allowed/i.test(message)
 }

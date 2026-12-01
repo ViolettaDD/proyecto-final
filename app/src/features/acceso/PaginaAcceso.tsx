@@ -19,7 +19,8 @@ export interface ClienteAuthOtp {
 }
 
 const SEGUNDOS_REENVIO = 60
-const MOTIVOS: readonly MotivoCierre[] = ['baja', 'sin-perfil', 'inactividad']
+/** Desde la URL solo "inactividad": "baja" y "sin-perfil" vienen de la sesión, no de un enlace. */
+const MOTIVO_URL: MotivoCierre = 'inactividad'
 
 export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthOtp }) {
   const { t } = useTranslation('acceso')
@@ -47,8 +48,7 @@ export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthOtp }
     return <Navigate to={destinoTrasEntrar(rol, desde)} replace />
   }
 
-  const motivoUrl = params.get('motivo')
-  const motivo = motivoCierre ?? MOTIVOS.find((m) => m === motivoUrl) ?? null
+  const motivo = motivoCierre ?? (params.get('motivo') === MOTIVO_URL ? MOTIVO_URL : null)
 
   async function enviarCodigo() {
     setErrorCampo(null)

@@ -18,8 +18,15 @@ describe('claveError: nunca muestra texto técnico (DESIGN.md §9)', () => {
     expect(claveError({ code: 'over_email_send_rate_limit', status: 429 })).toBe('errores.demasiadosIntentos')
     expect(claveError({ status: 429 })).toBe('errores.demasiadosIntentos')
   })
-  it('sin conexión', () => {
+  it('sin conexión (fetch o Edge Function)', () => {
     expect(claveError(new TypeError('Failed to fetch'))).toBe('errores.red')
+    expect(claveError({ name: 'FunctionsFetchError', message: 'Failed to send a request to the Edge Function' })).toBe(
+      'errores.red',
+    )
+  })
+  it('nombre o código Banner inválidos que devuelve crear-estudiante', () => {
+    expect(claveError('invalid_name')).toBe('errores.invalid_name')
+    expect(claveError('invalid_code')).toBe('errores.invalid_code')
   })
   it('lo desconocido es genérico, sin filtrar el mensaje original', () => {
     expect(claveError({ message: 'duplicate key value violates unique constraint' })).toBe('errores.generico')
@@ -36,8 +43,11 @@ describe('ocultarAlPedirCodigo: misma respuesta exista o no el correo', () => {
     expect(ocultarAlPedirCodigo({ code: 'user_banned', status: 403 })).toBe(true)
     expect(ocultarAlPedirCodigo({ message: 'Signups not allowed for otp', status: 422 })).toBe(true)
   })
-  it('no oculta límite de envíos ni red', () => {
-    expect(ocultarAlPedirCodigo({ code: 'over_email_send_rate_limit', status: 429 })).toBe(false)
+  it('oculta el límite POR CORREO: solo existe para cuentas reales y las delataría (revisor, CA-2)', () => {
+    expect(ocultarAlPedirCodigo({ code: 'over_email_send_rate_limit', status: 429 })).toBe(true)
+  })
+  it('no oculta el límite por IP ni la red', () => {
+    expect(ocultarAlPedirCodigo({ code: 'over_request_rate_limit', status: 429 })).toBe(false)
     expect(ocultarAlPedirCodigo(new TypeError('Failed to fetch'))).toBe(false)
   })
 })

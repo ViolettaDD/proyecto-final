@@ -19,13 +19,17 @@ export interface VistaPerfilProps {
 export function VistaPerfil({ perfil, estadoCuenta, onCerrarSesion, onReintentar }: VistaPerfilProps) {
   const { t, i18n } = useTranslation(['acceso', 'common'])
   const idioma: Idioma = i18n.language === 'en' ? 'en' : 'es'
-  const bloqueo =
+  const fecha =
     estadoCuenta === 'blocked' && perfil?.bloqueadoHasta
-      ? {
-          fecha: formatearFechaCorta(new Date(perfil.bloqueadoHasta), idioma),
-          motivo: t(`acceso:cuenta.motivo.${perfil.motivoBloqueo ?? 'damage'}`),
-        }
+      ? formatearFechaCorta(new Date(perfil.bloqueadoHasta), idioma)
       : null
+  // Sin motivo conocido no se inventa uno.
+  const avisoBloqueo =
+    fecha === null
+      ? null
+      : perfil?.motivoBloqueo
+        ? t('acceso:perfil.avisoBloqueo', { fecha, motivo: t(`acceso:cuenta.motivo.${perfil.motivoBloqueo}`) })
+        : t('acceso:perfil.avisoBloqueoSinMotivo', { fecha })
 
   return (
     <section className={estilos.pagina} aria-labelledby="titulo-perfil">
@@ -33,9 +37,9 @@ export function VistaPerfil({ perfil, estadoCuenta, onCerrarSesion, onReintentar
 
       {perfil && estadoCuenta ? (
         <>
-          {bloqueo && (
+          {avisoBloqueo && (
             <div className={estilos.aviso} role="note">
-              <p>{t('acceso:perfil.avisoBloqueo', bloqueo)}</p>
+              <p>{avisoBloqueo}</p>
               <p>{t('acceso:perfil.avisoBloqueoAyuda')}</p>
             </div>
           )}

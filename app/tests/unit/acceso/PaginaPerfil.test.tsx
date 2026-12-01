@@ -38,6 +38,19 @@ describe('Perfil (spec 01 §10, H-3)', () => {
     )
   })
 
+  it('bloqueada sin motivo conocido → no inventa un motivo (revisor)', () => {
+    render(
+      <VistaPerfil
+        perfil={{ ...bloqueado, motivoBloqueo: null }}
+        estadoCuenta="blocked"
+        onCerrarSesion={vi.fn()}
+        onReintentar={vi.fn()}
+      />,
+    )
+    expect(screen.getByRole('note')).toHaveTextContent('Tu cuenta está bloqueada hasta el mar 15 dic.')
+    expect(screen.getByRole('note')).not.toHaveTextContent(/daño|devolución/)
+  })
+
   it('sin código Banner lo dice', () => {
     render(
       <VistaPerfil perfil={{ ...activo, codigoBanner: null }} estadoCuenta="active" onCerrarSesion={vi.fn()} onReintentar={vi.fn()} />,

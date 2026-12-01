@@ -30,6 +30,7 @@
     "codigoBanner": "Banner ID",
     "sinCodigo": "No ID",
     "avisoBloqueo": "Your account is blocked until {{fecha}} because of {{motivo}}.",
+    "avisoBloqueoSinMotivo": "Your account is blocked until {{fecha}}.",
     "avisoBloqueoAyuda": "You can sign in and see your reservations, but you can't send requests until then."
   },
   "estudiantes": {
@@ -67,6 +68,8 @@
     "invalid_reason": "Choose the reason for the block.",
     "already_exists": "That email already has an account.",
     "invalid_domain": "Use a USFQ email.",
+    "invalid_name": "Enter the name (120 characters max).",
+    "invalid_code": "Use only letters, numbers and hyphens (20 max).",
     "codigoInvalido": "The code is not valid or has expired. Request a new one.",
     "demasiadosIntentos": "You requested many codes in a row. Wait a few minutes and try again.",
     "red": "We couldn't connect. Check your connection and try again.",

@@ -79,7 +79,9 @@ export function PaginaEstudiantes({ repo = repositorioSupabase }: { repo?: Repos
           <ul className={estilos.lista}>
             {lista.map((e) => (
               <FilaEstudiante
-                key={e.id}
+                // La clave incluye el estado: al bloquear/desbloquear la fila se monta de nuevo,
+                // sin la confirmación abierta ni el motivo marcado (revisor).
+                key={`${e.id}-${e.estado}`}
                 estudiante={e}
                 onBloquear={async (motivo) => {
                   setErrorAccion(null)
@@ -121,7 +123,7 @@ function FormularioAlta({
   const [correo, setCorreo] = useState('')
   const [nombre, setNombre] = useState('')
   const [codigo, setCodigo] = useState('')
-  const [errores, setErrores] = useState<{ correo?: string; nombre?: string }>({})
+  const [errores, setErrores] = useState<{ correo?: string; nombre?: string; codigo?: string }>({})
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [exito, setExito] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
@@ -134,8 +136,11 @@ function FormularioAlta({
     const nuevos: typeof errores = {}
     if (!esCorreoInstitucional(email, DOMINIOS_INSTITUCIONALES)) nuevos.correo = t('errores.invalid_domain')
     if (nombre.trim() === '') nuevos.nombre = t('estudiantes.faltaNombre')
+    else if (nombre.trim().length > 120) nuevos.nombre = t('errores.invalid_name')
+    // Igual que validarAlta en la Edge Function crear-estudiante.
+    if (codigo.trim() !== '' && !/^[A-Za-z0-9-]{1,20}$/.test(codigo.trim())) nuevos.codigo = t('errores.invalid_code')
     setErrores(nuevos)
-    if (nuevos.correo || nuevos.nombre) return
+    if (nuevos.correo || nuevos.nombre || nuevos.codigo) return
     setEnviando(true)
     try {
       await repo.darDeAlta({ email, full_name: nombre.trim(), student_code: codigo.trim() || null })
@@ -175,6 +180,7 @@ function FormularioAlta({
         autoComplete="off"
         value={codigo}
         onChange={(e) => setCodigo(e.target.value)}
+        error={errores.codigo}
       />
       <Boton type="submit" ancho cargando={enviando}>
         {t('estudiantes.alta')}

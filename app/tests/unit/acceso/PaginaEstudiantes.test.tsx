@@ -117,6 +117,36 @@ describe('Estudiantes (spec 01 §5 y §10)', () => {
     expect(repo.listar).toHaveBeenCalledTimes(2)
   })
 
+  it('bloquear → desbloquear deja la fila limpia, sin la confirmación abierta (revisor)', async () => {
+    const anaBloqueada: Estudiante = { ...ana, estado: 'blocked', bloqueadoHasta: '2026-12-15T22:00:00Z', motivoBloqueo: 'damage' }
+    const repo = repoFalso([ana], {
+      listar: vi.fn().mockResolvedValueOnce([ana]).mockResolvedValueOnce([anaBloqueada]).mockResolvedValue([ana]),
+    })
+    render(<PaginaEstudiantes repo={repo} />)
+    let fila = await screen.findByRole('listitem', { name: 'Ana Pérez' })
+    await userEvent.click(within(fila).getByRole('button', { name: 'Bloquear' }))
+    await userEvent.click(within(fila).getByLabelText('Daño en un equipo'))
+    await userEvent.click(within(fila).getByRole('button', { name: 'Confirmar bloqueo' }))
+    fila = await screen.findByRole('listitem', { name: 'Ana Pérez' })
+    await userEvent.click(await within(fila).findByRole('button', { name: 'Desbloquear' }))
+    fila = await screen.findByRole('listitem', { name: 'Ana Pérez' })
+    expect(await within(fila).findByRole('button', { name: 'Bloquear' })).toBeInTheDocument()
+    expect(within(fila).queryByRole('button', { name: 'Confirmar bloqueo' })).not.toBeInTheDocument()
+    expect(within(fila).queryByRole('radio')).not.toBeInTheDocument()
+  })
+
+  it('código Banner con caracteres raros → mensaje en el campo y no llama', async () => {
+    const repo = repoFalso([ana])
+    render(<PaginaEstudiantes repo={repo} />)
+    await screen.findByText('Ana Pérez')
+    await userEvent.type(screen.getByLabelText('Correo institucional'), 'nuevo@usfq.edu.ec')
+    await userEvent.type(screen.getByLabelText('Nombre completo'), 'Nuevo')
+    await userEvent.type(screen.getByLabelText('Código Banner (opcional)'), '00 123;')
+    await userEvent.click(screen.getByRole('button', { name: 'Dar de alta' }))
+    expect(screen.getByText('Usa solo letras, números y guiones (máximo 20).')).toBeInTheDocument()
+    expect(repo.darDeAlta).not.toHaveBeenCalled()
+  })
+
   it('desbloquear', async () => {
     const repo = repoFalso()
     render(<PaginaEstudiantes repo={repo} />)
