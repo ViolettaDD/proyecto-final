@@ -94,7 +94,7 @@ Funciones expuestas:
 | Nombre | Argumentos | Retorno | Quién la usa |
 |---|---|---|---|
 | `is_admin()` | — | `boolean` (security definer, estable) | **Todas** las políticas RLS de B y C |
-| `can_request(p_profile_id uuid)` | perfil | `boolean` (activa y sin bloqueo vigente) | C en `create_request` (RN-22, RN-04) |
+| `is_blocked(p_user_id uuid)` | usuario (uno mismo, o cualquiera si es admin) | `boolean`: `true` = no puede crear solicitudes (bloqueo vigente, baja o sin perfil). Reemplaza a `can_request` (spec 01, 1 dic) | C en `create_request` (RN-22, RN-04, P-24) |
 | `block_student(p_profile_id uuid, p_reason text, p_reservation_id bigint)` | perfil, motivo, reserva | `account_blocks` (14 días, RN-22/23) | C al pasar overdue → completed; B/admin al marcar daño |
 | `unblock_student(p_profile_id uuid)` | perfil | `void` (admin, P-38) | Pantalla Estudiantes |
 
@@ -127,7 +127,7 @@ Funciones expuestas:
 | Nombre | Argumentos | Retorno | Quién la usa |
 |---|---|---|---|
 | `search_availability(p_starts_at timestamptz, p_ends_at timestamptz, p_kind text default null, p_query text default null)` | franja, filtro (product/kit/space), texto | `table(kind text, item_id bigint, name text, free_units int, units jsonb)` (P-31: approved/in_progress/overdue ocupan; pending no, RN-10) | B (Explorar), C |
-| `create_request(p_items jsonb, p_starts_at timestamptz, p_ends_at timestamptz, p_student_note text default null)` | ítems del carrito | `table(reservation_id bigint, code int)`; vacía el carrito solo al enviar (RN-05, RN-08); exige `can_request` | Carrito (C) |
+| `create_request(p_items jsonb, p_starts_at timestamptz, p_ends_at timestamptz, p_student_note text default null)` | ítems del carrito | `table(reservation_id bigint, code int)`; vacía el carrito solo al enviar (RN-05, RN-08); rechaza si `is_blocked(auth.uid())` | Carrito (C) |
 | `change_request_status(p_reservation_id bigint, p_status reservation_status, p_admin_note text default null)` | reserva, nuevo estado | `reservations`; valida transiciones RN-35, RN-19 (1 h antes para estudiante), RN-18 sin motivo; recalcula Conflicto | B (Solicitudes, Hoy), C (cancelar) |
 | `v_admin_requests` | — | reserva + estudiante + `has_conflict boolean`, `conflicts_with bigint` (RN-36) | B |
 | `v_today_reservations` | — | reservas que retiran o devuelven hoy (America/Guayaquil) | B (Hoy) |
