@@ -12,7 +12,7 @@
 ## T2. `useSession()` real  [demo-miércoles]
 - **Qué:** `app/AuthProvider.tsx` (compartido: PR pequeño y avisado). Rol desde `app_metadata.role`; lee `profiles` (`*, effective_status`); expone `perfil`; si es `deactivated` → `signOut` + motivo `baja`; si falla la red, no expulsa. La sesión simulada sigue solo en dev, con un perfil de ejemplo. `vite-env.d.ts`: `VITE_DOMINIOS_INSTITUCIONALES`.
 - **Terminado cuando:** las pruebas de `resolverPerfil` (ampliadas) cubren el rol del JWT, el bloqueo vencido, la baja y el perfil ausente; las pruebas existentes del router siguen en verde.
-- [ ] Hecho
+- [x] Hecho
 
 ## T3. Pantalla Login con código  [demo-miércoles]
 - **Qué:** `features/acceso/PaginaAcceso.tsx` (correo → código, reenviar a los 60 s, mensaje uniforme, `?motivo=`), `routes.tsx`, `locales/{es,en}/acceso.json`.
