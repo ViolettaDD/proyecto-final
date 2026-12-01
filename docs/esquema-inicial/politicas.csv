@@ -1,0 +1,9 @@
+tablename,policyname,cmd,roles,qual,with_check
+product_images,lectura publica,SELECT,"{anon,authenticated}",true,null
+kits,lectura publica,SELECT,"{anon,authenticated}",true,null
+kit_items,lectura publica,SELECT,"{anon,authenticated}",true,null
+categories,lectura publica,SELECT,"{anon,authenticated}",true,null
+products,lectura publica,SELECT,"{anon,authenticated}",true,null
+assets,usuarios autenticados editan,UPDATE,{authenticated},true,true
+assets,lectura publica,SELECT,"{anon,authenticated}",true,null
+stock_items,lectura publica,SELECT,"{anon,authenticated}",true,null

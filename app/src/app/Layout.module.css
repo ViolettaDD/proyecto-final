@@ -1,0 +1,28 @@
+.marco {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.contenido {
+  flex: 1;
+  width: 100%;
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: var(--esp-5) var(--esp-4);
+}
+
+/* Deja espacio para el menú fijo de abajo en el celular. */
+.conMenu {
+  padding-bottom: calc(var(--tactil-min) + var(--esp-7));
+}
+
+/* Desde 1024 px el menú pasa arriba (MenuInferior usa order: 1). */
+@media (min-width: 1024px) {
+  .contenido {
+    order: 2;
+  }
+  .conMenu {
+    padding-bottom: var(--esp-5);
+  }
+}

@@ -1,0 +1,86 @@
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-height: var(--tactil-min);
+  min-width: var(--tactil-min);
+  padding: 0 var(--esp-5);
+  border: 2px solid transparent;
+  border-radius: var(--radio-m);
+  font: var(--texto-cuerpo);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton:focus-visible {
+  outline: none;
+  box-shadow: var(--anillo-foco);
+}
+
+.ancho {
+  width: 100%;
+}
+
+.principal {
+  background: var(--color-rojo);
+  color: var(--color-blanco);
+}
+.principal:hover:not(:disabled),
+.principal:active:not(:disabled) {
+  background: var(--color-rojo-oscuro);
+}
+
+.secundario {
+  background: var(--color-blanco);
+  border-color: var(--color-rojo);
+  color: var(--color-rojo);
+}
+.secundario:hover:not(:disabled),
+.secundario:active:not(:disabled) {
+  background: var(--color-rojo-suave);
+}
+
+.texto {
+  background: transparent;
+  color: var(--color-rojo);
+  padding: 0 var(--esp-3);
+}
+
+.peligro {
+  background: var(--color-blanco);
+  border-color: var(--estado-rechazada-texto);
+  color: var(--estado-rechazada-texto);
+}
+
+.boton:disabled {
+  background: var(--color-gris-claro);
+  border-color: var(--color-gris-claro);
+  color: var(--color-texto);
+  cursor: not-allowed;
+}
+
+.boton[aria-busy='true'] {
+  cursor: progress;
+}
+
+.giro {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radio-pill);
+  animation: girar 0.8s linear infinite;
+}
+
+.motivo {
+  margin-top: var(--esp-1);
+  font: var(--texto-pequeno);
+  color: var(--color-gris);
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,42 @@
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.etiqueta {
+  font: var(--texto-pequeno);
+  color: var(--color-texto);
+}
+
+.entrada {
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-m);
+  background: var(--color-blanco);
+  font: var(--texto-cuerpo); /* 16 px: el iPhone no hace zoom */
+}
+
+.entrada:focus {
+  border-color: var(--color-texto);
+}
+
+.entrada:focus-visible {
+  outline: none;
+  box-shadow: var(--anillo-foco);
+}
+
+.entrada[aria-invalid='true'] {
+  border-color: var(--msg-error);
+}
+
+.ayuda {
+  font: var(--texto-pequeno);
+  color: var(--color-gris);
+}
+
+.error {
+  font: var(--texto-pequeno);
+  color: var(--msg-error);
+}

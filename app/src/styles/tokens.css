@@ -1,0 +1,64 @@
+:root {
+  /* Marca y neutros (sacados del logo USFQ, falta confirmar con el manual, P-42) */
+  --color-rojo-usfq: #ED1C24;   /* solo logo, íconos y títulos grandes */
+  --color-rojo: #C41B1E;        /* botones y todo texto blanco sobre rojo */
+  --color-rojo-oscuro: #9E1418;
+  --color-rojo-suave: #FDE8E8;
+  --color-negro: #000000;
+  --color-texto: #1A1A1A;
+  --color-gris: #757575;        /* solo sobre blanco */
+  --color-gris-claro: #EEEEEE;
+  --color-borde: #E0E0E0;
+  --color-blanco: #FFFFFF;
+
+  /* Estados de una reserva (RN-35, RN-36) */
+  --estado-espera-texto: #7A4500;      --estado-espera-fondo: #FFF0D1;
+  --estado-aprobada-texto: #1E6B3A;    --estado-aprobada-fondo: #E2F2E7;
+  --estado-rechazada-texto: #9B1C1C;   --estado-rechazada-fondo: #FBE3E3;
+  --estado-cancelada-texto: #4A4744;   --estado-cancelada-fondo: #ECE9E4;
+  --estado-noretirada-texto: #5A5650;  --estado-noretirada-fondo: #F1EEE9;
+  --estado-encurso-texto: #1D4E89;     --estado-encurso-fondo: #E1EBF7;
+  --estado-atrasada-texto: #9A3412;    --estado-atrasada-fondo: #FDE6D8;
+  --estado-finalizada-texto: #2E5266;  --estado-finalizada-fondo: #E3ECF1;
+  --estado-conflicto-texto: #6B2C91;   --estado-conflicto-fondo: #F0E5F7;
+
+  /* Estados de unidad (RN-25): sólidos con texto blanco, o texto y borde sobre blanco */
+  --unidad-disponible: #16803D;
+  --unidad-ocupado: #C41B1E;
+  --unidad-mantenimiento: #757575;
+
+  /* Mensajes */
+  --msg-exito: var(--estado-aprobada-texto);
+  --msg-exito-fondo: var(--estado-aprobada-fondo);
+  --msg-error: var(--estado-rechazada-texto);
+  --msg-error-fondo: var(--estado-rechazada-fondo);
+  --msg-aviso: var(--estado-espera-texto);
+  --msg-aviso-fondo: var(--estado-espera-fondo);
+  --msg-info: var(--color-texto);
+  --msg-info-fondo: var(--color-gris-claro);
+
+  /* Tipografía (Nexa necesita licencia; si no hay, Montserrat) */
+  --fuente-titulos: "Nexa", "Montserrat", system-ui, sans-serif;
+  --fuente-texto: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --texto-marca: 800 2rem/2.125rem var(--fuente-titulos);
+  --texto-h1: 700 1.5rem/1.875rem var(--fuente-titulos);
+  --texto-h2: 700 1.25rem/1.625rem var(--fuente-titulos);
+  --texto-h3: 700 1rem/1.375rem var(--fuente-texto);
+  --texto-cuerpo: 400 1rem/1.5rem var(--fuente-texto);
+  --texto-pequeno: 500 0.875rem/1.25rem var(--fuente-texto);
+  --texto-mini: 500 0.75rem/1rem var(--fuente-texto);
+
+  /* Espaciado */
+  --esp-1: 4px;  --esp-2: 8px;  --esp-3: 12px; --esp-4: 16px;
+  --esp-5: 24px; --esp-6: 32px; --esp-7: 48px;
+
+  /* Radios */
+  --radio-s: 8px; --radio-m: 12px; --radio-l: 16px; --radio-pill: 999px;
+
+  /* Sombras y medidas */
+  --sombra-1: 0 1px 3px rgb(0 0 0 / 0.08);
+  --sombra-2: 0 6px 20px rgb(0 0 0 / 0.16);
+  --tactil-min: 48px;
+  --ancho-max: 1120px;
+  --anillo-foco: 0 0 0 2px var(--color-blanco), 0 0 0 4px var(--color-texto);
+}

@@ -1,0 +1,85 @@
+/* Estilos base. Solo variables de tokens.css (DESIGN.md). Sin modo oscuro en el MVP (P-43). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-blanco);
+  color: var(--color-texto);
+  font: var(--texto-cuerpo);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 {
+  margin: 0;
+  font: var(--texto-h1);
+  color: var(--color-negro);
+}
+
+h2 {
+  margin: 0;
+  font: var(--texto-h2);
+}
+
+h3 {
+  margin: 0;
+  font: var(--texto-h3);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-rojo);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Foco visible en todo lo que se usa con teclado (DESIGN.md §10). */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--anillo-foco);
+}
+
+/* Horas, fechas, cantidades y códigos no "bailan" (DESIGN.md §5). */
+.numeros,
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

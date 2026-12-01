@@ -1,0 +1,65 @@
+{
+  "app": {
+    "nombre": "USFQ Reserva COCOA",
+    "subtitulo": "Equipos y espacios audiovisuales"
+  },
+  "nav": {
+    "etiquetaMenu": "Menú principal",
+    "inicio": "Inicio",
+    "explorar": "Explorar",
+    "reservas": "Reservas",
+    "perfil": "Perfil",
+    "hoy": "Hoy",
+    "solicitudes": "Solicitudes",
+    "inventario": "Inventario",
+    "estudiantes": "Estudiantes",
+    "volver": "Volver"
+  },
+  "idioma": {
+    "etiqueta": "Idioma",
+    "es": "Español",
+    "en": "Inglés"
+  },
+  "estados": {
+    "reserva": {
+      "pending": "En espera",
+      "approved": "Aprobada",
+      "declined": "Rechazada",
+      "cancelled": "Cancelada",
+      "not_picked_up": "No retirada",
+      "in_progress": "En curso",
+      "overdue": "Atrasada",
+      "completed": "Finalizada",
+      "conflict": "Conflicto"
+    },
+    "unidad": {
+      "available": "Disponible",
+      "occupied": "Ocupado",
+      "maintenance": "Mantenimiento",
+      "damaged": "Dañado",
+      "lost": "Extraviado"
+    },
+    "cuenta": {
+      "active": "Activa",
+      "blocked": "Bloqueada",
+      "deactivated": "Dada de baja"
+    }
+  },
+  "fechas": {
+    "hoy": "Hoy",
+    "manana": "Mañana"
+  },
+  "pantalla": {
+    "cargando": "Cargando…",
+    "sigueCargando": "Sigue cargando...",
+    "errorGenerico": "No pudimos cargar esta página. Revisa tu conexión e inténtalo otra vez.",
+    "reintentar": "Reintentar",
+    "enviando": "Enviando..."
+  },
+  "sesion": {
+    "cerrar": "Cerrar sesión"
+  },
+  "marcador": {
+    "texto": "Esta pantalla todavía no está construida. La hace el carril {{carril}}."
+  }
+}
