@@ -7,7 +7,7 @@
 ## T1. Lógica pura de acceso  [demo-miércoles]
 - **Qué:** `features/acceso/dominio.ts` (normalizar correo, `esCorreoInstitucional(correo, dominios)`, leer `VITE_DOMINIOS_INSTITUCIONALES`), `features/acceso/estadoCuenta.ts` (texto de bloqueo "Bloqueada hasta el mié 9 dic" con `lib/fechas.ts`, estado efectivo en TS igual a `effective_status`), `features/acceso/errores.ts` (código de Supabase/Edge → clave i18n, nunca texto técnico).
 - **Terminado cuando:** pruebas Vitest primero (en rojo) y luego en verde en `tests/unit/acceso/`: mayúsculas y espacios, `gmail.com` rechazado, subdominio no listado rechazado, bloqueo vencido = activa, fecha en es/en, error desconocido → genérico.
-- [ ] Hecho
+- [x] Hecho
 
 ## T2. `useSession()` real  [demo-miércoles]
 - **Qué:** `app/AuthProvider.tsx` (compartido: PR pequeño y avisado). Rol desde `app_metadata.role`; lee `profiles` (`*, effective_status`); expone `perfil`; si es `deactivated` → `signOut` + motivo `baja`; si falla la red, no expulsa. La sesión simulada sigue solo en dev, con un perfil de ejemplo. `vite-env.d.ts`: `VITE_DOMINIOS_INSTITUCIONALES`.

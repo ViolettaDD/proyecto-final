@@ -1,0 +1,50 @@
+// Errores → clave i18n de acceso.json (errores.*). Nunca se muestra el texto técnico (DESIGN.md §9).
+
+interface ErrorConCodigo {
+  code?: unknown
+  status?: unknown
+  message?: unknown
+}
+
+const CODIGOS_PROPIOS = ['not_allowed', 'not_found', 'invalid_reason', 'already_exists', 'invalid_domain'] as const
+const EQUIVALENTES: Readonly<Record<string, string>> = { not_admin: 'not_allowed' }
+
+function partes(error: unknown): { code: string; status: number; message: string } {
+  if (typeof error === 'string') return { code: error, status: 0, message: '' }
+  if (typeof error !== 'object' || error === null) return { code: '', status: 0, message: '' }
+  const e = error as ErrorConCodigo
+  return {
+    code: typeof e.code === 'string' ? e.code : '',
+    status: typeof e.status === 'number' ? e.status : 0,
+    message: typeof e.message === 'string' ? e.message : '',
+  }
+}
+
+function esErrorDeRed(error: unknown): boolean {
+  return error instanceof TypeError && /fetch|network/i.test(error.message)
+}
+
+export function claveError(error: unknown): string {
+  if (esErrorDeRed(error)) return 'errores.red'
+  const { code, status, message } = partes(error)
+  // Funciones SQL del carril: raise exception 'acceso.<codigo>'.
+  const propio = (message.startsWith('acceso.') ? message.slice('acceso.'.length) : code) || ''
+  const normal = EQUIVALENTES[propio] ?? propio
+  if ((CODIGOS_PROPIOS as readonly string[]).includes(normal)) return `errores.${normal}`
+  if (code === 'otp_expired' || code === 'invalid_otp') return 'errores.codigoInvalido'
+  if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' || status === 429) {
+    return 'errores.demasiadosIntentos'
+  }
+  return 'errores.generico'
+}
+
+/**
+ * Al pedir el código, estos errores delatan si el correo tiene cuenta (inexistente, baja, registro
+ * apagado). Se ocultan: la pantalla dice lo mismo que si se hubiera enviado.
+ */
+export function ocultarAlPedirCodigo(error: unknown): boolean {
+  if (esErrorDeRed(error)) return false
+  const { code, message } = partes(error)
+  if (['otp_disabled', 'signup_disabled', 'user_not_found', 'user_banned'].includes(code)) return true
+  return /signups not allowed/i.test(message)
+}
