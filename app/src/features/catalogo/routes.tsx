@@ -4,6 +4,7 @@ import { PaginaDetalleEquipo } from './PaginaDetalleEquipo'
 import { PaginaDetalleKit } from './PaginaDetalleKit'
 import { PaginaExplorar } from './PaginaExplorar'
 import { PaginaInicio } from './PaginaInicio'
+import { PaginaInventario } from './PaginaInventario'
 import { PaginaMarcador } from './PaginaMarcador'
 
 export const rutas: RutaFeature[] = [
@@ -13,7 +14,7 @@ export const rutas: RutaFeature[] = [
   // Detalle (spec 02 §6). La fecha viaja en ?inicio&fin.
   { path: '/explorar/equipo/:id', element: <PaginaDetalleEquipo />, acceso: ['student'] },
   { path: '/explorar/kit/:id', element: <PaginaDetalleKit />, acceso: ['student'] },
-  { path: '/admin/inventario', element: <PaginaMarcador clave="inventario" />, acceso: ['admin'] },
+  { path: '/admin/inventario', element: <PaginaInventario />, acceso: ['admin'] },
   // Segunda tarea de B: consumen las funciones del carril C (docs/arquitectura.md).
   { path: '/admin/hoy', element: <PaginaMarcador clave="hoy" />, acceso: ['admin'] },
   { path: '/admin/solicitudes', element: <PaginaMarcador clave="solicitudes" />, acceso: ['admin'] },

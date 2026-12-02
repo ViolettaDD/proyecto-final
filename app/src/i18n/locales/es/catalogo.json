@@ -83,5 +83,25 @@
     "noExiste": "Este artículo ya no está en el catálogo.",
     "error": "No pudimos cargar este artículo. Revisa tu conexión e inténtalo otra vez.",
     "errorCarrito": "No pudimos agregarlo al carrito. Inténtalo otra vez."
+  },
+  "inventario": {
+    "titulo": "Inventario",
+    "etiquetaBuscar": "Buscar equipo",
+    "buscar": "Buscar equipo...",
+    "contador": "Total {{total}} · Disponibles {{disponibles}} · En mantenimiento {{mantenimiento}}",
+    "verUnidades_one": "Ver unidades ({{count}})",
+    "verUnidades_other": "Ver unidades ({{count}})",
+    "unidad": "Unidad {{numero}}",
+    "serie": "N.º de serie",
+    "estado": "Estado",
+    "confirmar": "¿Marcar la unidad {{numero}} como {{estado}}? La unidad saldrá del catálogo.",
+    "siMarcar": "Sí, marcar",
+    "cancelar": "Cancelar",
+    "guardando": "Guardando...",
+    "errorSinPermiso": "No pudimos guardar el cambio. Revisa que entraste con una cuenta de administrador.",
+    "errorGuardar": "No pudimos guardar el cambio. Revisa tu conexión e inténtalo otra vez.",
+    "vacio": "No encontramos equipos con esa búsqueda.",
+    "verTodo": "Ver todo",
+    "error": "No pudimos cargar el inventario. Revisa tu conexión e inténtalo otra vez."
   }
 }

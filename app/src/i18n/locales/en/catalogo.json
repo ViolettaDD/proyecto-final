@@ -83,5 +83,25 @@
     "noExiste": "This item is no longer in the catalog.",
     "error": "We couldn't load this item. Check your connection and try again.",
     "errorCarrito": "We couldn't add it to the cart. Try again."
+  },
+  "inventario": {
+    "titulo": "Inventory",
+    "etiquetaBuscar": "Search equipment",
+    "buscar": "Search equipment...",
+    "contador": "Total {{total}} · Available {{disponibles}} · In maintenance {{mantenimiento}}",
+    "verUnidades_one": "See unit ({{count}})",
+    "verUnidades_other": "See units ({{count}})",
+    "unidad": "Unit {{numero}}",
+    "serie": "Serial no.",
+    "estado": "Status",
+    "confirmar": "Mark unit {{numero}} as {{estado}}? The unit will leave the catalog.",
+    "siMarcar": "Yes, mark it",
+    "cancelar": "Cancel",
+    "guardando": "Saving...",
+    "errorSinPermiso": "We couldn't save the change. Check that you logged in with an administrator account.",
+    "errorGuardar": "We couldn't save the change. Check your connection and try again.",
+    "vacio": "We couldn't find equipment matching that search.",
+    "verTodo": "See all",
+    "error": "We couldn't load the inventory. Check your connection and try again."
   }
 }
