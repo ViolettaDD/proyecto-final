@@ -42,7 +42,7 @@ Que el estudiante elija primero la fecha, vea qué equipos, kits y espacios hay,
 
 **Explorar (`/explorar`)**
 - **CA-6 (sin fecha, D-30).** Sin `inicio` y `fin` válidos en la URL, se ve "Selecciona la fecha" con el mismo selector y no se carga el catálogo.
-- **CA-7 (feliz).** Con fecha, se ve una cuadrícula (2 columnas hasta 599 px, 3 hasta 1023 px y 4 desde ahí). Cada tarjeta tiene foto real o ícono de categoría, etiqueta sólida (Disponible, Ocupado o Mantenimiento) y nombre. Los kits muestran "Incluye N piezas" y los espacios "Capacidad: N personas" si tienen capacidad.
+- **CA-7 (feliz).** Con fecha, se ve una cuadrícula (2 columnas hasta 599 px, 3 hasta 1023 px y 4 desde ahí). Cada tarjeta tiene foto real o ícono de categoría, etiqueta sólida (Disponible, Ocupado o Mantenimiento) y nombre. Los kits muestran "Incluye N piezas". Los espacios muestran "Capacidad: N personas", o "Capacidad por confirmar" si `capacity` es null [PROVISIONAL: capacidad por confirmar con el cliente].
 - **CA-8 (filtros).** El buscador filtra por nombre (sin distinguir mayúsculas ni tildes). En Productos los chips son Todo + categorías; en Kits, Todo / Kits / Espacios. El chip elegido queda marcado (`aria-pressed`).
 - **CA-9 (vacío).** Si nada coincide, sale "No encontramos nada con esos filtros. Prueba con otra búsqueda." con el botón "Ver todo", que limpia la búsqueda y el chip.
 - **CA-10 (cargando y error).** Mientras carga se ven las formas grises (`Cargando`). Si falla, sale "No pudimos cargar el catálogo. Revisa tu conexión e inténtalo otra vez." con "Reintentar".
@@ -51,7 +51,7 @@ Que el estudiante elija primero la fecha, vea qué equipos, kits y espacios hay,
 - **CA-11 (feliz, unidades).** Con fecha y un equipo con unidades: máximo 2 fotos con puntos para cambiar, nombre, estado, descripción y "Selecciona una unidad" con cuadros (número y estado). Al elegir una Disponible, se marca con check, y "Agregar al carrito" llama al adaptador del carrito con `{ tipo: 'asset', id, cantidad: 1, inicio, fin }` y muestra "Agregado al carrito" 4 s.
 - **CA-12 (bloqueos).** Los cuadros Ocupado y Mantenimiento están desactivados. "Agregar al carrito" está desactivado y dice "Selecciona una unidad" hasta elegir una.
 - **CA-13 (contador).** Un equipo sin número muestra − y +. El + se desactiva al llegar a las unidades libres y el − en 1. Agrega `{ tipo: 'stock_item', … }`.
-- **CA-14 (kit o espacio).** Muestra sus piezas o su capacidad. Si el kit no está libre, el botón está desactivado y dice por qué. Agrega `{ tipo: 'kit', id, cantidad: 1, … }`.
+- **CA-14 (kit o espacio).** Muestra sus piezas o su capacidad ("Capacidad por confirmar" si es null). Un espacio sin piezas está libre. Si el kit no está libre, el botón está desactivado y dice por qué. Agrega `{ tipo: 'kit', id, cantidad: 1, … }`.
 - **CA-15 (sin fecha, error, no existe).** Sin fecha, el botón dice "Selecciona la fecha" y hay un enlace para elegirla. Si falla la carga, sale el error con "Reintentar". Si el id no existe o no es visible, sale "Este artículo ya no está en el catálogo." con "Volver a Explorar".
 
 **Inventario (`/admin/inventario`)**
@@ -68,9 +68,9 @@ Que el estudiante elija primero la fecha, vea qué equipos, kits y espacios hay,
 Contratos completos en [docs/arquitectura.md](../../docs/arquitectura.md#carril-b-catálogo-e-inventario).
 
 **Cambios de esquema (migraciones nuevas, en orden):**
-1. `…_catalogo_assets_update_admin_only.sql`: se borra la política "usuarios autenticados editan" y se crea `assets_update_admin` (UPDATE solo si `app_metadata.role = 'admin'`) [PROVISIONAL PR-04].
+1. `…_catalogo_assets_update_admin_only.sql`: se borra la política "usuarios autenticados editan" y se crea `assets_update_admin`, que deja hacer UPDATE si `coalesce(public.is_admin(), false) or coalesce(app_metadata.role = 'admin', false)` [PROVISIONAL PR-04]. **Ojo:** dependemos de `is_admin()`, que el carril A aplicó directo en la base alojada **sin migración en el repo**. En una base nueva esta migración falla hasta que A suba la suya. La rama de `app_metadata` se quita cuando eso pase.
 2. `…_catalogo_spaces_and_after_hours.sql`: `kits.kind text not null default 'kit' check in ('kit','space')`, `kits.capacity integer null check > 0`, `products.after_hours_allowed boolean not null default false`.
-3. `…_catalogo_normalize_asset_status.sql`: `assets.status` sigue siendo `text`. Se mapea `disponible → available`, `mantenimiento → maintenance` y `baja → damaged` (hoy hay 0 filas en `baja`). Nuevo CHECK `available | occupied | maintenance | damaged | lost` y default `available` [PROVISIONAL: pasar al enum `unit_status` cuando se aplique la migración base]. Se borran y recrean `v_catalogo` y `v_kits` con `security_invoker = true`.
+3. `…_catalogo_normalize_asset_status.sql`: `assets.status` pasa de text al enum `public.unit_status`, que ya existe en la base con los mismos valores y orden que `20261130000100_base_shared_enums.sql`. Se mapea `disponible → available`, `mantenimiento → maintenance` y `baja → damaged` (hoy hay 0 filas en `baja`), con default `available`. Se quita el CHECK viejo. Se borran y recrean `v_catalogo` y `v_kits` con `security_invoker = true`.
 4. `…_catalogo_schedule_units_kit_parts.sql`: funciones `is_schedule_allowed`, `bookable_units` y `kit_parts` (`security invoker`, `stable`, `search_path = ''`).
 
 **Qué ve el estudiante** (decisión de esta spec): solo lo que tiene `published_on_web = true` (unidades, stock y kits), y nunca unidades `damaged` o `lost`. El admin ve todo en el inventario.
@@ -87,11 +87,14 @@ Contratos completos en [docs/arquitectura.md](../../docs/arquitectura.md#carril-
 **RLS:**
 | Tabla | select | insert | update | delete |
 |---|---|---|---|---|
-| `assets` | anon y authenticated (sin cambio) | nadie | **solo admin** (`app_metadata.role = 'admin'`) | nadie |
+| `assets` | anon y authenticated (sin cambio) | nadie | **solo admin** (`is_admin()` o `app_metadata.role = 'admin'`) | nadie |
 | `products`, `kits` (columnas nuevas) | anon y authenticated (sin cambio) | nadie | nadie | nadie |
 | demás tablas del catálogo | sin cambio | — | — | — |
 
-**Semilla** `supabase/seeds/02_catalogo.sql` (idempotente): marca como espacio los kits llamados "estudio de TV", "podcast" o "H104", y como `after_hours_allowed` los equipos "Editora…" o "computadora…" (P-34). Según los resultados de la base de hoy, **ninguna fila coincide**: los "KIT GODOX foto estudio" son kits de luces, no espacios.
+**Semilla** `supabase/seeds/02_catalogo.sql` (idempotente):
+- Agrega, por `slug`, tres espacios de ejemplo del PRD (D-04): "Estudio de TV", "Estudio Podcast" y "Sala H104". Son kits con `kind = 'space'`, publicados, sin piezas (por eso salen libres en `v_kits`) y con `capacity = null` [PROVISIONAL: capacidad por confirmar con el cliente].
+- Los "KIT GODOX foto estudio" son kits de luces y no se marcan como espacios.
+- No agrega computadoras. Solo marca `after_hours_allowed` en los equipos "Editora…" o "computadora…" (P-34), y hoy no hay ninguno: RN-16 queda cubierta en SQL y en las pruebas.
 
 ## 6. Pantallas (DESIGN.md)
 | Pantalla | Sección de DESIGN.md | Ruta | Rol |
@@ -117,8 +120,8 @@ Cada pantalla tiene sus estados cargando, vacío, error y éxito (`EstadosPantal
 | P-35 | Días laborables de lunes a viernes, fijos | `features/catalogo/horario.ts`, `is_schedule_allowed` |
 | P-31 | Hasta que C publique `search_availability`, la disponibilidad es el estado actual de cada unidad | `features/catalogo/disponibilidad.ts` (`[PROVISIONAL: hasta que C publique search_availability]`) |
 | P-18 | El kit está libre si todas sus piezas lo están, según el estado actual | `v_kits.is_available`, `kit_parts` |
-| PR-04 | Las políticas usan `app_metadata.role = 'admin'` en vez de `is_admin()` | Migración 1 (`-- [PROVISIONAL PR-04] reemplazar por is_admin()…`) |
-| PR-14 | `assets.status` queda como text con CHECK en inglés, no como el enum `unit_status` | Migración 3 |
+| PR-04 | Política híbrida: `is_admin()` (en la base, sin migración en el repo) **o** `app_metadata.role = 'admin'` | Migración 1 (`-- [PROVISIONAL PR-04] is_admin() la aplicó el carril A directo en la base…`) |
+| — | Espacios sin capacidad: se muestra "Capacidad por confirmar" | `supabase/seeds/02_catalogo.sql` y la tarjeta y el detalle (`[PROVISIONAL] capacidad por confirmar con el cliente`) |
 | — | El carrito no existe: "Agregar al carrito" llama a un adaptador que todavía no guarda nada | `features/catalogo/carrito.ts` (`[PENDIENTE carril C]`) |
 
 ## 8. Fuera de alcance
@@ -129,4 +132,9 @@ Cada pantalla tiene sus estados cargando, vacío, error y éxito (`EstadosPantal
 - Bloquear al estudiante cuando se marca un daño (RN-23): hace falta saber qué reserva lo causó, así que va con C y A.
 
 ## 9. Preguntas antes de aprobar
-- **Espacios para la demo.** En la base no hay ningún espacio: los "KIT GODOX foto estudio #1/#2" son kits de luces. ¿Agregamos a la semilla un espacio de ejemplo (p. ej. "Estudio de TV", que sale en D-04) y con qué capacidad? Mientras tanto no se inventa nada: el chip Espacios muestra el vacío.
+- Ninguna abierta. Lo que respondió la dueña del carril el 1 dic 2026:
+  - Se agregan tres espacios de ejemplo con la capacidad por confirmar.
+  - El estudiante ve solo lo publicado (`published_on_web`), con máximo 2 fotos y la principal primero.
+  - Los "KIT GODOX foto estudio" no son espacios.
+  - `assets.status` pasa al enum `unit_status`, y la política de admin es híbrida.
+- **Pendiente para el cliente:** la capacidad de cada espacio.
