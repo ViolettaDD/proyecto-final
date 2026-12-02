@@ -35,3 +35,23 @@
 - **Criterios:** CA-16 a CA-19, CA-20, CA-21
 - **Terminado cuando:** con la sesión simulada, guardar muestra el error de CA-18 sin romper la pantalla, y con una sesión real de admin el cambio se guarda.
 - [x] Hecho. 1 dic 2026: Vitest en verde; a 360 px en ES y EN con la sesión simulada (guardar muestra el error de CA-18 y la pantalla sigue). Prueba de la dueña con su sesión real de admin: OK (pasó una unidad a Mantenimiento, recargó y se mantuvo).
+
+## Rama `feat/catalogo-solicitudes-hoy` (2.ª tarea, [spec 02b](spec-solicitudes-hoy.md))
+
+Plan: [docs/superpowers/plans/2026-12-02-solicitudes-hoy.md](../../docs/superpowers/plans/2026-12-02-solicitudes-hoy.md). Hecho por Emilse con el agente el 2 dic 2026; falta la revisión de Violetta.
+
+### T7. Lógica y datos de Solicitudes y Hoy
+- **Criterios:** spec 02b CA-1, CA-4, CA-6
+- [x] Hecho (2 dic 2026: `solicitudes.test.ts` y `solicitudesApi.test.ts` en verde)
+
+### T8. Pantalla Solicitudes
+- **Criterios:** spec 02b CA-1 a CA-3, CA-7
+- [x] Hecho (2 dic 2026: Vitest en verde; a 360 px con sesión real de admin, 3 por revisar y una con Conflicto)
+
+### T9. Pantalla Hoy
+- **Criterios:** spec 02b CA-4, CA-7
+- [x] Hecho (2 dic 2026: Vitest en verde; a 360 px con sesión real de admin, día sin retiros)
+
+### T10. Detalle de solicitud
+- **Criterios:** spec 02b CA-5 a CA-7
+- [x] Hecho (2 dic 2026: Vitest en verde; a 360 px con sesión real de admin, solo lectura: no se aprobó ni rechazó nada real)
