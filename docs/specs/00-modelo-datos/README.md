@@ -2,6 +2,8 @@
 
 Estado: **borrador**, 30 nov 2026. Lo compartido solo se cambia por PR pequeño y avisado.
 
+Historias del backlog: esta spec no tiene historias propias; es la base de datos que usan todas las del [backlog](../../backlog/README.md).
+
 ## Lo que existe hoy en el proyecto alojado
 Fuente: [docs/esquema-inicial/](../../esquema-inicial/) (exportado del SQL Editor). Dueña: carril B.
 

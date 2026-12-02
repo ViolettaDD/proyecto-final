@@ -5,6 +5,7 @@
 
 - **Carril / dueña:** <A, B o C> / <nombre>
 - **Rama:** `feat/<carril>-<tarea>`
+- **Historias del backlog:** <IDs H-Ex-yy de [docs/backlog/](../../backlog/README.md) que cubre esta spec; en cada historia se enlaza esta spec>
 
 ## 1. Objetivo
 <Una o dos frases: qué problema del PRD resuelve y para quién.>
