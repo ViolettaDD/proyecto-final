@@ -1,0 +1,32 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.descripcion {
+  font: var(--texto-cuerpo);
+  color: var(--color-texto);
+}
+
+.dato {
+  font: var(--texto-pequeno);
+  color: var(--color-gris);
+}
+
+.piezas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.piezas h2 {
+  font: var(--texto-h3);
+}
+
+.piezas ul {
+  margin: 0;
+  padding-left: var(--esp-5);
+}

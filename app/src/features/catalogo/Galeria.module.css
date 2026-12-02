@@ -1,0 +1,56 @@
+.galeria {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.marco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: var(--esp-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-l);
+  background: var(--color-blanco);
+  color: var(--color-gris);
+}
+
+.marco img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.puntos {
+  display: flex;
+  gap: var(--esp-2);
+}
+
+/* El área táctil mide 48 px aunque el punto se vea chico (DESIGN.md §10). */
+.punto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tactil-min);
+  height: var(--tactil-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-pill);
+  background: transparent;
+  cursor: pointer;
+}
+
+.punto span {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-gris);
+  border-radius: var(--radio-pill);
+}
+
+.punto[aria-pressed='true'] span {
+  border-color: var(--color-rojo);
+  background: var(--color-rojo);
+}

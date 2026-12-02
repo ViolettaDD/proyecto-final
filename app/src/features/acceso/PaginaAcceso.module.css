@@ -1,0 +1,62 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+  max-width: 420px;
+  margin: 0 auto;
+  padding: var(--esp-5) 0;
+}
+
+.marca {
+  font: var(--texto-marca);
+  color: var(--color-negro);
+  text-transform: uppercase;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.info {
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio-m);
+  background: var(--msg-info-fondo);
+  color: var(--msg-info);
+  font: var(--texto-pequeno);
+}
+
+.aviso {
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio-m);
+  background: var(--msg-aviso-fondo);
+  color: var(--msg-aviso);
+  font: var(--texto-pequeno);
+}
+
+.error {
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio-m);
+  background: var(--msg-error-fondo);
+  color: var(--msg-error);
+  font: var(--texto-pequeno);
+}
+
+.exclusivo {
+  font: var(--texto-mini);
+  color: var(--color-gris);
+  text-align: center;
+}
+
+.secundarias {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.ayuda {
+  font: var(--texto-pequeno);
+  color: var(--color-gris);
+}

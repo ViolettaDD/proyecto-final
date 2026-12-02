@@ -1,0 +1,20 @@
+/* Igual que components/EtiquetaEstado (DESIGN.md §7, etiqueta de estado). */
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  min-height: 24px;
+  padding: 0 var(--esp-2);
+  border-radius: var(--radio-pill);
+  background: var(--etiqueta-fondo);
+  color: var(--etiqueta-texto);
+  font: var(--texto-mini);
+  white-space: nowrap;
+}
+
+.punto {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radio-pill);
+  background: currentColor;
+}

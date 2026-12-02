@@ -34,28 +34,52 @@
   box-shadow: var(--anillo-foco);
 }
 
-.marca {
-  width: 20px;
-  height: 4px;
-  border-radius: var(--radio-pill);
-  background: transparent;
-}
-
 .activo {
   color: var(--color-rojo);
   font-weight: 700;
 }
 
-.activo .marca {
-  background: var(--color-rojo-usfq);
+.icono {
+  flex: none;
+}
+
+/* Kits y Espacios solo caben (y solo salen) en la compu. */
+.soloEscritorio {
+  display: none;
 }
 
 @media (min-width: 1024px) {
   .menu {
-    order: 1;
     position: sticky;
-    inset: 0 0 auto 0;
+    inset: calc(var(--tactil-min) + var(--esp-4)) auto auto auto;
+    grid-area: 2 / 1;
+    align-self: start;
+    padding: var(--esp-4) var(--esp-3);
     border-top: 0;
-    border-bottom: 1px solid var(--color-borde);
+  }
+  .lista {
+    grid-auto-flow: row;
+    gap: var(--esp-1);
+  }
+  .soloEscritorio {
+    display: block;
+  }
+  .enlace {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--esp-3);
+    min-height: var(--tactil-min);
+    padding: 0 var(--esp-3);
+    border-radius: var(--radio-m);
+    font: var(--texto-pequeno);
+  }
+  .activo {
+    background: var(--color-rojo);
+    color: var(--color-blanco);
+  }
+  .cedido {
+    background: transparent;
+    color: var(--color-texto);
+    font-weight: 500;
   }
 }

@@ -1,7 +1,84 @@
 {
-  "marcador": {
-    "acceso": "Iniciar sesión",
-    "perfil": "Perfil",
-    "estudiantes": "Estudiantes"
+  "login": {
+    "marca": "RESERVA COCOA",
+    "titulo": "Iniciar sesión",
+    "correo": "Correo institucional",
+    "correoEjemplo": "nombre@usfq.edu.ec",
+    "enviarCodigo": "Enviar código",
+    "enviandoCodigo": "Enviando...",
+    "codigoEnviado": "Si tu correo está registrado, te enviamos un código de acceso a {{correo}}.",
+    "codigo": "Código de acceso",
+    "entrar": "Entrar",
+    "clave": "Clave",
+    "conClave": "Entrar con clave",
+    "conCodigo": "Entrar con código",
+    "claveVacia": "Escribe tu clave.",
+    "entrando": "Entrando...",
+    "reenviar": "Reenviar código",
+    "reenviarEn": "Puedes pedir otro código en {{segundos}} s.",
+    "otroCorreo": "Usar otro correo",
+    "exclusivo": "Acceso exclusivo con correo institucional",
+    "correoNoInstitucional": "Usa tu correo de la USFQ.",
+    "codigoIncompleto": "Escribe el código que te enviamos, solo con números.",
+    "motivo": {
+      "baja": "Tu cuenta fue dada de baja. Escribe a la bodega COCOA.",
+      "sin-perfil": "No pudimos abrir tu cuenta. Escribe a la bodega COCOA.",
+      "inactividad": "Cerramos tu sesión después de 1 hora sin actividad. Tu carrito sigue guardado."
+    }
+  },
+  "perfil": {
+    "titulo": "Perfil",
+    "estado": "Estado de la cuenta",
+    "nombre": "Nombre",
+    "correo": "Correo",
+    "codigoBanner": "Código Banner",
+    "sinCodigo": "Sin código",
+    "avisoBloqueo": "Tu cuenta está bloqueada hasta el {{fecha}} por {{motivo}}.",
+    "avisoBloqueoSinMotivo": "Tu cuenta está bloqueada hasta el {{fecha}}.",
+    "avisoBloqueoAyuda": "Puedes entrar y ver tus reservas, pero no enviar solicitudes hasta esa fecha."
+  },
+  "estudiantes": {
+    "titulo": "Estudiantes",
+    "tituloAlta": "Dar de alta",
+    "correo": "Correo institucional",
+    "nombre": "Nombre completo",
+    "codigo": "Código Banner (opcional)",
+    "alta": "Dar de alta",
+    "faltaNombre": "Escribe el nombre.",
+    "creado": "Cuenta creada para {{correo}}. Ya puede entrar con su correo.",
+    "lista": "Cuentas",
+    "vacio": "Todavía no hay estudiantes.",
+    "bloquear": "Bloquear",
+    "desbloquear": "Desbloquear",
+    "motivo": "Motivo del bloqueo",
+    "motivos": {
+      "late_return": "Devolución atrasada",
+      "damage": "Daño en un equipo"
+    },
+    "quedaraHasta": "Quedará bloqueada hasta el {{fecha}}.",
+    "confirmarBloqueo": "Confirmar bloqueo",
+    "cancelar": "Cancelar"
+  },
+  "cuenta": {
+    "bloqueadaHasta": "Bloqueada hasta el {{fecha}}",
+    "motivo": {
+      "late_return": "una devolución atrasada",
+      "damage": "un daño en un equipo"
+    }
+  },
+  "errores": {
+    "not_allowed": "No tienes permiso para hacer esto.",
+    "not_found": "No encontramos esa cuenta. Actualiza la lista.",
+    "invalid_reason": "Elige el motivo del bloqueo.",
+    "already_exists": "Ese correo ya tiene una cuenta.",
+    "invalid_domain": "Usa un correo de la USFQ.",
+    "invalid_name": "Escribe el nombre (máximo 120 caracteres).",
+    "invalid_code": "Usa solo letras, números y guiones (máximo 20).",
+    "codigoInvalido": "El código no es válido o ya venció. Pide uno nuevo.",
+    "claveInvalida": "El correo o la clave no son correctos.",
+    "muchosIntentosClave": "Hiciste muchos intentos seguidos. Espera unos minutos e inténtalo otra vez.",
+    "demasiadosIntentos": "Pediste muchos códigos seguidos. Espera unos minutos e inténtalo otra vez.",
+    "red": "No pudimos conectarnos. Revisa tu conexión e inténtalo otra vez.",
+    "generico": "Algo salió mal. Inténtalo otra vez."
   }
 }

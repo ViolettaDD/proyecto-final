@@ -1,0 +1,37 @@
+# Tareas — Spec 02 Catálogo e inventario
+
+> Tareas pequeñas, en orden. Cada una termina en un commit. Se marca `[x]` cuando cumple su "Terminado" y pasó `phase-gate`.
+
+## Rama `feat/catalogo-explorar-por-fecha`
+
+### T1. Migraciones del catálogo y semilla
+- **Qué:** las 4 migraciones de la spec §5 (política UPDATE solo admin, `kits.kind`/`capacity`, `products.after_hours_allowed`, `assets.status` pasado al enum `unit_status`, `v_catalogo` y `v_kits` recreadas con `security_invoker`, `is_schedule_allowed`, `bookable_units`, `kit_parts`) y `supabase/seeds/02_catalogo.sql`.
+- **Criterios:** CA-17, CA-18 (RLS), CA-3 (horario en SQL)
+- **Terminado cuando:** la dueña aplica el SQL, la prueba de RLS con `begin … rollback` da 0 filas para el estudiante y 1 para el admin, las consultas de verificación cuadran y `npm run db:types` regeneró `database.ts`.
+- [x] Hecho. Aplicado el 1 dic 2026. RLS: anon 0, estudiante 0, admin 1. Verificación: `unit_status`, 3 espacios libres, máximo 2 fotos, 24 equipos visibles y horarios correctos.
+
+### T2. Utilidades: fecha en la URL, horario y adaptadores
+- **Qué:** `fechaUrl.ts` (leer y escribir `?inicio&fin`), `horario.ts` (días laborables, bloques, validación) [PROVISIONAL P-09, P-35], `disponibilidad.ts` (RPC `search_availability` con respaldo) [PROVISIONAL], `carrito.ts` (`ArticuloParaCarrito`) [PENDIENTE carril C], `api.ts` (lecturas del catálogo).
+- **Criterios:** CA-3, CA-4, CA-6
+- **Terminado cuando:** pruebas unitarias primero (fallan) y luego en verde.
+- [x] Hecho (1 dic 2026: Vitest en verde, revisado a 360 px en ES y EN con la sesión simulada)
+
+### T3. Inicio con "Selecciona la fecha"
+- **Criterios:** CA-1 a CA-5, CA-20, CA-21
+- **Archivos:** `features/catalogo/PaginaInicio.tsx`, `SelectorFecha.tsx`, `routes.tsx`, `locales/{es,en}/catalogo.json`, `tests/unit/catalogo/`
+- [x] Hecho (1 dic 2026: Vitest en verde, revisado a 360 px en ES y EN con la sesión simulada)
+
+### T4. Explorar
+- **Criterios:** CA-6 a CA-10, CA-20, CA-21
+- [x] Hecho (1 dic 2026: Vitest en verde, revisado a 360 px en ES y EN con la sesión simulada)
+
+### T5. Detalle de equipo y de kit o espacio
+- **Criterios:** CA-11 a CA-15, CA-20, CA-21
+- [x] Hecho (1 dic 2026: Vitest en verde, revisado a 360 px en ES y EN con la sesión simulada)
+
+## Rama `feat/catalogo-inventario`
+
+### T6. Inventario del administrador
+- **Criterios:** CA-16 a CA-19, CA-20, CA-21
+- **Terminado cuando:** con la sesión simulada, guardar muestra el error de CA-18 sin romper la pantalla, y con una sesión real de admin el cambio se guarda.
+- [x] Hecho. 1 dic 2026: Vitest en verde; a 360 px en ES y EN con la sesión simulada (guardar muestra el error de CA-18 y la pantalla sigue). Prueba de la dueña con su sesión real de admin: OK (pasó una unidad a Mantenimiento, recargó y se mantuvo).

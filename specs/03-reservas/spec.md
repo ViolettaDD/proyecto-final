@@ -1,0 +1,74 @@
+# Spec 03 — Reservas
+
+> Estado: **En revisión**. El código se escribió antes de la aprobación, por encargo de la dueña del carril el 2 dic 2026. Falta que otra integrante apruebe esta spec en el PR.
+
+- **Carril / dueña:** C / Ariana Puerta
+- **Rama:** `feature/reservas-ariana` (nombre pedido por la dueña). Incluye `feat/acceso-demo` y `feat/catalogo-inventario`, que todavía no están en `main`.
+
+## 1. Objetivo
+Que el estudiante arme un carrito con varios artículos para un periodo, lo mande en una sola solicitud, siga su estado, la cancele a tiempo y descargue su comprobante. Que el administrador tenga funciones seguras para aprobar, rechazar, entregar y recibir.
+
+## 2. Reglas que cumple
+| Regla | Cómo |
+|---|---|
+| RN-05, RN-06, RN-07 | Un periodo y una reserva por carrito. Sin máximo de artículos, de reservas ni de duración. |
+| RN-08, P-07 | `carts` en la base. Solo se vacía al enviar (misma transacción) o si el estudiante confirma. No aparta nada. |
+| RN-10, P-31 | `pending` no ocupa. `approved`, `in_progress` y `overdue` sí. |
+| RN-11, RN-36 | Prioridad por `created_at`. `v_admin_requests.has_conflict` y `conflicts_with`. No se rechaza nada solo. |
+| RN-12, RN-24, RN-25 | Unidad concreta o cantidad. Mantenimiento, dañada y extraviada no se pueden pedir ni aprobar. |
+| RN-13, RN-15, RN-16 | Cada artículo pasa por `is_schedule_allowed` (B). |
+| RN-19, P-26 | El estudiante cancela hasta 60 min antes; lo valida `change_request_status`. |
+| RN-20, RN-35 | `mark_expired()` con pg_cron cada 5 min. |
+| RN-22 | Al registrar una devolución atrasada se llama a `block_student` (A). |
+| P-18 | Un kit ocupa el kit y todas sus piezas, y al revés. |
+
+## 3. Disponibilidad
+- Se calcula con las reservas, no con `assets.status`. **C nunca escribe `occupied`**: solo lo muestra.
+- Por cantidad se usa el máximo simultáneo dentro de la franja, no la suma del día.
+- Las piezas de kit "cualquier unidad" se descuentan del total del equipo.
+- Aprobar toma un candado global (`pg_advisory_xact_lock`) y vuelve a comprobar todo.
+
+## 4. Datos
+Cinco migraciones, `20261202090000` a `20261202090300` (`*_reservas_*`). Solo crean objetos nuevos y se pueden correr dos veces. Los contratos están en [docs/arquitectura.md](../../docs/arquitectura.md#carril-c-reservas).
+
+| Tabla | select | escritura |
+|---|---|---|
+| `reservations`, `reservation_items` | propias; admin todas | solo funciones |
+| `reservation_admin_notes`, `reservation_events` | admin | solo funciones |
+| `carts` | propio; admin todos | propio (insert y update); admin update |
+| `reservation_settings` | autenticados | admin (update) |
+
+La nota interna va en su propia tabla porque RLS filtra filas, no columnas.
+
+## 5. Pantallas
+`/carrito`, `/carrito/revision`, `/reservas`, `/reservas/:id`, `/reservas/:id/enviada`, `/reservas/:id/comprobante`, `/avisos`. La búsqueda por fecha, el catálogo y el detalle son de B.
+
+## 6. Criterios de aceptación
+Cada uno tiene prueba en `app/tests/unit/reservas/` (`sql.test.ts` corre las migraciones reales en PGlite).
+- **CA-1.** Dada una unidad libre, cuando se envía, entonces queda una reserva `pending` con todos sus artículos y el carrito vacío.
+- **CA-2.** Dado un artículo que falla, entonces no se crea nada y el carrito se conserva.
+- **CA-3.** Dado un doble toque o un reintento con la misma clave, entonces hay una sola reserva.
+- **CA-4.** Dadas dos solicitudes para la misma unidad, entonces conviven; aprobada una, la otra da `reservas.conflict` y sigue `pending`.
+- **CA-5.** Dado un kit aprobado, entonces sus piezas salen ocupadas, y al revés.
+- **CA-6.** Dado que faltan menos de 60 min, entonces el estudiante no puede cancelar y el admin sí.
+- **CA-6b.** El botón Cancelar se ve siempre en En espera y Aprobada, y se desactiva al faltar menos de 60 min. Antes de confirmar hay que escribir el motivo, que el admin lee en `cancel_reason`. Pedido por Ariana el 2 dic; no está en el PRD.
+- **CA-7.** Dada una reserva ajena, entonces responde igual que si no existiera.
+- **CA-8.** Dada una cuenta bloqueada, entonces no puede enviar.
+- **CA-9.** Dada una reserva sin aprobar, entonces no hay comprobante, ni por enlace directo.
+
+## 7. [PROVISIONAL] y cambios frente al PRD
+| Tema | Qué hace hoy | Qué falta validar |
+|---|---|---|
+| P-32 | **Cambia:** aprobar algo que choca con una reserva ya aprobada se impide. Aprobar antes que otra en espera más antigua se permite, con aviso. Pedido por Ariana el 2 dic. | Cliente |
+| P-39 | **Cambia:** el comprobante PDF se incluye. Pedido por Ariana el 2 dic. | Cliente |
+| Preparación | `preparation_minutes = 30`: hueco mínimo **entre** dos reservas de la misma unidad. No está en el PRD y puede ser una confusión con los 30 min de tolerancia de retiro (RN-20). Con 0 se apaga. | Cliente |
+| Feriados (P-35) | Tabla `holidays`, editable por el admin: no se retira ni se devuelve, tampoco computadoras. La reserva sí puede pasar por encima. Fechas 2026–2028 del calendario del Viceministerio de Turismo según la prensa; 2028 con una sola fuente. No incluye feriados locales (6 de diciembre, Quito) ni el receso de la USFQ. | Cliente |
+| Cierre 17:00 o 17:20 | 17:00, según P-09 (resuelta). Lo fija B en `is_schedule_allowed` y `HORARIO_LABORAL`. | Cliente, B |
+| `pending` con inicio pasado | Se queda En espera y no se puede aprobar pasada la tolerancia. | Cliente |
+| P-19 | No hay políticas de uso: la revisión muestra solo reglas del PRD. | Cliente |
+| P-33 | La sesión de 1 h es de A. El carrito ya sobrevive al cierre. | A |
+| Kits | Un kit se presta una vez por franja; no se usa `kits.total_count`. | B |
+| Logo | Va en `app/public/logo-usfq.png`. No se dibuja uno parecido. | Equipo |
+
+## 8. Fuera de alcance
+Pantallas Solicitudes y Hoy (B), correos (A), edición de una solicitud ya enviada por el admin (RN-21) y chatbot (P-17).

@@ -1,0 +1,167 @@
+.calendario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-1);
+}
+
+.flecha {
+  composes: control from './Control.module.css';
+  flex: none;
+  width: var(--tactil-min);
+}
+
+/* Dos clases: gana a .control sin depender del orden en que se carguen los archivos. */
+.cabecera .flecha {
+  padding: 0;
+  color: var(--color-rojo);
+  text-align: center;
+}
+
+.cabecera .flecha:disabled {
+  color: var(--color-gris);
+}
+
+.mes,
+.anio {
+  composes: lista from './Control.module.css';
+}
+
+.mes {
+  flex: 0 1 auto;
+  text-transform: capitalize;
+}
+
+/* Hojita con el día que se está eligiendo. En pantallas angostas cede su espacio a los controles. */
+.hoja {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-left: auto;
+  border-top: var(--esp-3) solid var(--color-rojo-oscuro);
+  border-radius: var(--radio-m);
+  background: var(--color-rojo);
+  color: var(--color-blanco);
+  font: var(--texto-h1);
+  box-shadow: var(--sombra-2);
+}
+
+.semana,
+.dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  row-gap: var(--esp-1);
+  text-align: center;
+}
+
+.semana {
+  font: var(--texto-mini);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.dia {
+  min-height: var(--tactil-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-m);
+  background: transparent;
+  font: var(--texto-cuerpo);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dia:hover:not(:disabled) {
+  background: var(--color-rojo-suave);
+}
+
+.dia:disabled {
+  color: var(--color-gris);
+  font-weight: 400;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* Feriado: no se elige. Va en rojo, tachado y con un punto; su nombre sale en la lista de abajo. */
+.feriado,
+.dia.feriado:disabled {
+  position: relative;
+  color: var(--color-rojo);
+  font-weight: 700;
+  text-decoration: line-through;
+}
+
+.feriado::after {
+  position: absolute;
+  bottom: var(--esp-1);
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radio-pill);
+  background: currentColor;
+  content: '';
+  transform: translateX(-50%);
+}
+
+.feriados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-4);
+  margin: 0;
+  padding: 0;
+  color: var(--color-rojo);
+  font: var(--texto-pequeno);
+  list-style: none;
+}
+
+.hoy {
+  color: var(--color-rojo);
+  text-decoration: underline;
+  text-underline-offset: var(--esp-1);
+}
+
+.enRango {
+  border-radius: 0;
+  background: var(--color-rojo-suave);
+}
+
+.elegido,
+.elegido:hover:not(:disabled) {
+  background: var(--color-rojo);
+  color: var(--color-blanco);
+}
+
+@media (min-width: 480px) {
+  .hoja {
+    display: flex;
+  }
+}
+
+/* Celular: más chico y con aire a los lados, a pedido de Ariana (2 dic). Los días bajan de 48 a 40 px de alto. */
+@media (max-width: 599px) {
+  .flecha {
+    width: calc(var(--tactil-min) - var(--esp-2));
+  }
+  .mes {
+    flex: 1 1 0;
+  }
+  .dia {
+    min-height: calc(var(--tactil-min) - var(--esp-2));
+    font: var(--texto-pequeno);
+    font-weight: 700;
+  }
+  .dia:disabled {
+    font-weight: 400;
+  }
+  .semana,
+  .dias {
+    row-gap: 0;
+  }
+}

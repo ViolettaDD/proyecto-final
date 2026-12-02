@@ -1,13 +1,20 @@
-// ⚠ PROVISIONAL — NO EDITAR A MANO.
-// El 30 nov 2026 no había acceso de CLI al proyecto alojado, así que este archivo se
-// transcribió de docs/esquema-inicial/tablas_columnas.csv con el formato de
-// `supabase gen types typescript`. Las relaciones (FK) son INFERIDAS.
-// La dueña del proyecto lo REEMPLAZA con `npm run db:types` en cuanto tenga `npx supabase login`.
+// GENERADO con `npm run db:types`. NO EDITAR A MANO.
 // Si hay conflicto en este archivo, se regenera (AGENTS.md, regla anti-choque 3).
 
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
   public: {
     Tables: {
       assets: {
@@ -25,9 +32,10 @@ export type Database = {
           published_on_web: boolean
           purchased_on: string | null
           serial_number: string | null
-          status: string
+          status: Database["public"]["Enums"]["unit_status"]
           vendor: string | null
         }
+        ComputedFields: never
         Insert: {
           ain?: string | null
           cost_price?: number | null
@@ -42,7 +50,7 @@ export type Database = {
           published_on_web?: boolean
           purchased_on?: string | null
           serial_number?: string | null
-          status?: string
+          status?: Database["public"]["Enums"]["unit_status"]
           vendor?: string | null
         }
         Update: {
@@ -59,23 +67,65 @@ export type Database = {
           published_on_web?: boolean
           purchased_on?: string | null
           serial_number?: string | null
-          status?: string
+          status?: Database["public"]["Enums"]["unit_status"]
           vendor?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: 'assets_product_id_fkey'
-            columns: ['product_id']
+            foreignKeyName: "assets_product_id_fkey"
+            columns: ["product_id"]
             isOneToOne: false
-            referencedRelation: 'products'
-            referencedColumns: ['id']
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "assets_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_catalogo"
+            referencedColumns: ["id"]
           },
         ]
       }
+      authorized_emails: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          email: string
+          role: Database["public"]["Enums"]["user_role"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          email: string
+          role?: Database["public"]["Enums"]["user_role"]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          role?: Database["public"]["Enums"]["user_role"]
+        }
+        Relationships: []
+      }
       categories: {
-        Row: { id: number; name: string; slug: string }
-        Insert: { id?: number; name: string; slug: string }
-        Update: { id?: number; name?: string; slug?: string }
+        Row: {
+          id: number
+          name: string
+          slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          name: string
+          slug: string
+        }
+        Update: {
+          id?: number
+          name?: string
+          slug?: string
+        }
         Relationships: []
       }
       kit_items: {
@@ -87,6 +137,7 @@ export type Database = {
           quantity: number
           source: string | null
         }
+        ComputedFields: never
         Insert: {
           asset_id?: number | null
           id?: number
@@ -105,37 +156,53 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'kit_items_asset_id_fkey'
-            columns: ['asset_id']
+            foreignKeyName: "kit_items_asset_id_fkey"
+            columns: ["asset_id"]
             isOneToOne: false
-            referencedRelation: 'assets'
-            referencedColumns: ['id']
+            referencedRelation: "assets"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'kit_items_kit_id_fkey'
-            columns: ['kit_id']
+            foreignKeyName: "kit_items_kit_id_fkey"
+            columns: ["kit_id"]
             isOneToOne: false
-            referencedRelation: 'kits'
-            referencedColumns: ['id']
+            referencedRelation: "kits"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'kit_items_product_id_fkey'
-            columns: ['product_id']
+            foreignKeyName: "kit_items_kit_id_fkey"
+            columns: ["kit_id"]
             isOneToOne: false
-            referencedRelation: 'products'
-            referencedColumns: ['id']
+            referencedRelation: "v_kits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kit_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "kit_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_catalogo"
+            referencedColumns: ["id"]
           },
         ]
       }
       kits: {
         Row: {
           available_count: number | null
+          capacity: number | null
           created_at: string
           description: string | null
           discount_pct: number | null
           id: number
           image_path: string | null
           image_url: string | null
+          kind: string
           legacy_carts_count: number | null
           legacy_id: number | null
           legacy_web_id: number | null
@@ -144,14 +211,17 @@ export type Database = {
           slug: string
           total_count: number | null
         }
+        ComputedFields: never
         Insert: {
           available_count?: number | null
+          capacity?: number | null
           created_at?: string
           description?: string | null
           discount_pct?: number | null
           id?: number
           image_path?: string | null
           image_url?: string | null
+          kind?: string
           legacy_carts_count?: number | null
           legacy_id?: number | null
           legacy_web_id?: number | null
@@ -162,12 +232,14 @@ export type Database = {
         }
         Update: {
           available_count?: number | null
+          capacity?: number | null
           created_at?: string
           description?: string | null
           discount_pct?: number | null
           id?: number
           image_path?: string | null
           image_url?: string | null
+          kind?: string
           legacy_carts_count?: number | null
           legacy_id?: number | null
           legacy_web_id?: number | null
@@ -188,6 +260,7 @@ export type Database = {
           storage_path: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           is_primary?: boolean
@@ -208,16 +281,24 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'product_images_product_id_fkey'
-            columns: ['product_id']
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
             isOneToOne: false
-            referencedRelation: 'products'
-            referencedColumns: ['id']
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_catalogo"
+            referencedColumns: ["id"]
           },
         ]
       }
       products: {
         Row: {
+          after_hours_allowed: boolean
           category_id: number | null
           created_at: string
           description: string | null
@@ -227,7 +308,9 @@ export type Database = {
           slug: string
           vendor: string | null
         }
+        ComputedFields: never
         Insert: {
+          after_hours_allowed?: boolean
           category_id?: number | null
           created_at?: string
           description?: string | null
@@ -238,6 +321,7 @@ export type Database = {
           vendor?: string | null
         }
         Update: {
+          after_hours_allowed?: boolean
           category_id?: number | null
           created_at?: string
           description?: string | null
@@ -249,13 +333,54 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'products_category_id_fkey'
-            columns: ['category_id']
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
             isOneToOne: false
-            referencedRelation: 'categories'
-            referencedColumns: ['id']
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
           },
         ]
+      }
+      profiles: {
+        Row: {
+          account_status: Database["public"]["Enums"]["account_status"]
+          block_reason: string | null
+          blocked_until: string | null
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          role: Database["public"]["Enums"]["user_role"]
+          student_code: string | null
+          updated_at: string
+          effective_status: Database["public"]["Enums"]["account_status"] | null
+        }
+        ComputedFields: "effective_status"
+        Insert: {
+          account_status?: Database["public"]["Enums"]["account_status"]
+          block_reason?: string | null
+          blocked_until?: string | null
+          created_at?: string
+          email: string
+          full_name: string
+          id: string
+          role?: Database["public"]["Enums"]["user_role"]
+          student_code?: string | null
+          updated_at?: string
+        }
+        Update: {
+          account_status?: Database["public"]["Enums"]["account_status"]
+          block_reason?: string | null
+          blocked_until?: string | null
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          role?: Database["public"]["Enums"]["user_role"]
+          student_code?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       stock_items: {
         Row: {
@@ -268,6 +393,7 @@ export type Database = {
           published_on_web: boolean
           quantity: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -290,11 +416,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: 'stock_items_product_id_fkey'
-            columns: ['product_id']
+            foreignKeyName: "stock_items_product_id_fkey"
+            columns: ["product_id"]
             isOneToOne: false
-            referencedRelation: 'products'
-            referencedColumns: ['id']
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "v_catalogo"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -302,41 +435,297 @@ export type Database = {
     Views: {
       v_catalogo: {
         Row: {
+          after_hours_allowed: boolean | null
           category: string | null
+          category_id: number | null
           description: string | null
           id: number | null
           image_url: string | null
+          images: Json | null
+          maintenance_units: number | null
           model_number: string | null
           name: string | null
           serialized_units: number | null
           slug: string | null
           stock_units: number | null
+          total_units: number | null
           vendor: string | null
         }
-        Relationships: []
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "products_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       v_kits: {
         Row: {
           available_count: number | null
+          capacity: number | null
           description: string | null
           id: number | null
           image_url: string | null
+          is_available: boolean | null
           items: Json | null
+          kind: string | null
           name: string | null
+          parts_count: number | null
           slug: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
-    Functions: { [_ in never]: never }
-    Enums: { [_ in never]: never }
-    CompositeTypes: { [_ in never]: never }
+    Functions: {
+      block_student: {
+        Args: { p_reason: string; p_reservation_id?: number; p_user_id: string }
+        Returns: {
+          account_status: Database["public"]["Enums"]["account_status"]
+          block_reason: string | null
+          blocked_until: string | null
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          role: Database["public"]["Enums"]["user_role"]
+          student_code: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      bookable_units: {
+        Args: { p_product_id: number }
+        Returns: {
+          ain: string | null
+          cost_price: number | null
+          created_at: string
+          daily_rate: number | null
+          id: number
+          legacy_id: number | null
+          model_number: string | null
+          name: string
+          notes: string | null
+          product_id: number
+          published_on_web: boolean
+          purchased_on: string | null
+          serial_number: string | null
+          status: Database["public"]["Enums"]["unit_status"]
+          vendor: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "assets"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      effective_status: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["profiles"]["Row"],
+            Database["public"]["Tables"]["profiles"]["ComputedFields"]
+          >
+        }
+        Returns: Database["public"]["Enums"]["account_status"]
+      }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_blocked: { Args: { p_user_id: string }; Returns: boolean }
+      is_schedule_allowed: {
+        Args: { p_ends_at: string; p_product_id: number; p_starts_at: string }
+        Returns: boolean
+      }
+      kit_parts: {
+        Args: { p_kit_id: number }
+        Returns: {
+          asset_id: number
+          product_id: number
+          quantity: number
+        }[]
+      }
+      unblock_student: {
+        Args: { p_user_id: string }
+        Returns: {
+          account_status: Database["public"]["Enums"]["account_status"]
+          block_reason: string | null
+          blocked_until: string | null
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          role: Database["public"]["Enums"]["user_role"]
+          student_code: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+    }
+    Enums: {
+      account_status: "active" | "blocked" | "deactivated"
+      reservation_status:
+        | "pending"
+        | "approved"
+        | "declined"
+        | "cancelled"
+        | "not_picked_up"
+        | "in_progress"
+        | "overdue"
+        | "completed"
+      unit_status: "available" | "occupied" | "maintenance" | "damaged" | "lost"
+      user_role: "student" | "admin"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
 }
 
-type EsquemaPublico = Database['public']
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-export type Tables<T extends keyof (EsquemaPublico['Tables'] & EsquemaPublico['Views'])> =
-  (EsquemaPublico['Tables'] & EsquemaPublico['Views'])[T] extends { Row: infer R } ? R : never
-export type TablesInsert<T extends keyof EsquemaPublico['Tables']> = EsquemaPublico['Tables'][T]['Insert']
-export type TablesUpdate<T extends keyof EsquemaPublico['Tables']> = EsquemaPublico['Tables'][T]['Update']
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      account_status: ["active", "blocked", "deactivated"],
+      reservation_status: [
+        "pending",
+        "approved",
+        "declined",
+        "cancelled",
+        "not_picked_up",
+        "in_progress",
+        "overdue",
+        "completed",
+      ],
+      unit_status: ["available", "occupied", "maintenance", "damaged", "lost"],
+      user_role: ["student", "admin"],
+    },
+  },
+} as const

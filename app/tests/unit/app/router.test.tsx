@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router'
-import { AuthProvider, resolverPerfil } from '../../../src/app/AuthProvider'
+import { AuthProvider } from '../../../src/app/AuthProvider'
 import { itemsDeMenu, menuPara } from '../../../src/app/navegacion'
 import { construirRutas, recolectarRutas } from '../../../src/app/router'
 import type { RutaFeature } from '../../../src/app/tipos'
@@ -42,17 +42,4 @@ describe('menú (DESIGN.md §7)', () => {
   })
 })
 
-describe('resolverPerfil (stub PR-04)', () => {
-  it('usa la fila de profiles si existe', () => {
-    expect(resolverPerfil({ app_metadata: {} }, { role: 'admin', account_status: 'blocked' })).toEqual({
-      rol: 'admin',
-      estadoCuenta: 'blocked',
-    })
-  })
-  it('sin profiles usa app_metadata.role y nunca da admin por omisión', () => {
-    expect(resolverPerfil({ app_metadata: { role: 'admin' } }, null).rol).toBe('admin')
-    expect(resolverPerfil({ app_metadata: { role: 'jefe' } }, null)).toEqual({ rol: 'student', estadoCuenta: 'active' })
-    // Valores viejos en español ya no cuentan como rol válido.
-    expect(resolverPerfil({ app_metadata: { role: 'administrador' } }, null).rol).toBe('student')
-  })
-})
+// resolverPerfil se prueba en sesion.test.ts (spec 01 §6; reemplaza al stub PR-04).

@@ -1,6 +1,129 @@
 {
-  "marcador": {
-    "misReservas": "Mis reservas",
-    "carrito": "Carrito"
+  "resumen": "Resumen de solicitud",
+  "periodo": "Periodo de uso",
+  "estado": "Estado",
+  "estudiante": "Estudiante",
+  "correo": "Correo institucional",
+  "retiro": "Retiro",
+  "devolucion": "Devolución",
+  "explorarEquipos": "Explorar equipos",
+  "no": "No, volver",
+  "articulos_one": "{{count}} artículo",
+  "articulos_other": "{{count}} artículos",
+  "unidadEtiqueta": "Unidad:",
+  "unidad": "Unidad: {{numero}}",
+  "cantidad": "Cantidad: {{cantidad}}",
+  "nota": {
+    "etiqueta": "Nota para el administrador (opcional)",
+    "tuya": "Tu nota"
+  },
+  "carrito": {
+    "titulo": "Carrito ({{count}})",
+    "etiquetaIcono_one": "Carrito, {{count}} artículo",
+    "etiquetaIcono_other": "Carrito, {{count}} artículos",
+    "vacio": "Tu carrito está vacío. Elige la fecha y agrega lo que necesites.",
+    "error": "No pudimos cargar tu carrito. Revisa tu conexión e inténtalo otra vez.",
+    "errorGuardar": "No pudimos guardar el cambio. Inténtalo otra vez.",
+    "faltaFecha": "Selecciona la fecha",
+    "hayProblemas": "Cambia o quita los artículos que no están disponibles.",
+    "seguirExplorando": "Seguir explorando",
+    "vaciar": "Vaciar carrito",
+    "confirmarVaciar": "¿Quitar todos los artículos del carrito?",
+    "siVaciar": "Sí, vaciar",
+    "quitar": "Quitar {{nombre}} del carrito",
+    "siQuitar": "Sí, quitar",
+    "yaNoExiste": "Este artículo ya no está en el catálogo",
+    "unaSolicitud": "Todos los artículos de tu carrito se enviarán en una única solicitud de reserva.",
+    "continuar": "Continuar solicitud",
+    "seGuarda": "El carrito se guarda aunque cierres la sesión."
+  },
+  "problemas": {
+    "not_bookable": "No se puede reservar. Elige otra unidad o quítalo.",
+    "schedule": "No se puede retirar o devolver a esa hora. Cambia la fecha.",
+    "occupied": "Ocupado en esas fechas, o repetido dentro de un kit.",
+    "insufficient": "No hay suficientes libres en esas fechas.",
+    "holiday": "El retiro o la devolución cae en feriado. Cambia la fecha."
+  },
+  "revision": {
+    "titulo": "Revisa tu solicitud",
+    "volver": "Volver al carrito",
+    "enviar": "Enviar solicitud",
+    "reglas": "Antes de enviar",
+    "reglaRetiro": "Retira y devuelve en la bodega COCOA. Tienes 30 min de margen para retirar.",
+    "reglaCancelar": "Puedes cancelar hasta 1 h antes del retiro.",
+    "reglaAtraso": "Si devuelves tarde, tu cuenta se bloquea 14 días."
+  },
+  "enviada": {
+    "titulo": "Tu reserva está en espera de aprobación",
+    "texto": "Hemos recibido tu solicitud. Te notificaremos a través de tu correo institucional cuando sea aprobada o rechazada.",
+    "codigo": "Código de reserva",
+    "articulos": "Artículos",
+    "verReservas": "Ver mis reservas",
+    "explorarMas": "Explorar más equipos"
+  },
+  "mis": {
+    "titulo": "Mis reservas",
+    "futuras": "Futuras",
+    "en_curso": "En curso",
+    "pasadas": "Pasadas",
+    "vacio": "Todavía no tienes reservas.",
+    "vacio_futuras": "No tienes reservas futuras.",
+    "vacio_en_curso": "No tienes equipos prestados ahora.",
+    "vacio_pasadas": "Aquí verás tus reservas anteriores.",
+    "error": "No pudimos cargar tus reservas. Revisa tu conexión e inténtalo otra vez."
+  },
+  "detalle": {
+    "datos": "Datos de la reserva",
+    "articulos": "Artículos ({{total}})",
+    "solicitada": "Solicitada",
+    "cancelar": "Cancelar reserva",
+    "limite": "Puedes cancelar hasta: {{hora}}.",
+    "confirmar": "¿Cancelar la reserva {{codigo}}? No se puede deshacer.",
+    "siCancelar": "Sí, cancelar",
+    "cancelando": "Cancelando...",
+    "repetir": "Reservar de nuevo",
+    "error": "No pudimos cargar la reserva. Revisa tu conexión e inténtalo otra vez.",
+    "porQue": "¿Por qué deseas cancelar tu reserva?",
+    "motivo": "Motivo de la cancelación"
+  },
+  "frases": {
+    "pending": "Tu reserva está en espera de aprobación. Te notificaremos por correo institucional.",
+    "approved": "Tu solicitud ha sido aprobada. Retira en bodega COCOA: {{retiro}}; tienes {{minutos}} min de margen.",
+    "declined": "Tu solicitud no fue aprobada. Puedes buscar otra fecha o equipo.",
+    "cancelled": "Cancelaste esta reserva.",
+    "cancelled_admin": "La bodega canceló esta reserva.",
+    "not_picked_up": "No se retiró a tiempo y los equipos se liberaron.",
+    "in_progress": "Devuélvelo hasta: {{devolucion}}.",
+    "overdue": "Ya pasó la hora de devolución. Devuélvelo cuanto antes; tu cuenta quedará bloqueada 14 días.",
+    "completed": "Devuelto: {{devuelta}}. ¡Gracias!"
+  },
+  "comprobante": {
+    "titulo": "Comprobante electrónico",
+    "volver": "Volver a la reserva",
+    "descargar": "Descargar comprobante",
+    "generando": "Generando...",
+    "aprobada": "Fecha de aprobación",
+    "pie": "Comprobante de préstamo de equipos y espacios. No es un comprobante de pago.",
+    "error": "No pudimos generar el PDF. Inténtalo otra vez."
+  },
+  "avisos": {
+    "titulo": "Notificaciones",
+    "vacio": "Aquí verás los avisos de tus reservas."
+  },
+  "errores": {
+    "generico": "No pudimos completar la acción. Revisa tu conexión e inténtalo otra vez.",
+    "account_blocked": "Tu cuenta está bloqueada y no puede enviar solicitudes. Revisa hasta cuándo en Perfil.",
+    "empty_cart": "Tu carrito está vacío.",
+    "expired": "La hora de retiro ya pasó.",
+    "invalid_dates": "La devolución tiene que ser después del retiro.",
+    "invalid_items": "Hay un artículo con datos incorrectos. Quítalo y agrégalo otra vez.",
+    "invalid_transition": "La reserva ya cambió de estado. Recarga la página.",
+    "not_allowed": "Tu cuenta no puede hacer esto.",
+    "not_found": "No encontramos esa reserva.",
+    "note_too_long": "La nota puede tener hasta 280 caracteres.",
+    "past_start": "La hora de retiro ya pasó. Elige otra.",
+    "too_late_to_cancel": "Ya no se puede cancelar: falta menos de 1 h para el retiro. Habla con la bodega COCOA.",
+    "unavailable": "Algo dejó de estar disponible mientras revisabas. Vuelve al carrito para cambiarlo.",
+    "reason_required": "Cuéntanos por qué quieres cancelar."
   }
 }

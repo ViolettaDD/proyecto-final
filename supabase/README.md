@@ -7,7 +7,7 @@ Esquema, semillas y Edge Functions del proyecto **alojado**. No usamos base loca
 | `config.jsonc` | Config de la CLI (la CLI 3.x genera `.jsonc` en vez de `config.toml`). Semillas por carril en `db.seed.sql_paths`. |
 | `migrations/` | Una migración por cambio. |
 | `seeds/` | `00_base.sql` y una por carril (`01_acceso`, `02_catalogo`, `03_reservas`). Cada dueña edita solo la suya. |
-| `functions/` | `crear-estudiante`, `enviar-enlace-acceso`, `enviar-correo` (carril A). Por ahora solo README. |
+| `functions/` | Carril A: `crear-estudiante` (implementada), `enviar-correo` (después). `enviar-enlace-acceso` está descartada. |
 
 ## Reglas de migraciones
 

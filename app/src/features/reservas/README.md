@@ -14,4 +14,4 @@
 - El esquema de otros carriles: se **lee** por su contrato ([docs/arquitectura.md](../../../../docs/arquitectura.md)); si hace falta un cambio, se pide en el PR de su dueña.
 
 ## Estado
-`PaginaMarcador.tsx` es un marcador. Se reemplaza por las pantallas reales de la spec.
+Pantallas de la spec 03 hechas. Necesitan las migraciones `*_reservas_*` aplicadas; sin ellas, el carrito muestra un error con Reintentar.

@@ -1,0 +1,23 @@
+.icono {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tactil-min);
+  height: var(--tactil-min);
+  border-radius: var(--radio-pill);
+  color: var(--color-texto);
+}
+
+.contador {
+  position: absolute;
+  top: var(--esp-1);
+  right: 0;
+  min-width: 20px;
+  padding: 2px var(--esp-1);
+  border-radius: var(--radio-pill);
+  background: var(--color-rojo);
+  color: var(--color-blanco);
+  font: var(--texto-mini);
+  text-align: center;
+}

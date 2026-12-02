@@ -1,7 +1,84 @@
 {
-  "marcador": {
-    "acceso": "Log in",
-    "perfil": "Profile",
-    "estudiantes": "Students"
+  "login": {
+    "marca": "RESERVA COCOA",
+    "titulo": "Log in",
+    "correo": "Institutional email",
+    "correoEjemplo": "name@usfq.edu.ec",
+    "enviarCodigo": "Send code",
+    "enviandoCodigo": "Sending...",
+    "codigoEnviado": "If your email is registered, we sent an access code to {{correo}}.",
+    "codigo": "Access code",
+    "entrar": "Log in",
+    "clave": "Password",
+    "conClave": "Log in with password",
+    "conCodigo": "Log in with code",
+    "claveVacia": "Enter your password.",
+    "entrando": "Logging in...",
+    "reenviar": "Resend code",
+    "reenviarEn": "You can request another code in {{segundos}} s.",
+    "otroCorreo": "Use another email",
+    "exclusivo": "Access only with an institutional email",
+    "correoNoInstitucional": "Use your USFQ email.",
+    "codigoIncompleto": "Enter the code we sent you, using only numbers.",
+    "motivo": {
+      "baja": "Your account was deactivated. Contact the COCOA equipment room.",
+      "sin-perfil": "We couldn't open your account. Contact the COCOA equipment room.",
+      "inactividad": "We signed you out after 1 hour of inactivity. Your cart is still saved."
+    }
+  },
+  "perfil": {
+    "titulo": "Profile",
+    "estado": "Account status",
+    "nombre": "Name",
+    "correo": "Email",
+    "codigoBanner": "Banner ID",
+    "sinCodigo": "No ID",
+    "avisoBloqueo": "Your account is blocked until {{fecha}} because of {{motivo}}.",
+    "avisoBloqueoSinMotivo": "Your account is blocked until {{fecha}}.",
+    "avisoBloqueoAyuda": "You can sign in and see your reservations, but you can't send requests until then."
+  },
+  "estudiantes": {
+    "titulo": "Students",
+    "tituloAlta": "Add a student",
+    "correo": "Institutional email",
+    "nombre": "Full name",
+    "codigo": "Banner ID (optional)",
+    "alta": "Add student",
+    "faltaNombre": "Enter the name.",
+    "creado": "Account created for {{correo}}. They can now sign in with their email.",
+    "lista": "Accounts",
+    "vacio": "There are no students yet.",
+    "bloquear": "Block",
+    "desbloquear": "Unblock",
+    "motivo": "Reason for the block",
+    "motivos": {
+      "late_return": "Late return",
+      "damage": "Damaged equipment"
+    },
+    "quedaraHasta": "The account will be blocked until {{fecha}}.",
+    "confirmarBloqueo": "Confirm block",
+    "cancelar": "Cancel"
+  },
+  "cuenta": {
+    "bloqueadaHasta": "Blocked until {{fecha}}",
+    "motivo": {
+      "late_return": "a late return",
+      "damage": "damage to equipment"
+    }
+  },
+  "errores": {
+    "not_allowed": "You don't have permission to do this.",
+    "not_found": "We couldn't find that account. Refresh the list.",
+    "invalid_reason": "Choose the reason for the block.",
+    "already_exists": "That email already has an account.",
+    "invalid_domain": "Use a USFQ email.",
+    "invalid_name": "Enter the name (120 characters max).",
+    "invalid_code": "Use only letters, numbers and hyphens (20 max).",
+    "codigoInvalido": "The code is not valid or has expired. Request a new one.",
+    "claveInvalida": "The email or password is incorrect.",
+    "muchosIntentosClave": "Too many attempts in a row. Wait a few minutes and try again.",
+    "demasiadosIntentos": "You requested many codes in a row. Wait a few minutes and try again.",
+    "red": "We couldn't connect. Check your connection and try again.",
+    "generico": "Something went wrong. Try again."
   }
 }
