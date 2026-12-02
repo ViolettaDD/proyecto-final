@@ -104,6 +104,7 @@ Entrar con la cuenta de la USFQ, cuentas que crea el administrador, bajas, bloqu
 - **Spec:** todavía no tiene. Va en una actualización de la [spec 01](../specs/01-acceso-y-cuentas/spec.md) (§5, alta) antes de programarla.
 - **Pantalla:** Estudiantes, `/admin/estudiantes` (formulario "Dar de alta").
 - **Criterios:**
-  - DADO el administrador en el formulario "Dar de alta", CUANDO lo abre, ENTONCES ve campos para correo, nombre, semestre, teléfono y carrera.
+  - DADO el administrador en el formulario "Dar de alta", CUANDO lo abre, ENTONCES ve campos para correo, nombre, semestre, teléfono y carrera [PROVISIONAL P-45].
+  - DADO un alta con solo el correo y el nombre, CUANDO la guarda, ENTONCES se guarda igual: semestre, teléfono y carrera son opcionales mientras el cliente no responda [PROVISIONAL P-45].
   - DADO un alta con todos esos datos, CUANDO la guarda, ENTONCES el estudiante aparece en la lista con sus datos.
   - DADO un correo que no es de la USFQ, CUANDO intenta guardar, ENTONCES ve "Usa un correo de la USFQ." (RN-01).

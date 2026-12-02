@@ -5,7 +5,7 @@
 
 - **Carril / dueña:** A / Emilse Simbaña
 - **Rama:** `feat/acceso-spec` (spec); implementación en `feat/acceso-<tarea>`.
-- **Historias del backlog:** [E1](../../backlog/E1-acceso-y-cuentas.md) completa (H-E1-01 a H-E1-07), [H-E4-06](../../backlog/E4-trabajo-del-administrador.md#h-e4-06-bloqueo-automático-por-atraso-o-daño) (bloqueo), [H-E5-01](../../backlog/E5-avisos-y-experiencia.md#h-e5-01-correos-de-cada-paso) y [H-E5-02](../../backlog/E5-avisos-y-experiencia.md#h-e5-02-recordatorios) (correos), [H-E5-04](../../backlog/E5-avisos-y-experiencia.md#h-e5-04-español-e-inglés) (idioma). Trazabilidad en el [backlog](../../backlog/README.md).
+- **Historias del backlog:** [E1](../../backlog/E1-acceso-y-cuentas.md): H-E1-01 a H-E1-06 (H-E1-07 todavía no tiene spec), [H-E4-06](../../backlog/E4-trabajo-del-administrador.md#h-e4-06-bloqueo-automático-por-atraso-o-daño) (bloqueo), [H-E5-01](../../backlog/E5-avisos-y-experiencia.md#h-e5-01-correos-de-cada-paso) y [H-E5-02](../../backlog/E5-avisos-y-experiencia.md#h-e5-02-recordatorios) (correos), [H-E5-04](../../backlog/E5-avisos-y-experiencia.md#h-e5-04-español-e-inglés) (idioma). Trazabilidad en el [backlog](../../backlog/README.md).
 
 ## 1. Objetivo
 Que solo los estudiantes y administradores que el administrador dio de alta entren con su correo institucional, que la sesión no se reinicie sola, que el administrador maneje cuentas (alta, baja, bloqueo con fecha) y que salgan los correos de RN-27 a RN-32. Sin registro propio ni Google (RN-02, RN-03).

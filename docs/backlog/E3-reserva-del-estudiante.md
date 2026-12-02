@@ -33,7 +33,7 @@ Buscar por fecha, carrito que no se borra, una sola solicitud con nota, cancelar
   - DADO un carrito con unidades libres, CUANDO el estudiante lo envía, ENTONCES queda una sola reserva En espera con todos sus artículos y el carrito queda vacío.
   - DADO un doble toque o un reintento, CUANDO se envía, ENTONCES hay una sola reserva.
   - DADO una cuenta bloqueada, CUANDO intenta enviar, ENTONCES no puede.
-  - DADO una nota escrita por el estudiante, CUANDO envía, ENTONCES el administrador la puede leer.
+  - DADO una nota escrita por el estudiante, CUANDO envía, ENTONCES el administrador la puede leer (hoy desde la base; la pantalla es H-E4-01).
 
 
 ## H-E3-03. Saber que mi solicitud está en espera
@@ -72,7 +72,7 @@ Buscar por fecha, carrito que no se borra, una sola solicitud con nota, cancelar
 - **Pantalla:** Detalle de la reserva, `/reservas/:id`.
 - **Criterios:**
   - DADO una reserva En espera o Aprobada a más de 1 hora de empezar, CUANDO el estudiante la cancela y confirma, ENTONCES queda Cancelada.
-  - DADO que falta menos de 1 hora, CUANDO el estudiante intenta cancelar, ENTONCES el botón está desactivado y dice por qué; el administrador sí puede cancelarla.
+  - DADO que falta menos de 1 hora, CUANDO el estudiante intenta cancelar, ENTONCES el botón está desactivado y dice por qué; el administrador sí puede cancelarla (hoy desde la base; la pantalla es H-E4-01).
 
 
 ## H-E3-06. Cancelar sin motivo obligatorio y en menos pasos

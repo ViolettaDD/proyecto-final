@@ -60,7 +60,7 @@ Para seguir una funcionalidad de punta a punta: **PRD → historia → spec → 
    | `VITE_SUPABASE_ANON_KEY` | La clave pública del proyecto. |
    | `VITE_DOMINIOS_INSTITUCIONALES` | Opcional. Los dominios de correo que pueden entrar, separados por coma. |
    | `SUPABASE_PROJECT_ID` | Opcional. Solo para `npm run db:types`. |
-   | `VITE_SESION_SIMULADA` | Opcional y solo en desarrollo: ver "Sesión simulada". |
+   | `VITE_SESION_SIMULADA` | Opcional y solo en desarrollo (no viene en `.env.example`; se agrega a mano): ver "Sesión simulada". |
 
    La clave `service_role` **nunca** va en `app/.env.local` ni lleva el prefijo `VITE_`: solo la usan los scripts de Node, desde `scripts/.env.local` (con `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`).
 

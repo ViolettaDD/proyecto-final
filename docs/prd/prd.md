@@ -99,7 +99,7 @@ Las numeramos para poder citarlas después en las historias de usuario y en el c
 - RN-02. En el inicio de sesión no hay botón de "crear cuenta". Solo entran los correos que el administrador registró antes.
 - RN-03. La contraseña es la misma de la universidad, así que nosotras no guardamos contraseñas. Para eso necesitamos que TI de la USFQ nos dé acceso (P-05).
 - RN-04. Un estudiante dado de baja ya no puede entrar.
-- RN-40. Al dar de alta a un estudiante, el administrador registra su correo, su nombre, su semestre, su teléfono y su carrera (D-42). Qué datos son obligatorios está en P-45.
+- RN-40. Al dar de alta a un estudiante, el administrador registra su correo, su nombre, su semestre, su teléfono y su carrera (D-42). Provisional: que se refiera al alta y qué datos son obligatorios está en P-45.
 
 ### Carrito y solicitudes
 
@@ -182,7 +182,7 @@ Las numeramos para poder citarlas después en las historias de usuario y en el c
 
 ## 6. Decisiones del cliente
 
-Lo demás es de la visita del 11 de noviembre de 2026 (D-09 a D-40) y de la presentación al cliente del 2 de diciembre de 2026 (D-41 a D-47).
+Las decisiones con fecha son de la visita del 11 de noviembre de 2026 (D-09 a D-40) y de la presentación al cliente del 2 de diciembre de 2026 (D-41 a D-47).
 
 De la entrevista (sin fecha):
 
