@@ -40,3 +40,15 @@ export function normalizar(texto: string): string {
     .toLowerCase()
     .trim()
 }
+
+export type TipoIcono = 'camara' | 'luz' | 'microfono' | 'tripode' | 'caja' | 'kit' | 'espacio'
+
+/** Ícono según el nombre de la categoría (13 categorías del catálogo actual). Sin foto, va este ícono. */
+export function tipoIconoDeCategoria(categoria: string | null | undefined): TipoIcono {
+  const c = normalizar(categoria ?? '')
+  if (/camara|foto|optica|mojo|video/.test(c)) return 'camara'
+  if (/luz|luces/.test(c)) return 'luz'
+  if (/micro|grabadora|mezcla/.test(c)) return 'microfono'
+  if (/tripode|grip/.test(c)) return 'tripode'
+  return 'caja'
+}

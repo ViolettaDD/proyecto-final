@@ -1,0 +1,109 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+.cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.saludo {
+  font: var(--texto-cuerpo);
+  color: var(--color-texto);
+}
+
+.fecha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.filaFecha {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  width: 100%;
+  min-height: var(--tactil-min);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-m);
+  background: var(--color-blanco);
+  box-shadow: var(--sombra-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.iconoRojo {
+  display: inline-flex;
+  color: var(--color-rojo-usfq);
+}
+
+.textoFila {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tituloFila {
+  font: var(--texto-h3);
+}
+
+.resumen {
+  font: var(--texto-pequeno);
+  color: var(--color-gris);
+  font-variant-numeric: tabular-nums;
+}
+
+.banner {
+  display: flex;
+  align-items: flex-end;
+  min-height: 120px;
+  padding: var(--esp-5) var(--esp-4);
+  border-radius: var(--radio-l);
+  background: var(--color-rojo);
+  color: var(--color-blanco);
+  font: var(--texto-h2);
+}
+
+.categorias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.listaCategorias {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.categoria {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-height: 96px;
+  padding: var(--esp-3) var(--esp-2);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-l);
+  background: var(--color-blanco);
+  box-shadow: var(--sombra-1);
+  color: var(--color-texto);
+  font: var(--texto-pequeno);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.categoria svg {
+  color: var(--color-rojo-usfq);
+}
