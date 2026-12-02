@@ -1,30 +1,31 @@
 -- Carril B (catálogo). Spec 02 §5, migración 3 de 4.
--- assets.status pasa de valores en español ('disponible', 'mantenimiento', 'baja') a los valores
--- en inglés de unit_status (RN-25, RN-38), pero SIGUE SIENDO text con un CHECK.
--- [PROVISIONAL] pasar al enum unit_status cuando se aplique la migración base
--- (20261130000100_base_shared_enums.sql); hoy no dependemos de ella.
+-- assets.status pasa de text en español ('disponible', 'mantenimiento', 'baja') al enum
+-- public.unit_status (RN-25, RN-38). El enum ya existe en la base alojada con los mismos valores y
+-- orden que 20261130000100_base_shared_enums.sql (comprobado el 1 dic 2026:
+-- available, occupied, maintenance, damaged, lost).
 -- Mapeo (resultados de la base del 1 dic 2026: 100 unidades, todas 'disponible'):
 --   disponible → available · mantenimiento → maintenance · baja → damaged (0 filas hoy)
+--   Un valor no previsto hace fallar el cast y la migración entera se deshace.
 -- Las vistas dependen de assets.status: se borran y se recrean en esta misma migración,
 -- con security_invoker = true para que respeten la RLS de quien consulta.
 
 drop view if exists public.v_catalogo;
 drop view if exists public.v_kits;
 
+-- El CHECK viejo compara con textos en español: se quita antes de cambiar el tipo.
 alter table public.assets drop constraint if exists assets_status_check;
+alter table public.assets alter column status drop default;
 
-update public.assets
-set status = case status
-  when 'disponible' then 'available'
-  when 'mantenimiento' then 'maintenance'
-  when 'baja' then 'damaged'
-end
-where status in ('disponible', 'mantenimiento', 'baja');
+alter table public.assets
+  alter column status type public.unit_status
+  using (case status
+    when 'disponible' then 'available'
+    when 'mantenimiento' then 'maintenance'
+    when 'baja' then 'damaged'
+    else status
+  end)::public.unit_status;
 
-alter table public.assets alter column status set default 'available';
--- Si quedara algún valor no previsto, esto falla y la migración entera se deshace.
-alter table public.assets add constraint assets_status_check
-  check (status in ('available', 'occupied', 'maintenance', 'damaged', 'lost'));
+alter table public.assets alter column status set default 'available'::public.unit_status;
 
 -- ---------- v_catalogo: lo que ve el estudiante ----------
 -- Solo lo publicado (published_on_web) y nunca unidades damaged/lost (RN-24).
