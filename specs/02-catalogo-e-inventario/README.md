@@ -1,6 +1,6 @@
 # 02 — Catálogo e inventario (carril B)
 
-**Sin spec todavía.** La dueña escribe `spec.md` y `tasks.md` a partir de [specs/_plantilla/](../_plantilla/) y la hace aprobar antes de programar.
+**Spec:** [spec.md](spec.md) · **Tareas:** [tasks.md](tasks.md) (en revisión en el PR "catalogo: spec 02").
 
 ## Límites
 - **Dentro:** inicio del estudiante con "Selecciona la fecha" primero (D-30) · Explorar con pestañas Productos/Kits, buscador y chips · detalle con elección de unidad (RN-12) o contador · kits (P-18) · espacios con capacidad · fotos reales (máx. 2, RN-26) · estados de unidad (RN-25, RN-38) · inventario del admin con contador · horario por artículo, bloques de 30 min, 08:30–17:00 y excepción de computadoras (RN-13 a RN-17).
