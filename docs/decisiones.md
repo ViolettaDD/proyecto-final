@@ -23,6 +23,7 @@ Formato: ID, fecha, decisión, por qué, estado. Lo nuevo va al final.
 | DE-13 | 2026-11-30 | Nombres en inglés de estados de unidad ("Available", "In use", "Maintenance", "Damaged", "Lost") y de cuenta: propuestos por el equipo, DESIGN.md no los define. | RN-34 pide todo traducido. | [PROVISIONAL] |
 | DE-15 | 2026-12-01 | Carril B (spec 02): para la demo, el retiro y la devolución son de 08:30 a 17:00, de lunes a viernes, **fijos** (`is_schedule_allowed` y `features/catalogo/horario.ts`). Que el admin los configure (P-09, P-35: `item_schedules`, `business_days`) queda para después. | No alcanza el tiempo para la demo del 2 dic. El PRD dice que el admin los configura; esto es el "mientras tanto". | [PROVISIONAL P-09, P-35] |
 | DE-16 | 2026-12-01 | Carril B (spec 02): la política UPDATE de `assets` usa `is_admin()` **o** `app_metadata.role = 'admin'`. `is_admin()` existe en la base alojada (la aplicó el carril A directo) pero **no tiene migración en el repo**, así que la migración `20261201120000` falla en una base nueva hasta que A suba la suya. El tag `[PROVISIONAL PR-04]` del comentario se refiere a esta dependencia. | Que funcione hoy en la base alojada sin escribir el esquema de A. | [PROVISIONAL] hasta que A suba `is_admin()` |
+| DE-17 | 2026-12-01 | Nombres de categorías, equipos y kits vienen de la base y no se traducen; RN-34 aplica a los textos de interfaz. | Son datos del inventario del cliente, igual que los nombres de los equipos. Decidido por la dueña del carril B. | Firme |
 
 ## Esquema de la base: pendiente de completar
 

@@ -55,13 +55,13 @@ Que el estudiante elija primero la fecha, vea qué equipos, kits y espacios hay,
 - **CA-15 (sin fecha, error, no existe).** Sin fecha, el botón dice "Selecciona la fecha" y hay un enlace para elegirla. Si falla la carga, sale el error con "Reintentar". Si el id no existe o no es visible, sale "Este artículo ya no está en el catálogo." con "Volver a Explorar".
 
 **Inventario (`/admin/inventario`)**
-- **CA-16 (feliz).** El admin ve los equipos con "Total N · Disponibles N · En mantenimiento N" y un buscador. Al abrir un equipo ve sus unidades con su estado y puede cambiarlo a Disponible o Mantenimiento.
+- **CA-16 (feliz).** El admin ve los equipos con "Total N · Disponibles N · En mantenimiento N" y un buscador. Al abrir un equipo ve sus unidades con su estado y puede cambiarlo a Disponible o Mantenimiento. "Ocupado" no se elige a mano, pero una unidad Ocupada sí se puede pasar a otro estado [PROVISIONAL] C decide si Ocupado lo maneja solo la reserva.
 - **CA-17 (confirmación).** Cambiar a Dañado o Extraviado pide confirmar ("La unidad saldrá del catálogo."). Al confirmar se guarda y la unidad ya no aparece para el estudiante (RN-24).
 - **CA-18 (sin permiso).** Si la base no deja guardar (sesión simulada o sin rol admin), sale "No pudimos guardar el cambio. Revisa que entraste con una cuenta de administrador." y la pantalla sigue funcionando.
 - **CA-19 (vacío y error).** Si la búsqueda no encuentra nada, sale un vacío con "Ver todo". Si falla la carga, error con "Reintentar".
 
 **Todas**
-- **CA-20 (idioma).** En EN no queda ningún texto en español, y viceversa. `es` y `en` tienen las mismas claves.
+- **CA-20 (idioma).** En EN no queda ningún texto de interfaz en español, y viceversa. `es` y `en` tienen las mismas claves. Los nombres de categorías, equipos y kits vienen de la base y **no se traducen**: RN-34 aplica a los textos de interfaz (DE-17).
 - **CA-21 (360 px).** A 360 px no hay scroll horizontal. Todo lo táctil mide al menos 48 px, el foco es visible y las fotos tienen `alt` con el nombre ("Cámara Sony FX6, unidad 1" en los cuadros).
 
 ## 5. Datos: tablas, funciones y RLS
@@ -112,6 +112,15 @@ Cada pantalla tiene sus estados cargando, vacío, error y éxito (`EstadosPantal
 - **Banner:** fijo, rojo botón con texto blanco, sin rotar.
 - **Detalle:** como la barra de arriba es de `app/`, tiene su propio enlace "Volver a Explorar" de 48 px.
 - **Ícono sin foto:** si un equipo no tiene foto, va un SVG simple según su categoría (cámara, luz, micrófono, trípode o caja). Los kits y los espacios tienen su propio ícono.
+- **Botón de peligro:** DESIGN.md §7 le pide un ícono de basurero o de equis. Como `Boton` es compartido, el ícono (equis, `aria-hidden`) va dentro de los `children` en los usos de B.
+
+**Probar el inventario con una sesión real de admin** (Windows / PowerShell; sin tocar código de A):
+1. En el dashboard, **Authentication → URL Configuration**: *Site URL* = `http://localhost:5173`, para que el "Send magic link" del dashboard vuelva a la app. En *Redirect URLs* agrega `http://localhost:5173/**`.
+2. **Authentication → Users → Add user → Create new user** con tu correo y *Auto Confirm User*.
+3. En el **SQL Editor**, antes de pedir el enlace: `update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb where email = '<tu correo>';`. Si tienes una fila en `public.profiles`, su `role` también tiene que decir `admin`.
+4. Apaga la sesión simulada: en `app/.env.local` edita la línea `VITE_SESION_SIMULADA` (déjala vacía o coméntala con `#`) y **reinicia** `npm run dev`. Vaciar la variable desde PowerShell no sirve, porque Vite vuelve a leer `.env.local`. Para volver a la sesión simulada, pon `VITE_SESION_SIMULADA=student` (o `admin`) en esa línea y reinicia.
+5. **Authentication → Users →** tu usuario **→ ⋯ → Send magic link** y ábrelo en el mismo navegador.
+6. En `/admin/inventario`, cambia una unidad a Mantenimiento, recarga, comprueba que se mantiene y devuélvela a Disponible. Resultado de la dueña el 1 dic 2026: **OK**.
 
 ## 7. [PROVISIONAL]
 | P-xx | Qué asumimos ("mientras tanto") | Dónde se marca en el código |
@@ -123,6 +132,7 @@ Cada pantalla tiene sus estados cargando, vacío, error y éxito (`EstadosPantal
 | PR-04 | Política híbrida: `is_admin()` (en la base, sin migración en el repo) **o** `app_metadata.role = 'admin'` | Migración 1 (`-- [PROVISIONAL PR-04] is_admin() la aplicó el carril A directo en la base…`) |
 | — | Espacios sin capacidad: se muestra "Capacidad por confirmar" | `supabase/seeds/02_catalogo.sql` y la tarjeta y el detalle (`[PROVISIONAL] capacidad por confirmar con el cliente`) |
 | — | El carrito no existe: "Agregar al carrito" llama a un adaptador que todavía no guarda nada | `features/catalogo/carrito.ts` (`[PENDIENTE carril C]`) |
+| — | El admin puede pasar a mano una unidad Ocupada a Disponible, Mantenimiento, Dañado o Extraviado ("Ocupado" no se elige a mano) | `features/catalogo/PaginaInventario.tsx` (`[PROVISIONAL] C decide si Ocupado lo maneja solo la reserva`) |
 
 ## 8. Fuera de alcance
 - Pantallas **Solicitudes** y **Hoy** (siguen con su marcador; 2.ª tarea cuando C publique sus vistas).
@@ -137,4 +147,7 @@ Cada pantalla tiene sus estados cargando, vacío, error y éxito (`EstadosPantal
   - El estudiante ve solo lo publicado (`published_on_web`), con máximo 2 fotos y la principal primero.
   - Los "KIT GODOX foto estudio" no son espacios.
   - `assets.status` pasa al enum `unit_status`, y la política de admin es híbrida.
+  - Los nombres de categorías, equipos y kits se tratan como datos y no se traducen (DE-17).
+  - El admin puede pasar a mano una unidad Ocupada; lo decide C más adelante.
+  - El ícono del botón de peligro va en los `children`, sin tocar `Boton`.
 - **Pendiente para el cliente:** la capacidad de cada espacio.
