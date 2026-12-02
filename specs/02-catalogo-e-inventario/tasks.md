@@ -34,4 +34,4 @@
 ### T6. Inventario del administrador
 - **Criterios:** CA-16 a CA-19, CA-20, CA-21
 - **Terminado cuando:** con la sesión simulada, guardar muestra el error de CA-18 sin romper la pantalla, y con una sesión real de admin el cambio se guarda.
-- [ ] Hecho
+- [ ] Hecho, salvo la prueba con una sesión real de admin. 1 dic 2026: Vitest en verde, y a 360 px en ES y EN con la sesión simulada (guardar muestra el error de CA-18 y la pantalla sigue). Falta que la dueña pruebe el cambio de estado con su sesión real de admin.
