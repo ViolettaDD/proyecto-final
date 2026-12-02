@@ -26,9 +26,13 @@ export function estadoUnidad(unidad: { id: number; status: EstadoUnidad }, ocupa
   return 'available'
 }
 
-/** Número que va en el cuadro de unidad (RN-12): el número final del nombre ("#3", "12") o la posición. */
+/**
+ * Número que va en el cuadro de unidad (RN-12): el "#N" final del nombre ("Oculus quest #6") o, si no
+ * lo tiene, la posición (1, 2, 3…). En los datos reales casi todas las unidades se llaman igual que el
+ * equipo ("Sony Lavalier UWP-D11"), así que nunca se toma un número del modelo.
+ */
 export function numeroDeUnidad(nombre: string, indice: number): string {
-  const m = /(\d+)\s*$/.exec(nombre.trim())
+  const m = /#\s*(\d+)\s*$/.exec(nombre.trim())
   return m?.[1] ?? String(indice + 1)
 }
 

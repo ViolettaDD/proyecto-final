@@ -109,9 +109,12 @@ describe('estado de equipos y unidades (RN-25)', () => {
     expect(estadoUnidad({ id: 1, status: 'occupied' }, new Set())).toBe('occupied')
   })
 
-  it('número de unidad: el número final del nombre o la posición', () => {
-    expect(numeroDeUnidad('Sony FX6 #3', 0)).toBe('3')
-    expect(numeroDeUnidad('Oculus 12', 0)).toBe('12')
+  it('número de unidad: el "#N" del nombre o la posición (nunca un número del modelo)', () => {
+    expect(numeroDeUnidad('Oculus quest #6', 0)).toBe('6')
+    expect(numeroDeUnidad('Samsung Galaxy S21 5G # 2', 0)).toBe('2')
+    // Datos reales: la mayoría de las unidades se llaman igual que el equipo.
+    expect(numeroDeUnidad('Sony Lavalier UWP-D11', 0)).toBe('1')
+    expect(numeroDeUnidad('Grabadora portátil Tascam DR-05', 2)).toBe('3')
     expect(numeroDeUnidad('Trípode Manfrotto', 1)).toBe('2')
   })
 
