@@ -1,10 +1,12 @@
 # Spec 02b — Solicitudes y Hoy del administrador (2.ª tarea del carril B)
 
+> **Historias del backlog:** [E4-trabajo-del-administrador.md](../../backlog/E4-trabajo-del-administrador.md) (H-E4-01, H-E4-03, H-E4-04, H-E4-05 y H-E4-06). Trazabilidad completa en el [índice del backlog](../../backlog/README.md).
+
 > Estado: **Aprobada** por Emilse el 2 dic 2026. Falta la revisión de Violetta (dueña de B) en el PR.
 
 - **Carril:** B (`app/src/features/catalogo`). Lo escribe Emilse con el agente el 2 dic 2026, a pedido suyo, para la demo.
 - **Rama local:** `feat/catalogo-solicitudes-hoy`, desde `feature/reservas-ariana` (A + B + C). Sin push hasta que Emilse lo pida.
-- **Consume de C** (contrato en [docs/arquitectura.md](../../docs/arquitectura.md), ya aplicado en la base): `v_admin_requests`, `v_today_reservations`, `change_request_status`. **No crea tablas, funciones ni migraciones.**
+- **Consume de C** (contrato en [docs/arquitectura.md](../../arquitectura.md), ya aplicado en la base): `v_admin_requests`, `v_today_reservations`, `change_request_status`. **No crea tablas, funciones ni migraciones.**
 
 ## 1. Objetivo
 Que el administrador, desde el celular o la compu de la bodega, vea de un vistazo lo que tiene que atender: las solicitudes por revisar (con sus choques) y lo que se retira, se devuelve o está atrasado hoy. Que apruebe en uno o dos toques, y que registre retiros y devoluciones sin buscar (DESIGN.md §2).

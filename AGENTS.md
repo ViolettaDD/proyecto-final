@@ -37,6 +37,7 @@ docs/
   specs/             una spec por carril con sus tareas, y _plantilla/ para las nuevas
   diseno/            brand board y pantallas (lo que el DESIGN.md pasa a texto)
   visitas/           notas de cada visita al cliente (AAAA-MM-DD.md)
+  superpowers/       planes de trabajo que arma el agente para una tarea (plans/)
   esquema-inicial/   exportación del esquema que ya existía en Supabase
   fuentes/           datos del cliente (resúmenes de la entrevista, documento del avance 1). Está en .gitignore: nunca se sube
   arquitectura.md    capas y contratos entre carriles

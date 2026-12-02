@@ -38,7 +38,7 @@
 
 ## Rama `feat/catalogo-solicitudes-hoy` (2.ª tarea, [spec 02b](spec-solicitudes-hoy.md))
 
-Plan: [docs/superpowers/plans/2026-12-02-solicitudes-hoy.md](../../docs/superpowers/plans/2026-12-02-solicitudes-hoy.md). Hecho por Emilse con el agente el 2 dic 2026; falta la revisión de Violetta.
+Plan: [docs/superpowers/plans/2026-12-02-solicitudes-hoy.md](../../superpowers/plans/2026-12-02-solicitudes-hoy.md). Hecho por Emilse con el agente el 2 dic 2026; falta la revisión de Violetta.
 
 ### T7. Lógica y datos de Solicitudes y Hoy
 - **Criterios:** spec 02b CA-1, CA-4, CA-6

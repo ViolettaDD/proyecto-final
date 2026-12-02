@@ -8,7 +8,7 @@
 
 **Tech Stack:** React 19, react-router 8, supabase-js 2, i18next, Vitest + Testing Library.
 
-**Spec:** [specs/02-catalogo-e-inventario/spec-solicitudes-hoy.md](../../../specs/02-catalogo-e-inventario/spec-solicitudes-hoy.md)
+**Spec:** [docs/specs/02-catalogo-e-inventario/spec-solicitudes-hoy.md](../../specs/02-catalogo-e-inventario/spec-solicitudes-hoy.md)
 
 ## Global Constraints
 - Solo se tocan `app/src/features/catalogo/`, `locales/{es,en}/catalogo.json`, `tests/unit/catalogo/` y los docs del carril B. Nada de `features/acceso`, `features/reservas`, `app/src/app/`, migraciones ni `database.ts`.
@@ -146,4 +146,4 @@ Test `tests/unit/catalogo/detalleSolicitud.test.tsx`.
 
 - [ ] `npm run typecheck`, `lint`, `test`, `build` y `test:e2e`: todo en verde, y pegar la salida.
 - [ ] En el navegador real como admin, a 360 px: `/admin/hoy`, `/admin/solicitudes` y un detalle (si hay solicitudes; no se crean datos sin permiso de Emilse). Sin scroll horizontal.
-- [ ] `specs/02-catalogo-e-inventario/tasks.md`: agregar T7 a T10 marcadas. En `spec.md` §8, quitar "Solicitudes y Hoy" y enlazar la spec 02b. Commit `catalogo: docs de la 2.ª tarea (Solicitudes y Hoy)`.
+- [ ] `docs/specs/02-catalogo-e-inventario/tasks.md`: agregar T7 a T10 marcadas. En `spec.md` §8, quitar "Solicitudes y Hoy" y enlazar la spec 02b. Commit `catalogo: docs de la 2.ª tarea (Solicitudes y Hoy)`.
