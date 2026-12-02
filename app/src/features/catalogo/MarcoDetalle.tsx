@@ -2,37 +2,16 @@
 // es de app/ y no se edita), la franja elegida con "Cambiar fecha" o "Elegir fecha" (D-30), y el
 // botón principal "Agregar al carrito" con su motivo y el aviso de 4 s.
 import { useCallback, useState, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
 import { agregarAlCarrito, type ArticuloParaCarrito } from './carrito'
-import { conFranja, leerFranja, type Franja } from './fechaUrl'
+import { conFranja, type Franja } from './fechaUrl'
 import { formatearFranja, idiomaDe } from './formato'
 import { Aviso } from './Aviso'
 import { IconoCalendario } from './Iconos'
 import { SelectorFecha } from './SelectorFecha'
 import estilos from './MarcoDetalle.module.css'
-
-/** Franja de la URL y cómo cambiarla sin perder los demás parámetros. */
-export function useFranjaUrl(): [Franja | null, (f: Franja) => void] {
-  const [params, setParams] = useSearchParams()
-  const franja = leerFranja(params)
-  const cambiar = useCallback(
-    (f: Franja) => {
-      setParams(
-        (previos) => {
-          const nuevos = new URLSearchParams(previos)
-          nuevos.set('inicio', f.inicio.toISOString())
-          nuevos.set('fin', f.fin.toISOString())
-          return nuevos
-        },
-        { replace: true },
-      )
-    },
-    [setParams],
-  )
-  return [franja, cambiar]
-}
 
 export function EnlaceVolver({ franja }: { franja: Franja | null }) {
   const { t } = useTranslation('catalogo')

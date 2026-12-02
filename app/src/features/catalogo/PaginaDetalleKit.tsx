@@ -11,9 +11,10 @@ import { EtiquetaUnidad } from './EtiquetaUnidad'
 import type { Franja } from './fechaUrl'
 import { detalleKit } from './formato'
 import { Galeria } from './Galeria'
-import { BotonAgregar, Cabecera, EnlaceVolver, FranjaDetalle, useFranjaUrl } from './MarcoDetalle'
+import { BotonAgregar, Cabecera, EnlaceVolver, FranjaDetalle } from './MarcoDetalle'
 import { NoExiste } from './NoExiste'
 import { useCarga } from './useCarga'
+import { useFranjaUrl } from './useFranjaUrl'
 import estilos from './PaginaDetalle.module.css'
 
 interface Datos {
