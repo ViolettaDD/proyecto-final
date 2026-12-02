@@ -3,6 +3,7 @@ import {
   ESTADO_DE_ACCION,
   MAX_HISTORIAL,
   accionesDe,
+  aprobacionVencida,
   agruparHoy,
   devolucionBloquea,
   errorDeSolicitud,
@@ -124,5 +125,18 @@ describe('errorDeSolicitud (CA-6)', () => {
     expect(errorDeSolicitud({ message: 'reservas.invalid_transition' }).codigo).toBe('invalid_transition')
     expect(errorDeSolicitud(new TypeError('Failed to fetch')).codigo).toBe('generico')
     expect(errorDeSolicitud(null).codigo).toBe('generico')
+  })
+})
+
+describe('aprobacionVencida (C responde "expired" pasada la tolerancia de retiro, RN-20)', () => {
+  const s = { status: 'pending' as const, starts_at: '2026-12-02T16:00:00Z' }
+  it('hasta 30 min después del inicio todavía se puede aprobar', () => {
+    expect(aprobacionVencida(s, new Date('2026-12-02T16:30:00Z'))).toBe(false)
+  })
+  it('después ya no', () => {
+    expect(aprobacionVencida(s, new Date('2026-12-02T16:31:00Z'))).toBe(true)
+  })
+  it('solo aplica a En espera', () => {
+    expect(aprobacionVencida({ ...s, status: 'approved' }, new Date('2026-12-03T00:00:00Z'))).toBe(false)
   })
 })

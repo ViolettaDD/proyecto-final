@@ -139,4 +139,29 @@ describe('Detalle de solicitud del admin (spec 02b CA-5, CA-6)', () => {
     expect(await screen.findByText('No encontramos esta solicitud.')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).toBeNull()
   })
+
+  it('En espera vencida: sin Aprobar, solo Rechazar (C respondería expired)', async () => {
+    montar(solicitud(1, { starts_at: '2026-11-01T14:00:00Z', ends_at: '2026-11-01T20:00:00Z' }))
+    expect(await screen.findByRole('button', { name: 'Rechazar' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument()
+  })
+
+  it('al pasar a otra solicitud no arrastra el error de la anterior', async () => {
+    api.cambiarEstado.mockRejectedValue(new ErrorSolicitud('conflict', 10439))
+    api.leerSolicitud.mockImplementation(async (id: number) =>
+      id === 1 ? solicitud(1, { ...FUTURO, has_conflict: true, conflicts_with: 7, conflicts_with_code: 10439 }) : solicitud(7, FUTURO),
+    )
+    render(
+      <MemoryRouter initialEntries={['/admin/solicitudes/1']}>
+        <Routes>
+          <Route path="/admin/solicitudes/:id" element={<PaginaDetalleSolicitud />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Aprobar' }))
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('link', { name: 'Ver #R-10439' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Solicitud #R-10407' })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
 })

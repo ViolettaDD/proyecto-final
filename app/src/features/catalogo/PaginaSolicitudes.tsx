@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
 import { Cargando, ErrorPantalla, Vacio } from '../../components/EstadosPantalla'
 import { Aviso } from './Aviso'
-import { PESTANAS, errorDeSolicitud, mensajeDeError, repartirPestanas, type Pestana, type SolicitudAdmin } from './solicitudes'
+import { PESTANAS, aprobacionVencida, errorDeSolicitud, mensajeDeError, repartirPestanas, type Pestana, type SolicitudAdmin } from './solicitudes'
 import { cambiarEstado, listarSolicitudes } from './solicitudesApi'
 import { TarjetaSolicitud } from './TarjetaSolicitud'
 import { useCarga } from './useCarga'
@@ -67,7 +67,7 @@ function Contenido({ solicitudes, pestana, onPestana, onAprobada }: ContenidoPro
             <TarjetaSolicitud
               key={s.id}
               solicitud={s}
-              accion={s.status === 'pending' && !s.has_conflict ? <AprobarRapido id={s.id} onAprobada={onAprobada} /> : undefined}
+              accion={s.status === 'pending' && !s.has_conflict && !aprobacionVencida(s, new Date()) ? <AprobarRapido id={s.id} onAprobada={onAprobada} /> : undefined}
             />
           ))}
         </ul>

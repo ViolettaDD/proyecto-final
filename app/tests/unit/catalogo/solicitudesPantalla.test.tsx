@@ -97,4 +97,11 @@ describe('Solicitudes del administrador (spec 02b CA-1 a CA-3)', () => {
     montar()
     expect(await screen.findByRole('button', { name: 'Reintentar' })).toBeInTheDocument()
   })
+
+  it('una En espera vencida no tiene el atajo de Aprobar', async () => {
+    api.listarSolicitudes.mockResolvedValue([solicitud(1, { starts_at: '2026-11-01T14:00:00Z', ends_at: '2026-11-01T20:00:00Z' })])
+    montar()
+    expect(await screen.findByText('#R-10401')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument()
+  })
 })

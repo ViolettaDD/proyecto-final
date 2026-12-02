@@ -20,6 +20,7 @@ import { IconoArticulo, type TipoIcono } from './Iconos'
 import {
   ESTADO_DE_ACCION,
   accionesDe,
+  aprobacionVencida,
   devolucionBloquea,
   errorDeSolicitud,
   mensajeDeError,
@@ -36,8 +37,13 @@ const MAX_NOTA = 280 // P-12, igual que la nota del estudiante
 const RECARGAR_TRAS = ['invalid_transition', 'not_found', 'expired']
 
 export function PaginaDetalleSolicitud() {
+  // key: al ir de una solicitud a otra (enlace de Conflicto) no se arrastran el aviso ni el error.
+  const id = useParams().id ?? ''
+  return <DetallePorId key={id} id={Number(id)} />
+}
+
+function DetallePorId({ id }: { id: number }) {
   const { t } = useTranslation('catalogo')
-  const id = Number(useParams().id)
   const carga = useCarga(`solicitud-${id}`, () => leerSolicitud(id))
   const [aviso, setAviso] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -87,7 +93,8 @@ function Detalle({ solicitud: s, onHecho, onError }: DetalleProps) {
   const { t, i18n } = useTranslation(['catalogo', 'common', 'reservas'])
   const idioma = idiomaDe(i18n.language)
   const codigo = formatearCodigoReserva(s.code)
-  const acciones = accionesDe(s.status)
+  // Vencida: C respondería 'expired' al aprobar; solo queda Rechazar.
+  const acciones = accionesDe(s.status).filter((a) => a !== 'aprobar' || !aprobacionVencida(s, new Date()))
   const [nota, setNota] = useState(s.admin_note ?? '')
   const [confirmando, setConfirmando] = useState<AccionAdmin | null>(null)
   const [guardando, setGuardando] = useState<AccionAdmin | null>(null)

@@ -150,3 +150,14 @@ export function mensajeDeError(
   const clave = `reservas:errores.${e.codigo}`
   return existe(clave) ? t(clave) : t('reservas:errores.generico')
 }
+
+/** [PROVISIONAL P-10] Tolerancia de retiro: reservation_settings.pickup_tolerance_minutes (30 por defecto, RN-20). */
+export const MINUTOS_TOLERANCIA_RETIRO = 30
+
+/**
+ * Una En espera cuyo retiro ya pasó la tolerancia: change_request_status responde 'expired' al aprobar.
+ * C la deja En espera [PROVISIONAL en mark_expired], así que aquí solo se ofrece Rechazar.
+ */
+export function aprobacionVencida(s: Pick<SolicitudAdmin, 'status' | 'starts_at'>, ahora: Date): boolean {
+  return s.status === 'pending' && ahora.getTime() > tiempo(s.starts_at) + MINUTOS_TOLERANCIA_RETIRO * 60_000
+}
