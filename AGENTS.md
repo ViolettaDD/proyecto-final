@@ -8,7 +8,7 @@ Los administradores aprueban o rechazan, manejan el inventario y registran retir
 Prototipo para presentar al cliente el **miércoles 2 de diciembre de 2026**: primero que funcione, luego que se vea pulido.
 
 ## Fuentes de verdad (en este orden de precedencia)
-1. Lo que dijo el cliente el 11 de noviembre de 2026 (decisiones D-09 a D-40 del PRD).
+1. Lo que dijo el cliente el 11 de noviembre de 2026 (decisiones D-09 a D-40 del PRD) y el 2 de diciembre de 2026 (D-41 a D-47, [notas de la visita](docs/visitas/2026-12-02.md)).
 2. [docs/prd/prd.md](docs/prd/prd.md): RN-xx (reglas), D-xx (decisiones), P-xx (preguntas abiertas con su "mientras tanto").
 3. [DESIGN.md](DESIGN.md): colores, textos, estados, formatos de fecha y componentes.
 4. [docs/decisiones.md](docs/decisiones.md): decisiones del equipo y todo lo [PROVISIONAL].
@@ -19,6 +19,34 @@ Prototipo para presentar al cliente el **miércoles 2 de diciembre de 2026**: pr
 - Frontend en `app/`: Vite + React + TypeScript estricto, react-router, supabase-js, i18next (es/en), Vitest + Testing Library, Playwright (humo e2e), ESLint.
 - Backend: Supabase alojado (Postgres, Auth, Storage, RLS), Edge Functions (`supabase/functions/`) y pg_cron.
 - Despliegue: Render, sitio estático ([render.yaml](render.yaml)). CI en GitHub Actions.
+
+## Estructura del repositorio
+```
+AGENTS.md            reglas para personas y agentes (este archivo; manda sobre todo)
+CLAUDE.md            apunta a AGENTS.md y suma las skills de Claude Code
+DESIGN.md            sistema de diseño: colores, textos, estados y variables CSS
+README.md            qué es, integrantes, cómo ejecutarlo y URL pública
+render.yaml          despliegue en Render (sitio estático)
+.env.example         nombres de las variables (los valores nunca van al repo)
+app/                 la página: src/ (app/, components/, lib/, i18n/, features/<carril>/), tests/unit y tests/e2e
+supabase/            migrations/ (nunca se edita una aplicada), seeds/, functions/ (Edge Functions), config.jsonc
+scripts/             scripts de Node con la service_role (usuarios y códigos de demo); leen scripts/.env.local
+docs/
+  prd/               PRD (prd.md) y su historial de cambios (revision.md)
+  backlog/           historias por épica con DADO / CUANDO / ENTONCES y la tabla de trazabilidad
+  specs/             una spec por carril con sus tareas, y _plantilla/ para las nuevas
+  diseno/            brand board y pantallas (lo que el DESIGN.md pasa a texto)
+  visitas/           notas de cada visita al cliente (AAAA-MM-DD.md)
+  esquema-inicial/   exportación del esquema que ya existía en Supabase
+  fuentes/           datos del cliente (resúmenes de la entrevista, documento del avance 1). Está en .gitignore: nunca se sube
+  arquitectura.md    capas y contratos entre carriles
+  decisiones.md      decisiones del equipo y lo [PROVISIONAL]
+  deuda-tecnica.md   atajos tomados, su riesgo y cómo se pagan
+  reparto.md         quién lleva cada carril
+.claude/             skills (dominio-reservas, phase-gate), subagente revisor y hooks
+.github/             CI (workflows/ci.yml) y plantilla de PR
+```
+Camino de una funcionalidad: punto del alcance del PRD → historia en `docs/backlog/` → spec en `docs/specs/` → pantalla en `app/src/features/<carril>/routes.tsx`.
 
 ## Reglas duras (no se negocian)
 - Estilos: **solo** variables de [app/src/styles/tokens.css](app/src/styles/tokens.css) (copiado tal cual de DESIGN.md). Nada de hex, px de color ni fuentes sueltas.
