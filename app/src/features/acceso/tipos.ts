@@ -1,4 +1,4 @@
-// Tipos que el carril A publica para B y C (specs/01-acceso-y-cuentas/contrato.md §5).
+// Tipos que el carril A publica para B y C (docs/specs/01-acceso-y-cuentas/contrato.md §5).
 // Nombres de columna tal cual en la base (DE-14). Se reemplazan por database.ts al correr db:types.
 import type { EstadoCuenta, Rol } from '../../lib/estados'
 

@@ -2,8 +2,10 @@
 
 Estado: **borrador**, 30 nov 2026. Lo compartido solo se cambia por PR pequeño y avisado.
 
+Historias del backlog: esta spec no tiene historias propias; es la base de datos que usan todas las del [backlog](../../backlog/README.md).
+
 ## Lo que existe hoy en el proyecto alojado
-Fuente: [docs/esquema-inicial/](../../docs/esquema-inicial/) (exportado del SQL Editor). Dueña: carril B.
+Fuente: [docs/esquema-inicial/](../../esquema-inicial/) (exportado del SQL Editor). Dueña: carril B.
 
 | Objeto | Tipo | Qué es en el dominio | Columnas clave |
 |---|---|---|---|
@@ -20,11 +22,11 @@ Fuente: [docs/esquema-inicial/](../../docs/esquema-inicial/) (exportado del SQL 
 Políticas: SELECT público (`anon`, `authenticated`) en todas las tablas; UPDATE de `assets` para cualquier `authenticated` (**riesgo**, ver docs/decisiones.md).
 Columnas `legacy_*`, `daily_rate`, `cost_price`, `discount_pct`: vienen de la plataforma actual; el costo es solo dato de inventario (P-22).
 
-Baseline borrador: [supabase/migrations/20261130000000_catalogo_baseline_esquema_existente.sql](../../supabase/migrations/20261130000000_catalogo_baseline_esquema_existente.sql).
-Tipos: [app/src/types/database.ts](../../app/src/types/database.ts) (transcripción provisional; se reemplaza con `npm run db:types`).
+Baseline borrador: [supabase/migrations/20261130000000_catalogo_baseline_esquema_existente.sql](../../../supabase/migrations/20261130000000_catalogo_baseline_esquema_existente.sql).
+Tipos: [app/src/types/database.ts](../../../app/src/types/database.ts) (transcripción provisional; se reemplaza con `npm run db:types`).
 
-## Lo que se agrega (contratos en [docs/arquitectura.md](../../docs/arquitectura.md))
-- Enums compartidos: `reservation_status`, `unit_status`, `user_role`, `account_status` ([migración](../../supabase/migrations/20261130000100_base_shared_enums.sql)).
+## Lo que se agrega (contratos en [docs/arquitectura.md](../../arquitectura.md))
+- Enums compartidos: `reservation_status`, `unit_status`, `user_role`, `account_status` ([migración](../../../supabase/migrations/20261130000100_base_shared_enums.sql)).
 - Carril A: `profiles`, `authorized_emails`, `account_blocks`, `settings`, `is_admin()`.
 - Carril B: horarios por artículo, espacios, `unit_status` en `assets`.
 - Carril C: `reservations`, `reservation_items`, `reservation_events`, `carts` y sus funciones.

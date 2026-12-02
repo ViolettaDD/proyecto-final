@@ -29,7 +29,7 @@ Formato: ID, fecha, decisión, por qué, estado. Lo nuevo va al final.
 
 ## Esquema de la base: pendiente de completar
 
-- El 30 nov no hay CLI enlazado ni base local. El esquema se completa **con las consultas SQL** de [specs/00-modelo-datos/README.md](../specs/00-modelo-datos/README.md#pendiente-de-baseline), que la dueña del proyecto corre en el SQL Editor y pega en el chat del agente.
+- El 30 nov no hay CLI enlazado ni base local. El esquema se completa **con las consultas SQL** de [docs/specs/00-modelo-datos/README.md](specs/00-modelo-datos/README.md#pendiente-de-baseline), que la dueña del proyecto corre en el SQL Editor y pega en el chat del agente.
 - Ya tenemos un primer resultado en [docs/esquema-inicial/](esquema-inicial/) (columnas y políticas). Con eso se escribió un **borrador** de baseline (`supabase/migrations/20261130000000_catalogo_baseline_esquema_existente.sql`) y de `app/src/types/database.ts`. Faltan llaves, índices, definiciones de vistas y estado de RLS.
 - Cuando la dueña tenga `npx supabase login`, `npm run db:types` reemplaza `database.ts` y el baseline se compara con `supabase db dump --schema-only`.
 

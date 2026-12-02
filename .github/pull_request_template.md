@@ -2,7 +2,7 @@
 <!-- Una o dos frases. -->
 
 - **Carril:** A (acceso) / B (catálogo) / C (reservas) / compartido
-- **Spec:** `specs/0N-.../spec.md` (tarea T_ de `tasks.md`)
+- **Spec:** `docs/specs/0N-.../spec.md` (tarea T_ de `tasks.md`)
 - **Reglas que cumple:** RN-__, RN-__
 - **[PROVISIONAL]:** P-__ (qué asumimos) — o "ninguno"
 
