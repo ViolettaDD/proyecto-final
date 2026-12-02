@@ -63,7 +63,7 @@ Esto pasó el PRD de la versión 0.3 a la 0.4. Sale de dos fuentes: el feedback 
 
 21. Motivo opcional al cancelar. El cliente pidió que dar una razón al cancelar sea opcional. Agregamos RN-39 y D-41, y lo citamos en el punto 15 del alcance (§3).
 
-22. Datos del estudiante. La nota dice "Agregar en alto: correo, nombre, semestre, teléfono y carrera". Entendemos que es al dar de alta al estudiante, pero lo dejamos como pregunta. Agregamos RN-40, D-42 y P-45; cambiamos los puntos 2 y 3 del alcance (§3), los administradores en §2 y la épica E1 (§8). Con esto P-16 queda en parte resuelta (el semestre ya se sabe de dónde sale) y P-40 se actualiza, pero sigue abierta para las materias y las "5 estrellas".
+22. Datos del estudiante. La nota dice "Agregar en alto: correo, nombre, semestre, teléfono y carrera", y se refiere al proceso de dar de alta al estudiante. Agregamos RN-40, D-42 y P-45 (cuáles de esos datos son obligatorios); cambiamos los puntos 2 y 3 del alcance (§3), los administradores en §2 y la épica E1 (§8). Con esto P-16 queda en parte resuelta (el semestre ya se sabe de dónde sale) y P-40 se actualiza, pero sigue abierta para las materias y las "5 estrellas".
 
 23. Piezas de los kits. El cliente pidió que el administrador pueda agregar, cambiar y quitar los elementos de los kits. Agregamos D-43, cambiamos el punto 8 del alcance (§3) y la épica E2 (§8). P-18 queda en parte resuelta: falta saber si un kit se reserva entero o por partes.
 

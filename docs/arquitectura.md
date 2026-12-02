@@ -135,7 +135,7 @@ Funciones/vistas expuestas (todas `security invoker`, con execute y select para 
 Pantallas admin de la 2.ª tarea (en `features/catalogo/`): **Solicitudes** y **Hoy**, que **consumen** `v_admin_requests`, `v_today_reservations` y `change_request_status` de C.
 
 ### Carril C. Reservas
-Spec: [docs/specs/03-reservas/spec.md](specs/03-reservas/spec.md). Migraciones `20261202090000`–`20261202090300` (`*_reservas_*`), **sin aplicar** en la base alojada.
+Spec: [docs/specs/03-reservas/spec.md](specs/03-reservas/spec.md). Migraciones `20261202090000`–`20261202090300` (`*_reservas_*`), aplicadas en la base alojada.
 
 Tablas: `reservations`, `reservation_items`, `reservation_admin_notes` (nota interna, solo admin), `reservation_events`, `carts`, `reservation_settings` (`preparation_minutes`, `cancel_min_minutes`, `pickup_tolerance_minutes`). El cliente no escribe en ellas, salvo `carts` y, el admin, `reservation_settings`.
 

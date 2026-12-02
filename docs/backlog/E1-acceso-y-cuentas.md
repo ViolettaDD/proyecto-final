@@ -3,7 +3,7 @@
 Épica del [PRD §8](../prd/prd.md#8-épicas-del-mvp): entrar con la cuenta de la USFQ, cuentas que crea el administrador, bajas, bloqueos y la ficha del estudiante.
 Spec: [docs/specs/01-acceso-y-cuentas/spec.md](../specs/01-acceso-y-cuentas/spec.md) (carril A). Volver al [índice del backlog](README.md).
 
-El estado es el de `main` al 2 dic 2026, comprobado en el código. **Hecha**: funciona en `main`. **Parcial**: hay una parte en `main` y falta otra. **Pendiente**: no hay nada en `main`.
+El estado es el del sistema al 2 dic 2026. **Hecha**: funciona. **Parcial**: funciona una parte y falta otra. **Pendiente**: todavía no está.
 
 ---
 

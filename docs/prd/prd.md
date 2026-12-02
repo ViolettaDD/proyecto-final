@@ -231,7 +231,7 @@ Del 11 de noviembre de 2026:
 Del 2 de diciembre de 2026, cuando le presentamos el prototipo ([notas](../visitas/2026-12-02.md)):
 
 - D-41. Dar un motivo al cancelar una reserva es opcional.
-- D-42. Hay que agregar el correo, el nombre, el semestre, el teléfono y la carrera del estudiante. La nota dice tal cual "Agregar en alto"; entendemos que es al darlo de alta (P-45).
+- D-42. Al dar de alta a un estudiante hay que registrar su correo, nombre, semestre, teléfono y carrera. La nota dice tal cual "Agregar en alto", y se refiere al proceso de dar de alta.
 - D-43. El administrador tiene que poder agregar, cambiar y quitar las piezas de los kits.
 - D-44. Hay que simplificar el flujo de cancelar reservas (P-46).
 - D-45. El administrador tiene que poder agregar, cambiar y quitar artículos de los carritos y de las reservas de los estudiantes.
@@ -287,7 +287,7 @@ Para cada duda ponemos la pregunta y lo que vamos a hacer mientras no nos respon
 - P-42. ¿Nos pueden pasar el manual de marca de la USFQ y del COCOA (logos, colores, tipografías)? El cliente pidió "colores de la u, estética, logos", pero no nos dio el manual. Mientras tanto: sacamos la paleta del logo de la USFQ (rojo #ED1C24 y #C41B1E, negro, #1A1A1A, gris claro #EEEEEE y blanco) y usamos Nexa para títulos y Roboto para textos, todo guardado como variables en el [DESIGN.md](../../DESIGN.md). Nexa necesita licencia para web; si no la conseguimos, usamos Montserrat. Cuando llegue el manual, solo cambiamos los valores.
 - P-43. ¿Quieren modo oscuro? Nadie lo mencionó. Mientras tanto: no lo hacemos en el MVP.
 - P-44. En nuestro layout pusimos un corazón para guardar favoritos y una campana de avisos. ¿Le sirven al cliente? Mientras tanto: los favoritos quedan fuera del MVP, y la campana solo muestra los mismos avisos que llegan por correo, más el de "en espera de aprobación" (RN-27).
-- P-45. En la presentación anotamos "Agregar en alto: correo, nombre, semestre, teléfono y carrera". ¿Es al dar de alta al estudiante? ¿Cuáles de esos datos son obligatorios? Mientras tanto: es al dar de alta; se piden los cinco y se ven en la ficha del estudiante (RN-40).
+- P-45. ¿Cuáles de los datos del alta (correo, nombre, semestre, teléfono y carrera) son obligatorios? Ya sabemos que "Agregar en alto" se refiere al proceso de dar de alta (D-42). Mientras tanto: se piden los cinco y se ven en la ficha del estudiante (RN-40).
 - P-46. ¿Qué parte del flujo de cancelar hay que simplificar? El cliente lo pidió (D-44) sin decir qué paso sobra. Mientras tanto: el motivo deja de ser obligatorio (RN-39) y se cancela con una sola confirmación.
 
 

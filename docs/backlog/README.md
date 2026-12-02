@@ -14,15 +14,15 @@ Las historias de usuario del MVP, agrupadas por las épicas del [PRD §8](../prd
 
 - **ID:** `H-E<épica>-<número>`.
 - **Prioridad:** la del [PRD §3](../prd/prd.md#3-alcance-del-mvp): núcleo, después o si alcanza, con el número del punto del alcance.
-- **Estado:** el real en `main` al 2 dic 2026, comprobado en el código. **Hecha**: funciona en `main`. **Parcial**: hay una parte en `main` y falta otra (se dice cuál). **Pendiente**: no hay nada en `main`.
+- **Estado:** el del sistema al 2 dic 2026. **Hecha**: funciona. **Parcial**: funciona una parte y falta otra (se dice cuál). **Pendiente**: todavía no está.
 - **Criterios:** DADO / CUANDO / ENTONCES. Salen de los criterios de aceptación de las specs; lo que no está implementado sale del PRD.
 
 ## Resumen
 
 | Estado | Historias |
 |---|---|
-| Hecha | 19 |
-| Parcial | 10 |
+| Hecha | 24 |
+| Parcial | 5 |
 | Pendiente | 9 |
 | **Total** | **38** |
 
@@ -54,12 +54,12 @@ Las historias de usuario del MVP, agrupadas por las épicas del [PRD §8](../prd
 | [H-E3-05](E3-reserva-del-estudiante.md#h-e3-05-ver-mi-historial) Ver mi historial | Núcleo (16) | Hecha | RN-33, RN-35 | [03 CA-7](../specs/03-reservas/spec.md) | `/reservas` |
 | [H-E3-06](E3-reserva-del-estudiante.md#h-e3-06-descargar-el-comprobante) Descargar el comprobante | Fuera del MVP (17) | Hecha | P-39 | [03 CA-9](../specs/03-reservas/spec.md) | `/reservas/:id/comprobante` |
 | [H-E3-07](E3-reserva-del-estudiante.md#h-e3-07-no-mandar-solicitudes-si-estoy-bloqueado) No mandar solicitudes si estoy bloqueado | Núcleo (10) | Hecha | RN-22, P-24 | [03 CA-8](../specs/03-reservas/spec.md) | `/carrito/revision` |
-| [H-E4-01](E4-trabajo-del-administrador.md#h-e4-01-aprobar-o-rechazar-solicitudes) Aprobar o rechazar solicitudes | Núcleo (12) | Parcial | RN-11, RN-18, RN-36 | [03 CA-4](../specs/03-reservas/spec.md) | `/admin/solicitudes` (marcador) |
+| [H-E4-01](E4-trabajo-del-administrador.md#h-e4-01-aprobar-o-rechazar-solicitudes) Aprobar o rechazar solicitudes | Núcleo (12) | Hecha | RN-11, RN-18, RN-36 | [03 CA-4](../specs/03-reservas/spec.md) | `/admin/solicitudes` |
 | [H-E4-02](E4-trabajo-del-administrador.md#h-e4-02-cambiar-carritos-y-reservas-de-los-estudiantes) Cambiar carritos y reservas | Después (13) | Parcial | RN-21 | [03 §8](../specs/03-reservas/spec.md) | sin pantalla |
-| [H-E4-03](E4-trabajo-del-administrador.md#h-e4-03-dejar-notas-internas) Dejar notas internas | Después (14) | Parcial | P-12 | [03 §4](../specs/03-reservas/spec.md) | `/admin/solicitudes` (marcador) |
-| [H-E4-04](E4-trabajo-del-administrador.md#h-e4-04-registrar-retiros-y-devoluciones) Registrar retiros y devoluciones | Después (22) | Parcial | RN-20, RN-35 | [03 §2](../specs/03-reservas/spec.md) | `/admin/hoy` (marcador) |
-| [H-E4-05](E4-trabajo-del-administrador.md#h-e4-05-bloquear-solo-al-que-devuelve-tarde) Bloquear solo al que devuelve tarde | Después (23) | Parcial | RN-22, RN-23 | [03 §2](../specs/03-reservas/spec.md) | `/admin/hoy` (marcador) |
-| [H-E4-06](E4-trabajo-del-administrador.md#h-e4-06-ver-el-panel-del-día) Ver el panel del día | Después (24) | Parcial | D-35 | [02 §8](../specs/02-catalogo-e-inventario/spec.md) | `/admin/hoy` (marcador) |
+| [H-E4-03](E4-trabajo-del-administrador.md#h-e4-03-dejar-notas-internas) Dejar notas internas | Después (14) | Hecha | P-12 | [03 §4](../specs/03-reservas/spec.md) | `/admin/solicitudes` |
+| [H-E4-04](E4-trabajo-del-administrador.md#h-e4-04-registrar-retiros-y-devoluciones) Registrar retiros y devoluciones | Después (22) | Hecha | RN-20, RN-35 | [03 §2](../specs/03-reservas/spec.md) | `/admin/hoy` |
+| [H-E4-05](E4-trabajo-del-administrador.md#h-e4-05-bloquear-solo-al-que-devuelve-tarde) Bloquear solo al que devuelve tarde | Después (23) | Hecha | RN-22, RN-23 | [03 §2](../specs/03-reservas/spec.md) | `/admin/hoy` |
+| [H-E4-06](E4-trabajo-del-administrador.md#h-e4-06-ver-el-panel-del-día) Ver el panel del día | Después (24) | Hecha | D-35 | [02 §8](../specs/02-catalogo-e-inventario/spec.md) | `/admin/hoy` |
 | [H-E4-07](E4-trabajo-del-administrador.md#h-e4-07-sacar-reportes) Sacar reportes | Si alcanza (26) | Pendiente | D-06, D-22, P-23 | sin spec | sin pantalla |
 | [H-E5-01](E5-avisos-y-experiencia.md#h-e5-01-recibir-correos-cuando-cambia-mi-reserva) Recibir correos | Después (25) | Pendiente | RN-27 a RN-32 | [01 §9](../specs/01-acceso-y-cuentas/spec.md) | correo |
 | [H-E5-02](E5-avisos-y-experiencia.md#h-e5-02-recibir-recordatorios) Recibir recordatorios | Después (25) | Pendiente | RN-31 | [01 §9](../specs/01-acceso-y-cuentas/spec.md) | correo |

@@ -3,7 +3,7 @@
 Épica del [PRD §8](../prd/prd.md#8-épicas-del-mvp): buscar por fecha, carrito que no se borra, una sola solicitud con nota, cancelar e historial. Buscar por fecha está en [E2](E2-catalogo-e-inventario.md#h-e2-01-elegir-primero-la-fecha).
 Spec: [docs/specs/03-reservas/spec.md](../specs/03-reservas/spec.md) (carril C). Volver al [índice del backlog](README.md).
 
-El estado es el de `main` al 2 dic 2026, comprobado en el código. **Hecha**: funciona en `main`. **Parcial**: hay una parte en `main` y falta otra. **Pendiente**: no hay nada en `main`.
+El estado es el del sistema al 2 dic 2026. **Hecha**: funciona. **Parcial**: funciona una parte y falta otra. **Pendiente**: todavía no está.
 
 ---
 

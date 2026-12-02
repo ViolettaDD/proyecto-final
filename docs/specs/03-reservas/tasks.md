@@ -8,5 +8,5 @@
 - [x] T6. Mis reservas, detalle, cancelar y avisos.
 - [x] T7. Comprobante PDF.
 - [ ] T8. Aprobar la spec (otra integrante).
-- [ ] T9. Aplicar las migraciones en la base alojada (dueña del proyecto) y correr `npm run db:types`.
+- [x] T9. Aplicar las migraciones en la base alojada (dueña del proyecto). Falta correr `npm run db:types` (deuda técnica DT-02).
 - [ ] T10. Probar con dos sesiones de admin aprobando a la vez: PGlite usa una sola conexión y no puede comprobar el candado.

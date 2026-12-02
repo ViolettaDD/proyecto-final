@@ -3,7 +3,7 @@
 Épica del [PRD §8](../prd/prd.md#8-épicas-del-mvp): correos y recordatorios, español e inglés, diseño para celular, identidad de la USFQ y el COCOA, y el chatbot si alcanza.
 Los correos son del carril A ([spec 01 §9](../specs/01-acceso-y-cuentas/spec.md#9-correos-rn-27-a-rn-32-todo-después-de-la-demo)); el resto lo cumplen todas las pantallas según el [DESIGN.md](../../DESIGN.md). Volver al [índice del backlog](README.md).
 
-El estado es el de `main` al 2 dic 2026, comprobado en el código. **Hecha**: funciona en `main`. **Parcial**: hay una parte en `main` y falta otra. **Pendiente**: no hay nada en `main`.
+El estado es el del sistema al 2 dic 2026. **Hecha**: funciona. **Parcial**: funciona una parte y falta otra. **Pendiente**: todavía no está.
 
 ---
 

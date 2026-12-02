@@ -3,9 +3,8 @@
 Épica del [PRD §8](../prd/prd.md#8-épicas-del-mvp): aprobar y ver conflictos, editar solicitudes, notas internas, retiros y devoluciones, bloqueos, panel del día y reportes en Excel.
 Las funciones de la base son del carril C ([spec 03](../specs/03-reservas/spec.md)); las pantallas Solicitudes y Hoy son del carril B ([spec 02](../specs/02-catalogo-e-inventario/spec.md)). Volver al [índice del backlog](README.md).
 
-El estado es el de `main` al 2 dic 2026, comprobado en el código. **Hecha**: funciona en `main`. **Parcial**: hay una parte en `main` y falta otra. **Pendiente**: no hay nada en `main`.
+El estado es el del sistema al 2 dic 2026. **Hecha**: funciona. **Parcial**: funciona una parte y falta otra. **Pendiente**: todavía no está.
 
-> En `main` las pantallas **Solicitudes** (`/admin/solicitudes`) y **Hoy** (`/admin/hoy`) siguen como marcador. Las funciones de la base que necesitan sí están en `main`. Las pantallas están en la rama `feat/catalogo-solicitudes-hoy`, que todavía no se une a `main`.
 
 ---
 
@@ -15,7 +14,7 @@ Como administrador, quiero aprobar o rechazar cada solicitud sin dar un motivo y
 
 | Prioridad | Estado | Reglas | Spec | Pantalla |
 |---|---|---|---|---|
-| Núcleo (alcance 12) | Parcial: la función `change_request_status` y la vista `v_admin_requests` están en `main`; la pantalla, no | RN-11, RN-18, RN-36, P-11, P-32 | [spec 03, CA-4 y §7](../specs/03-reservas/spec.md#6-criterios-de-aceptación) | `/admin/solicitudes` (marcador) |
+| Núcleo (alcance 12) | Hecha (se mostró al cliente el 2 dic) | RN-11, RN-18, RN-36, P-11, P-32 | [spec 03, CA-4 y §7](../specs/03-reservas/spec.md#6-criterios-de-aceptación) | `/admin/solicitudes` |
 
 - **DADO** una solicitud En espera, **CUANDO** el administrador la aprueba, **ENTONCES** pasa a Aprobada y ocupa sus unidades en esa franja (P-31).
 - **DADO** una solicitud En espera, **CUANDO** la rechaza, **ENTONCES** pasa a Rechazada sin pedir motivo (RN-18).
@@ -39,7 +38,7 @@ Como administrador, quiero dejar una nota en una reserva que el estudiante no ve
 
 | Prioridad | Estado | Reglas | Spec | Pantalla |
 |---|---|---|---|---|
-| Después (alcance 14) | Parcial: la tabla `reservation_admin_notes` está en `main`, solo la ve el administrador; no hay pantalla | D-14, D-29, P-12 | [spec 03 §4](../specs/03-reservas/spec.md#4-datos) | `/admin/solicitudes` (marcador) |
+| Después (alcance 14) | Hecha | D-14, D-29, P-12 | [spec 03 §4](../specs/03-reservas/spec.md#4-datos) | `/admin/solicitudes` |
 
 - **DADO** una reserva, **CUANDO** el administrador escribe una nota interna, **ENTONCES** se guarda y solo la ven los administradores.
 - **DADO** un estudiante, **CUANDO** abre su reserva, **ENTONCES** no ve la nota interna.
@@ -50,7 +49,7 @@ Como administrador, quiero registrar cuándo sale y cuándo vuelve cada reserva,
 
 | Prioridad | Estado | Reglas | Spec | Pantalla |
 |---|---|---|---|---|
-| Después (alcance 22) | Parcial: los cambios a En curso, Atrasada, Finalizada y No retirada están en la base; no hay pantalla | RN-20, RN-35, P-27 | [spec 03 §2](../specs/03-reservas/spec.md#2-reglas-que-cumple) | `/admin/hoy` (marcador) |
+| Después (alcance 22) | Hecha | RN-20, RN-35, P-27 | [spec 03 §2](../specs/03-reservas/spec.md#2-reglas-que-cumple) | `/admin/hoy` |
 
 - **DADO** una reserva Aprobada, **CUANDO** el administrador registra el retiro, **ENTONCES** pasa a En curso.
 - **DADO** una reserva Aprobada, **CUANDO** pasan 30 minutos desde el inicio sin retiro, **ENTONCES** pasa sola a No retirada (RN-20).
@@ -62,7 +61,7 @@ Como administrador, quiero que al registrar una devolución atrasada el estudian
 
 | Prioridad | Estado | Reglas | Spec | Pantalla |
 |---|---|---|---|---|
-| Después (alcance 23) | Parcial: la base bloquea 14 días al registrar una devolución después de la hora acordada; falta la pantalla para registrar la devolución. El bloqueo por daño se hace a mano ([H-E1-06](E1-acceso-y-cuentas.md#h-e1-06-bloquear-y-desbloquear-a-un-estudiante)) | RN-22, RN-23, P-36, P-37, P-38 | [spec 03 §2](../specs/03-reservas/spec.md#2-reglas-que-cumple) | `/admin/hoy` (marcador) |
+| Después (alcance 23) | Hecha (el bloqueo por daño se hace a mano, [H-E1-06](E1-acceso-y-cuentas.md#h-e1-06-bloquear-y-desbloquear-a-un-estudiante))) | RN-22, RN-23, P-36, P-37, P-38 | [spec 03 §2](../specs/03-reservas/spec.md#2-reglas-que-cumple) | `/admin/hoy` |
 
 - **DADO** una reserva cuya hora de devolución ya pasó, **CUANDO** el administrador registra la devolución, **ENTONCES** la reserva queda Finalizada y el estudiante, bloqueado 14 días, sin margen (P-36).
 
@@ -72,7 +71,7 @@ Como administrador, quiero ver de un vistazo qué se retira y qué se devuelve h
 
 | Prioridad | Estado | Reglas | Spec | Pantalla |
 |---|---|---|---|---|
-| Después (alcance 24) | Parcial: la vista `v_today_reservations` está en `main`; la pantalla Hoy es un marcador | D-35 | [spec 02 §8](../specs/02-catalogo-e-inventario/spec.md#8-fuera-de-alcance) | `/admin/hoy` (marcador) |
+| Después (alcance 24) | Hecha | D-35 | [spec 02 §8](../specs/02-catalogo-e-inventario/spec.md#8-fuera-de-alcance) | `/admin/hoy` |
 
 - **DADO** el administrador, **CUANDO** abre Hoy, **ENTONCES** ve las reservas que se retiran y se devuelven hoy y los equipos en mantenimiento.
 
