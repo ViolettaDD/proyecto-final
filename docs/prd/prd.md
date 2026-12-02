@@ -2,7 +2,7 @@
 
 Versión 0.4, entrega del 2 dic. Ya incluye los cambios que anotamos en [revision.md](revision.md), también los de la sección "Avance 2 y visita del 2 dic".
 
-De dónde sacamos todo: los cinco resúmenes de la entrevista por Zoom, nuestro documento del avance 1 (con lo que el cliente nos respondió en clase y en la visita del 11 de noviembre) lo que vimos nosotras mismas en la plataforma que usan hoy, https://cocoausfq.ezrentalstore.com, que revisamos el 25 de noviembre, y lo que nos pidió el cliente cuando le presentamos el prototipo el 2 de diciembre ([notas de la visita](../visitas/2026-12-02.md)).
+De dónde sacamos todo: los cinco resúmenes de la entrevista por Zoom, nuestro documento del avance 1 (con lo que el cliente nos respondió en clase y en la visita del 11 de noviembre), lo que vimos nosotras mismas en la plataforma que usan hoy, https://cocoausfq.ezrentalstore.com, que revisamos el 25 de noviembre, y lo que nos pidió el cliente cuando le presentamos el prototipo el 2 de diciembre ([notas de la visita](../visitas/2026-12-02.md)).
 
 Cuando dos fuentes dicen cosas distintas, nos quedamos con lo que dijo el cliente en la visita del 11 de noviembre. Para lo que se habló en la presentación del 2 de diciembre, manda lo que dijo ese día.
 

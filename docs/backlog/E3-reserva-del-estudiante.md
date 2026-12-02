@@ -54,6 +54,7 @@ Como estudiante, quiero cancelar mi reserva desde mi cuenta de forma simple, par
 - **DADO** una reserva En espera o Aprobada que empieza en más de 1 hora, **CUANDO** el estudiante la cancela, **ENTONCES** queda Cancelada. *(Hecho.)*
 - **DADO** que falta menos de 1 hora, **CUANDO** mira el botón, **ENTONCES** "Cancelar reserva" está desactivado; el administrador sí puede cancelarla. *(Hecho.)*
 - **DADO** el estudiante cancelando, **CUANDO** deja el motivo en blanco, **ENTONCES** la reserva se cancela igual (RN-39). *(Pendiente: hoy no deja.)*
+- **DADO** una reserva que se puede cancelar, **CUANDO** el estudiante toca "Cancelar reserva", **ENTONCES** se cancela con una sola confirmación (D-44; mientras tanto de P-46). *(Pendiente.)*
 
 ## H-E3-05. Ver mi historial
 
