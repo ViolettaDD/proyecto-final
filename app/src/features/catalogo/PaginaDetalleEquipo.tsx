@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { ErrorPantalla, Cargando } from '../../components/EstadosPantalla'
+import { useFeriados } from '../reservas/feriados'
 import { cargarEquipo, type DetalleEquipo } from './api'
 import type { ArticuloParaCarrito } from './carrito'
 import { CuadrosUnidad, type CuadroUnidad } from './CuadrosUnidad'
@@ -73,6 +74,7 @@ interface ContenidoProps {
 
 function Contenido({ detalle, disponibilidad, franja, cambiarFranja }: ContenidoProps) {
   const { t } = useTranslation('catalogo')
+  const feriados = useFeriados()
   const { equipo, unidades, stock } = detalle
   const nombre = equipo.name ?? ''
   const ocupadas = disponibilidad?.unidadesOcupadas ?? new Set<number>()
@@ -92,7 +94,7 @@ function Contenido({ detalle, disponibilidad, franja, cambiarFranja }: Contenido
 
   // La franja de la URL se vuelve a validar (RN-15; RN-16 si es computadora).
   const errorFranja = franja
-    ? validarFranja(franja.inicio, franja.fin, { ahora: new Date(), fueraDeHorario: equipo.after_hours_allowed === true })
+    ? validarFranja(franja.inicio, franja.fin, { ahora: new Date(), feriados, fueraDeHorario: equipo.after_hours_allowed === true })
     : null
 
   let motivo: string | null = null

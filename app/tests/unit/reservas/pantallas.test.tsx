@@ -1,0 +1,199 @@
+// Spec 03: pantallas del estudiante con la capa de datos simulada. La lógica real se prueba en sql.test.ts.
+import { act, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { LineaCarrito } from '../../../src/features/reservas/detalleCarrito'
+import type { Carrito, ItemCarrito, SolicitudConArticulos } from '../../../src/features/reservas/tipos'
+
+const sesion = {
+  usuario: { id: 'u-1', email: 'ana@estud.usfq.edu.ec' }, rol: 'student', estadoCuenta: 'active', simulada: false,
+  perfil: { nombre: 'Ana Pérez', correo: 'ana@estud.usfq.edu.ec' },
+}
+vi.mock('../../../src/app/AuthProvider', () => ({ useSession: () => sesion }))
+
+const api = {
+  leerCarrito: vi.fn(), guardarCarrito: vi.fn(), enviarSolicitud: vi.fn(), cancelarReserva: vi.fn(),
+  cargarMisReservas: vi.fn(), cargarReserva: vi.fn(), revisarCarrito: vi.fn(),
+}
+vi.mock('../../../src/features/reservas/api', () => api)
+const detallarCarrito = vi.fn()
+vi.mock('../../../src/features/reservas/detalleCarrito', () => ({ detallarCarrito }))
+const descargarComprobante = vi.fn()
+vi.mock('../../../src/features/reservas/comprobantePdf', () => ({ descargarComprobante, RUTA_LOGO: '/logo-usfq.png' }))
+
+const { rutas } = await import('../../../src/features/reservas/routes')
+const { conectarCarrito } = await import('../../../src/features/reservas/carrito')
+
+const DIA = 86_400_000
+const enDias = (d: number) => new Date(Date.now() + d * DIA).toISOString()
+let guardado: Carrito
+const item = (id: number, kind: ItemCarrito['kind'] = 'asset', quantity = 1): ItemCarrito => ({ kind, id, quantity })
+const linea = (i: ItemCarrito, extra: Partial<LineaCarrito> = {}): LineaCarrito => ({
+  item: i, nombre: i.kind === 'asset' ? `Cámara ${i.id}` : `Trípode ${i.id}`, foto: null, icono: 'camara',
+  unidad: i.kind === 'asset' ? '1' : null, unidades: [], maximo: 5, problema: null, ...extra,
+})
+const reserva = (extra: Partial<SolicitudConArticulos> = {}): SolicitudConArticulos => ({
+  id: 5, code: 10458, status: 'pending', starts_at: enDias(3), ends_at: enDias(4), student_note: null,
+  created_at: enDias(-1), status_changed_at: enDias(-1), approved_at: null, returned_at: null, cancelled_by: null, cancel_reason: null,
+  articulos: [{ id: 1, reservation_id: 5, kind: 'asset', asset_id: 7, stock_item_id: null, kit_id: null, quantity: 1, name: 'Cámara Sony FX6', unit_label: '2', image_url: null }],
+  ...extra,
+})
+const detalle = (r: SolicitudConArticulos | null) =>
+  api.cargarReserva.mockResolvedValue(r && { reserva: r, minutosParaCancelar: 60, minutosDeTolerancia: 30 })
+
+function abrir(ruta: string) {
+  const router = createMemoryRouter([...rutas.map(({ path, element }) => ({ path, element })), { path: '*', element: <p>otra</p> }], {
+    initialEntries: [ruta],
+  })
+  render(<RouterProvider router={router} />)
+  return router
+}
+
+beforeEach(() => {
+  act(() => conectarCarrito(null))
+  vi.resetAllMocks()
+  sesion.estadoCuenta = 'active'
+  guardado = { items: [item(1), item(2)], inicio: enDias(3), fin: enDias(4), nota: '' }
+  api.leerCarrito.mockImplementation(async () => guardado)
+  api.guardarCarrito.mockImplementation(async (_: string, c: Carrito) => void (guardado = c))
+  detallarCarrito.mockImplementation(async (c: Carrito) => c.items.map((i) => linea(i)))
+})
+
+describe('carrito', () => {
+  it('muestra el total y el aviso de una sola solicitud, y lleva a la revisión', async () => {
+    const router = abrir('/carrito')
+    expect(await screen.findByRole('heading', { name: 'Carrito (2)' })).toBeInTheDocument()
+    expect(await screen.findByText(/una única solicitud de reserva/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar solicitud' }))
+    expect(await screen.findByRole('heading', { name: 'Revisa tu solicitud' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/carrito/revision')
+  })
+  it('quitar un artículo pide confirmar y se guarda', async () => {
+    abrir('/carrito')
+    await userEvent.click(await screen.findByRole('button', { name: 'Quitar Cámara 1 del carrito' }))
+    expect(guardado.items).toHaveLength(2)
+    await userEvent.click(screen.getByRole('button', { name: 'Sí, quitar' }))
+    await waitFor(() => expect(guardado.items).toEqual([item(2)]))
+    expect(await screen.findByRole('heading', { name: 'Carrito (1)' })).toBeInTheDocument()
+  })
+  it('cambia la cantidad y la unidad', async () => {
+    guardado.items = [item(1), item(9, 'stock_item', 2)]
+    const unidades = [{ id: 1, numero: '1', estado: 'available' as const }, { id: 3, numero: '3', estado: 'available' as const }, { id: 4, numero: '4', estado: 'maintenance' as const }]
+    detallarCarrito.mockImplementation(async (c: Carrito) => c.items.map((i) => linea(i, i.kind === 'asset' ? { unidades } : {})))
+    abrir('/carrito')
+    expect(await screen.findByRole('option', { name: '4 · Mantenimiento' })).toBeDisabled()
+    await userEvent.selectOptions(screen.getByLabelText('Unidad:'), '3')
+    await waitFor(() => expect(guardado.items[0]).toEqual(item(3)))
+    await userEvent.click(screen.getByRole('button', { name: /más|agregar uno/i }))
+    await waitFor(() => expect(guardado.items[1]?.quantity).toBe(3))
+  })
+  it('un artículo ocupado se marca y no deja continuar, pero no se borra (RN-08)', async () => {
+    detallarCarrito.mockImplementation(async (c: Carrito) => c.items.map((i, n) => linea(i, { problema: n === 0 ? 'occupied' : null })))
+    abrir('/carrito')
+    expect(await screen.findByText(/Ocupado en esas fechas/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continuar solicitud' })).toBeDisabled()
+    expect(guardado.items).toHaveLength(2)
+  })
+  it('vacío y error', async () => {
+    guardado.items = []
+    abrir('/carrito')
+    expect(await screen.findByRole('button', { name: 'Explorar equipos' })).toBeInTheDocument()
+  })
+})
+
+describe('revisión y envío', () => {
+  it('envía una sola vez aunque se toque dos veces, y muestra la espera', async () => {
+    let responder: (id: number) => void = () => {}
+    api.enviarSolicitud.mockReturnValue(new Promise<number>((r) => (responder = r)))
+    detalle(reserva())
+    const router = abrir('/carrito/revision')
+    expect(await screen.findByText('ana@estud.usfq.edu.ec')).toBeInTheDocument()
+    await userEvent.type(screen.getByRole('textbox'), 'Para la tesis')
+    await userEvent.dblClick(screen.getByRole('button', { name: 'Enviar solicitud' }))
+    expect(api.enviarSolicitud).toHaveBeenCalledTimes(1)
+    expect(api.enviarSolicitud.mock.calls[0]?.[0]).toMatchObject({ nota: 'Para la tesis', items: [item(1), item(2)] })
+    guardado = { items: [], inicio: null, fin: null, nota: '' }
+    await act(async () => responder(5))
+    expect(await screen.findByRole('heading', { name: 'Tu reserva está en espera de aprobación' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/reservas/5/enviada')
+    expect(screen.getByText('#R-10458')).toBeInTheDocument()
+  })
+  it('al reintentar usa la misma clave, para no crear dos reservas', async () => {
+    api.enviarSolicitud.mockRejectedValue(new Error('Failed to fetch'))
+    abrir('/carrito/revision')
+    const boton = await screen.findByRole('button', { name: 'Enviar solicitud' })
+    await userEvent.click(boton)
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos completar la acción')
+    await userEvent.click(boton)
+    const [a, b] = api.enviarSolicitud.mock.calls
+    expect(a?.[1]).toBe(b?.[1])
+  })
+  it('cuenta bloqueada: no puede enviar y dice por qué (RN-22)', async () => {
+    sesion.estadoCuenta = 'blocked'
+    abrir('/carrito/revision')
+    const boton = await screen.findByRole('button', { name: 'Enviar solicitud' })
+    expect(boton).toBeDisabled()
+    expect(boton).toHaveAccessibleDescription(/Tu cuenta está bloqueada/)
+  })
+})
+
+describe('mis reservas', () => {
+  it('separa en pestañas y conserva rechazadas y canceladas', async () => {
+    api.cargarMisReservas.mockResolvedValue([
+      reserva(), reserva({ id: 6, code: 10459, status: 'declined' }), reserva({ id: 7, code: 10460, status: 'cancelled' }),
+    ])
+    abrir('/reservas')
+    expect(await screen.findByRole('button', { name: 'Futuras (1)' })).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.click(screen.getByRole('button', { name: 'En curso (0)' }))
+    expect(screen.getByText('No tienes equipos prestados ahora.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Pasadas (2)' }))
+    const lista = screen.getByRole('list')
+    expect(within(lista).getByText('Rechazada')).toBeInTheDocument()
+    expect(within(lista).getByText('Cancelada')).toBeInTheDocument()
+  })
+})
+
+describe('detalle y comprobante', () => {
+  it('cancelar pide el motivo antes de confirmar', async () => {
+    detalle(reserva())
+    abrir('/reservas/5')
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancelar reserva' }))
+    expect(api.cancelarReserva).not.toHaveBeenCalled()
+    api.cancelarReserva.mockResolvedValue(undefined)
+    detalle(reserva({ status: 'cancelled', cancelled_by: 'student', cancel_reason: 'Cambió el rodaje' }))
+    expect(screen.getByRole('button', { name: 'Sí, cancelar' })).toBeDisabled()
+    await userEvent.type(screen.getByLabelText(/¿Por qué deseas cancelar tu reserva\?/), '  Cambió el rodaje ')
+    await userEvent.click(screen.getByRole('button', { name: 'Sí, cancelar' }))
+    expect(api.cancelarReserva).toHaveBeenCalledWith(5, 'Cambió el rodaje')
+    expect(await screen.findByText('Cancelaste esta reserva.')).toBeInTheDocument()
+    expect(screen.getByText('Cambió el rodaje')).toBeInTheDocument()
+  })
+  it('a menos de 1 h el botón se ve desactivado y dice por qué (RN-19)', async () => {
+    detalle(reserva({ starts_at: new Date(Date.now() + 50 * 60_000).toISOString() }))
+    abrir('/reservas/5')
+    const boton = await screen.findByRole('button', { name: 'Cancelar reserva' })
+    expect(boton).toBeDisabled()
+    expect(boton).toHaveAccessibleDescription(/Ya no se puede cancelar/)
+  })
+  it('una pendiente no tiene comprobante, ni por enlace directo', async () => {
+    detalle(reserva())
+    const router = abrir('/reservas/5/comprobante')
+    expect(await screen.findByRole('heading', { name: '#R-10458' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/reservas/5')
+    expect(screen.queryByText('Comprobante electrónico')).not.toBeInTheDocument()
+  })
+  it('una aprobada se descarga con sus datos', async () => {
+    detalle(reserva({ status: 'approved', approved_at: enDias(-0.5) }))
+    abrir('/reservas/5/comprobante')
+    await userEvent.click(await screen.findByRole('button', { name: 'Descargar comprobante' }))
+    expect(descargarComprobante.mock.calls[0]?.[0]).toMatchObject({
+      archivo: 'reserva-cocoa-R-10458.pdf', articulos: ['Cámara Sony FX6 · Unidad: 2'],
+    })
+  })
+  it('una reserva ajena se ve como inexistente', async () => {
+    detalle(null)
+    abrir('/reservas/99')
+    expect(await screen.findByText('No encontramos esa reserva.')).toBeInTheDocument()
+  })
+})

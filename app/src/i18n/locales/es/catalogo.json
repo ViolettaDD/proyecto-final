@@ -13,18 +13,27 @@
     "devolucion": "Devolución",
     "dia": "Día",
     "hora": "Hora",
-    "verDisponibles": "Ver disponibles",
+    "eligeRetiro": "Elige el día de retiro",
+    "eligeDevolucion": "Elige el día de devolución",
+    "mes": "Mes",
+    "anio": "Año",
+    "mesAnterior": "Mes anterior",
+    "mesSiguiente": "Mes siguiente",
+    "verDisponibles": "Buscar disponibilidad",
     "aplicar": "Usar esta fecha",
     "cambiar": "Cambiar fecha",
-    "ayudaHorario": "Retiro y devolución de 08:30 a 17:00, de lunes a viernes.",
-    "ayudaFueraDeHorario": "Este equipo se puede reservar a cualquier hora y cualquier día.",
+    "ayudaHorario": "Retiro y devolución de 08:30 a 17:00, de lunes a viernes, excepto feriados.",
+    "ayudaFueraDeHorario": "Este equipo se puede reservar a cualquier hora y cualquier día, excepto feriados.",
     "errores": {
       "inicioPasado": "La hora de retiro ya pasó. Elige otra.",
       "finAntesDeInicio": "La devolución tiene que ser después del retiro.",
       "noEsBloque": "Elige horas en bloques de 30 minutos.",
       "diaNoLaborable": "El retiro y la devolución son solo de lunes a viernes.",
-      "fueraDeHorario": "Elige una hora entre 08:30 y 17:00."
-    }
+      "fueraDeHorario": "Elige una hora entre 08:30 y 17:00.",
+      "feriado": "El retiro o la devolución cae en feriado. Elige otro día."
+    },
+    "diaFeriado": "{{fecha}}, feriado: {{feriado}}",
+    "feriados": "Feriados del mes"
   },
   "inicio": {
     "saludo": "Hola",

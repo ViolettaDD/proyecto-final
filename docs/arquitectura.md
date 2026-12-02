@@ -135,22 +135,25 @@ Funciones/vistas expuestas (todas `security invoker`, con execute y select para 
 Pantallas admin de la 2.ª tarea (en `features/catalogo/`): **Solicitudes** y **Hoy**, que **consumen** `v_admin_requests`, `v_today_reservations` y `change_request_status` de C.
 
 ### Carril C. Reservas
-Tablas propias (propuesta):
-| Tabla | Columnas clave | RLS |
-|---|---|---|
-| `reservations` | `id bigint identity`, `code int unique` (desde 10000 → "#R-10458"), `profile_id`, `status reservation_status`, `starts_at`, `ends_at`, `student_note varchar(280)`, `admin_note text`, `created_at`, `picked_up_at`, `returned_at`, `cancelled_by text` | Estudiante lee las suyas sin `admin_note`; admin todo |
-| `reservation_items` | `id`, `reservation_id`, `asset_id null`, `stock_item_id null`, `kit_id null`, `quantity`, `starts_at`, `ends_at` | Igual que su reserva |
-| `reservation_events` | `id`, `reservation_id`, `from_status reservation_status`, `to_status reservation_status`, `changed_by uuid`, `changed_at` | Lectura admin |
-| `carts` | `profile_id pk`, `items jsonb`, `starts_at`, `ends_at`, `student_note`, `updated_at` (RN-08: no se vacía solo) | Cada quien el suyo; admin todos (RN-21) |
+Spec: [specs/03-reservas/spec.md](../specs/03-reservas/spec.md). Migraciones `20261202090000`–`20261202090300` (`*_reservas_*`), **sin aplicar** en la base alojada.
 
-Funciones expuestas:
+Tablas: `reservations`, `reservation_items`, `reservation_admin_notes` (nota interna, solo admin), `reservation_events`, `carts`, `reservation_settings` (`preparation_minutes`, `cancel_min_minutes`, `pickup_tolerance_minutes`). El cliente no escribe en ellas, salvo `carts` y, el admin, `reservation_settings`.
+
 | Nombre | Argumentos | Retorno | Quién la usa |
 |---|---|---|---|
-| `search_availability(p_starts_at timestamptz, p_ends_at timestamptz, p_kind text default null, p_query text default null)` | franja, filtro (product/kit/space), texto | `table(kind text, item_id bigint, name text, free_units int, units jsonb)` (P-31: approved/in_progress/overdue ocupan; pending no, RN-10) | B (Explorar), C |
-| `create_request(p_items jsonb, p_starts_at timestamptz, p_ends_at timestamptz, p_student_note text default null)` | ítems del carrito | `table(reservation_id bigint, code int)`; vacía el carrito solo al enviar (RN-05, RN-08); rechaza si `is_blocked(auth.uid())` | Carrito (C) |
-| `change_request_status(p_reservation_id bigint, p_status reservation_status, p_admin_note text default null)` | reserva, nuevo estado | `reservations`; valida transiciones RN-35, RN-19 (1 h antes para estudiante), RN-18 sin motivo; recalcula Conflicto | B (Solicitudes, Hoy), C (cancelar) |
-| `v_admin_requests` | — | reserva + estudiante + `has_conflict boolean`, `conflicts_with bigint` (RN-36) | B |
-| `v_today_reservations` | — | reservas que retiran o devuelven hoy (America/Guayaquil) | B (Hoy) |
-| `mark_expired()` | — | `void`; approved → not_picked_up a los 30 min del inicio (RN-20), in_progress → overdue al pasar la hora de devolución (RN-35). Qué pasa con una `pending` cuyo inicio ya pasó no está en el PRD: se pregunta en la spec 03 | pg_cron (C) |
+| `search_availability(p_starts_at, p_ends_at, p_kind default null, p_query default null)` | franja y filtros | `table(kind, item_id, name, free_units, units)`; `units` = `[{asset_id, status}]` | B (ya conectado en `disponibilidad.ts`), C |
+| `check_cart(p_items, p_starts_at, p_ends_at)` | `[{kind, id, quantity}]` | `table(item_index, reason)`; sin filas = todo libre | C |
+| `holidays`, `touches_holiday(p_starts_at, p_ends_at)` | — | tabla `day, name_es, name_en` (lectura pública, escribe el admin) y `boolean` | B (calendario, con `useFeriados`), C |
+| `create_request(p_items, p_starts_at, p_ends_at, p_student_note default null, p_request_key default null)` | igual, y clave contra el doble envío | `table(reservation_id, code)` | C |
+| `change_request_status(p_reservation_id, p_status, p_admin_note default null)` | reserva, estado nuevo y nota interna | `reservations` | **B (Solicitudes, Hoy)**, C (cancelar) |
+| `cancel_reservation(p_reservation_id, p_reason)` | reserva y motivo (obligatorio, máx. 280) | `reservations` con `cancel_reason` | C (botón del estudiante) |
+| `v_admin_requests` | — | reserva (incluye `cancel_reason`) + `full_name`, `email`, `admin_note`, `has_conflict`, `conflicts_with`, `conflicts_with_code`, `items_count`, `items` | **B** |
+| `v_today_reservations` | — | lo anterior + `picks_up_today`, `returns_today` | **B** |
+| `v_reservation_items` | — | artículos con nombre, unidad y foto | B, C |
+| `mark_expired()` | — | `void` | pg_cron |
 
-Tipos TS que C publica en `features/reservas/tipos.ts`: `ItemCarrito`, `Solicitud`, `ResultadoDisponibilidad` (derivados de `database.ts`).
+**Para B (Solicitudes y Hoy).** Aprobar: `supabase.rpc('change_request_status', { p_reservation_id, p_status: 'approved' })`. Rechazar: `'declined'`. Entregar: `'in_progress'`. Recibir: `'completed'` (si llegó tarde, bloquea la cuenta). Errores en `error.message`: `reservas.conflict` (`error.details` = `{"conflicts_with_code": 10439}`; null = unidad fuera de servicio), `reservas.expired`, `reservas.invalid_transition`, `reservas.not_allowed`. **Ocupado** se calcula con las reservas: C nunca escribe `assets.status`.
+
+**Para A (correos).** C no llama funciones de correo. El webhook sobre `reservations` (contrato de A, §4) recibe: `INSERT` con `status = 'pending'` → solicitud nueva (administradores); `UPDATE` donde cambia `status` → `approved`, `declined`, `cancelled` (con `cancelled_by`). Recordatorios: `starts_at` y `ends_at` de `approved` e `in_progress`.
+
+Frontend: `features/reservas/tipos.ts` (`ItemCarrito`, `Carrito`, `Solicitud`, `ArticuloReserva`).

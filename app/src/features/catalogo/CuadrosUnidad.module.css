@@ -12,8 +12,9 @@
 }
 
 .cuadros {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  /* En rem: si la persona agranda la letra, el cuadro crece con ella y "Mantenimiento" siempre cabe. */
+  grid-template-columns: repeat(auto-fill, minmax(min(6.5rem, 100%), 1fr));
   gap: var(--esp-2);
 }
 
@@ -23,9 +24,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 72px;
-  height: 56px;
-  padding: 0;
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--esp-1);
   border: 2px solid currentColor;
   border-radius: var(--radio-s);
   background: var(--color-blanco);
@@ -60,7 +61,10 @@
 }
 
 .estado {
+  max-width: 100%;
   font: var(--texto-mini);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .check {

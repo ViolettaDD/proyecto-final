@@ -1,6 +1,8 @@
 // Login (spec 01 §4). [PROVISIONAL P-05] Código de acceso (6 a 10 dígitos, según Supabase) al correo
 // institucional, solo para cuentas dadas de alta (shouldCreateUser: false). Sin contraseña, sin
 // "Crear cuenta", sin Google.
+// [PROVISIONAL RN-03] "Entrar con clave" es una opción secundaria que pidió Ariana el 2 dic, para cuando el correo con
+// el código no llega. La clave la guarda Supabase Auth, no nuestras tablas. Emilse decide en el PR si se queda.
 import { useEffect, useState, type ClipboardEvent, type FormEvent } from 'react'
 import { Navigate, useLocation, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -11,13 +13,14 @@ import { supabase } from '../../lib/supabase'
 import { destinoTrasEntrar } from './destino'
 import { DOMINIOS_INSTITUCIONALES, esCorreoInstitucional, normalizarCorreo } from './dominio'
 import { LARGO_MAX_CODIGO, esCodigoValido, normalizarCodigo } from './codigo'
-import { claveError, ocultarAlPedirCodigo } from './errores'
+import { claveError, claveErrorClave, ocultarAlPedirCodigo } from './errores'
 import estilos from './PaginaAcceso.module.css'
 
 /** Lo único de supabase.auth que usa esta pantalla (se inyecta en las pruebas). */
 export interface ClienteAuthOtp {
   signInWithOtp(c: { email: string; options: { shouldCreateUser: boolean } }): Promise<{ error: unknown }>
   verifyOtp(c: { email: string; token: string; type: 'email' }): Promise<{ error: unknown }>
+  signInWithPassword(c: { email: string; password: string }): Promise<{ error: unknown }>
 }
 
 const SEGUNDOS_REENVIO = 60
@@ -30,9 +33,10 @@ export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthOtp }
   const ubicacion = useLocation()
   const [params] = useSearchParams()
 
-  const [paso, setPaso] = useState<'correo' | 'codigo'>('correo')
+  const [paso, setPaso] = useState<'correo' | 'codigo' | 'clave'>('correo')
   const [correo, setCorreo] = useState('')
   const [codigo, setCodigo] = useState('')
+  const [clave, setClave] = useState('')
   const [errorCampo, setErrorCampo] = useState<string | null>(null)
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [cargando, setCargando] = useState(false)
@@ -98,6 +102,37 @@ export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthOtp }
     }
   }
 
+  async function entrarConClave() {
+    setErrorCampo(null)
+    setErrorGeneral(null)
+    const email = normalizarCorreo(correo)
+    if (!esCorreoInstitucional(email, DOMINIOS_INSTITUCIONALES)) {
+      setErrorCampo(t('login.correoNoInstitucional'))
+      return
+    }
+    if (!clave) {
+      setErrorGeneral(t('login.claveVacia'))
+      return
+    }
+    setCargando(true)
+    try {
+      const { error } = await auth.signInWithPassword({ email, password: clave })
+      if (error) setErrorGeneral(t(claveErrorClave(error)))
+    } catch (e) {
+      setErrorGeneral(t(claveErrorClave(e)))
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  function irA(destino: 'correo' | 'clave') {
+    setPaso(destino)
+    setCodigo('')
+    setClave('')
+    setErrorCampo(null)
+    setErrorGeneral(null)
+  }
+
   /** Al pegar desde el correo: sin espacios ni saltos de línea, y sin pasar del largo máximo. */
   function alPegarCodigo(e: ClipboardEvent<HTMLInputElement>) {
     e.preventDefault()
@@ -106,7 +141,8 @@ export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthOtp }
 
   function alEnviar(e: FormEvent) {
     e.preventDefault()
-    void (paso === 'correo' ? enviarCodigo() : verificar())
+    if (paso === 'clave') void entrarConClave()
+    else void (paso === 'correo' ? enviarCodigo() : verificar())
   }
 
   return (
@@ -119,7 +155,7 @@ export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthOtp }
       {motivo && <p className={estilos.aviso}>{t(`login.motivo.${motivo}`)}</p>}
 
       <form className={estilos.formulario} onSubmit={alEnviar} noValidate>
-        {paso === 'correo' ? (
+        {paso !== 'codigo' ? (
           <>
             <Campo
               etiqueta={t('login.correo')}
@@ -132,8 +168,21 @@ export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthOtp }
               error={errorCampo ?? undefined}
               required
             />
-            <Boton type="submit" ancho cargando={cargando} textoCargando={t('login.enviandoCodigo')}>
-              {t('login.enviarCodigo')}
+            {paso === 'clave' && (
+              <Campo
+                etiqueta={t('login.clave')}
+                type="password"
+                autoComplete="current-password"
+                value={clave}
+                onChange={(e) => setClave(e.target.value)}
+                required
+              />
+            )}
+            <Boton type="submit" ancho cargando={cargando} textoCargando={t(paso === 'clave' ? 'login.entrando' : 'login.enviandoCodigo')}>
+              {t(paso === 'clave' ? 'login.entrar' : 'login.enviarCodigo')}
+            </Boton>
+            <Boton variante="secundario" ancho disabled={cargando} onClick={() => irA(paso === 'clave' ? 'correo' : 'clave')}>
+              {t(paso === 'clave' ? 'login.conCodigo' : 'login.conClave')}
             </Boton>
           </>
         ) : (
@@ -161,12 +210,7 @@ export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthOtp }
               </Boton>
               <Boton
                 variante="texto"
-                onClick={() => {
-                  setPaso('correo')
-                  setCodigo('')
-                  setErrorCampo(null)
-                  setErrorGeneral(null)
-                }}
+                onClick={() => irA('correo')}
               >
                 {t('login.otroCorreo')}
               </Boton>

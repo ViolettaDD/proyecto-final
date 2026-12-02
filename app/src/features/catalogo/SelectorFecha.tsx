@@ -1,17 +1,19 @@
 // Carril B. "Selecciona la fecha" (DESIGN.md §7, Campos): día y hora de retiro y de devolución,
 // en bloques de 30 min (RN-13), solo 08:30–17:00 y lunes a viernes (RN-15) salvo computadoras (RN-16).
-// Los días se escriben con lib/fechas.ts ("mié 2 dic", §8) para no depender del formato del navegador.
+// El día se elige en un calendario; se escribe con lib/fechas.ts ("mié 2 dic", §8).
 import { useId, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
-import { formatearFechaCorta } from '../../lib/fechas'
+import { formatearFechaCorta, partesEnGuayaquil } from '../../lib/fechas'
+import { useFeriados, type Feriados } from '../reservas/feriados'
+import { Calendario } from './Calendario'
 import type { Franja } from './fechaUrl'
 import { idiomaDe } from './formato'
 import {
+  DIAS_LABORABLES,
   aFecha,
   aPartesSelector,
   franjaSugerida,
-  opcionesDeDias,
   opcionesDeHoras,
   validarFranja,
   type ErrorFranja,
@@ -28,21 +30,39 @@ export interface SelectorFechaProps {
   textoBoton?: string
 }
 
-export function SelectorFecha({ franja, onElegir, fueraDeHorario = false, textoBoton }: SelectorFechaProps) {
+/** Al llegar los feriados se vuelve a montar, para no sugerir uno. La barra ya los pide al entrar. */
+export function SelectorFecha(props: SelectorFechaProps) {
+  const feriados = useFeriados()
+  return <Selector key={feriados.size} {...props} feriados={feriados} />
+}
+
+function Selector({
+  franja,
+  onElegir,
+  fueraDeHorario = false,
+  textoBoton,
+  feriados,
+}: SelectorFechaProps & { feriados: Feriados }) {
   const { t, i18n } = useTranslation('catalogo')
   const idioma = idiomaDe(i18n.resolvedLanguage)
   const id = useId()
   const [ahora] = useState(() => new Date())
-  const dias = useMemo(() => opcionesDeDias(ahora, { dias: 30, fueraDeHorario }), [ahora, fueraDeHorario])
   const horas = useMemo(() => opcionesDeHoras(fueraDeHorario), [fueraDeHorario])
+  const [eligiendo, setEligiendo] = useState<'diaInicio' | 'diaFin'>('diaInicio')
+
+  /** Con alguna hora por delante y, salvo computadoras (RN-16), de lunes a viernes [PROVISIONAL P-35]. */
+  const sePuede = (dia: string) => {
+    const cierre = aFecha(dia, horas.at(-1) ?? '17:00')
+    return cierre > ahora && !feriados.has(dia) && (fueraDeHorario || DIAS_LABORABLES.includes(partesEnGuayaquil(cierre).diaSemana))
+  }
 
   const [valores, setValores] = useState(() => {
-    const inicial = franja ?? franjaSugerida(ahora, fueraDeHorario)
+    const inicial = franja ?? franjaSugerida(ahora, fueraDeHorario, feriados)
     const a = aPartesSelector(inicial.inicio)
     const b = aPartesSelector(inicial.fin)
-    const valido = (p: { dia: string; hora: string }) => dias.some((d) => d.valor === p.dia) && horas.includes(p.hora)
+    const valido = (p: { dia: string; hora: string }) => sePuede(p.dia) && horas.includes(p.hora)
     if (valido(a) && valido(b)) return { diaInicio: a.dia, horaInicio: a.hora, diaFin: b.dia, horaFin: b.hora }
-    const s = franjaSugerida(ahora, fueraDeHorario)
+    const s = franjaSugerida(ahora, fueraDeHorario, feriados)
     const sa = aPartesSelector(s.inicio)
     const sb = aPartesSelector(s.fin)
     return { diaInicio: sa.dia, horaInicio: sa.hora, diaFin: sb.dia, horaFin: sb.hora }
@@ -51,16 +71,27 @@ export function SelectorFecha({ franja, onElegir, fueraDeHorario = false, textoB
   const idError = `${id}-error`
   const idAyuda = `${id}-ayuda`
 
-  const cambiar = (campo: keyof typeof valores) => (valor: string) => {
+  const cambiarHora = (campo: 'horaInicio' | 'horaFin', valor: string) => {
     setValores((v) => ({ ...v, [campo]: valor }))
     setError(null)
+  }
+
+  const elegirDia = (dia: string) => {
+    setError(null)
+    if (eligiendo === 'diaFin') {
+      setValores((v) => ({ ...v, diaFin: dia }))
+      return
+    }
+    // La devolución nunca queda antes del retiro; luego se pasa solo a elegirla.
+    setValores((v) => ({ ...v, diaInicio: dia, diaFin: v.diaFin < dia ? dia : v.diaFin }))
+    setEligiendo('diaFin')
   }
 
   const enviar = (evento: FormEvent) => {
     evento.preventDefault()
     const inicio = aFecha(valores.diaInicio, valores.horaInicio)
     const fin = aFecha(valores.diaFin, valores.horaFin)
-    const problema = validarFranja(inicio, fin, { ahora: new Date(), fueraDeHorario })
+    const problema = validarFranja(inicio, fin, { ahora: new Date(), fueraDeHorario, feriados })
     if (problema) {
       setError(problema)
       return
@@ -73,50 +104,61 @@ export function SelectorFecha({ franja, onElegir, fueraDeHorario = false, textoB
   const malInicio = error !== null && error !== 'finAntesDeInicio'
   const malFin = error !== null && error !== 'inicioPasado'
 
-  const lista = (
-    etiqueta: string,
-    valor: string,
-    onCambio: (v: string) => void,
-    opciones: { valor: string; texto: string }[],
-    invalido: boolean,
-  ) => (
-    <label className={estilos.campo}>
-      <span className={estilos.etiqueta}>{etiqueta}</span>
-      <select
-        className={estilos.lista}
-        value={valor}
-        onChange={(e) => onCambio(e.target.value)}
-        aria-invalid={invalido ? true : undefined}
-        aria-describedby={describedBy}
-      >
-        {opciones.map((o) => (
-          <option key={o.valor} value={o.valor}>
-            {o.texto}
-          </option>
-        ))}
-      </select>
-    </label>
+  const grupo = (campoDia: 'diaInicio' | 'diaFin', campoHora: 'horaInicio' | 'horaFin', titulo: string, invalido: boolean) => (
+    <fieldset className={estilos.grupo}>
+      <legend className={estilos.leyenda}>{titulo}</legend>
+      <div className={estilos.fila}>
+        <div className={estilos.campo}>
+          <span className={estilos.etiqueta} id={`${id}-${campoDia}`}>{t('fecha.dia')}</span>
+          <button
+            type="button"
+            id={`${id}-${campoDia}-valor`}
+            className={estilos.botonDia}
+            aria-pressed={eligiendo === campoDia}
+            aria-labelledby={`${id}-${campoDia} ${id}-${campoDia}-valor`}
+            aria-describedby={describedBy}
+            onClick={() => setEligiendo(campoDia)}
+          >
+            {formatearFechaCorta(aFecha(valores[campoDia], '12:00'), idioma)}
+          </button>
+        </div>
+        <label className={estilos.campo}>
+          <span className={estilos.etiqueta}>{t('fecha.hora')}</span>
+          <select
+            className={estilos.lista}
+            value={valores[campoHora]}
+            onChange={(e) => cambiarHora(campoHora, e.target.value)}
+            aria-invalid={invalido ? true : undefined}
+            aria-describedby={describedBy}
+          >
+            {horas.map((h) => (
+              <option key={h} value={h}>{h}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+    </fieldset>
   )
-
-  const opcionesDia = dias.map((d) => ({ valor: d.valor, texto: formatearFechaCorta(d.fecha, idioma) }))
-  const opcionesHora = horas.map((h) => ({ valor: h, texto: h }))
 
   return (
     <form className={estilos.selector} onSubmit={enviar} noValidate>
-      <fieldset className={estilos.grupo}>
-        <legend className={estilos.leyenda}>{t('fecha.retiro')}</legend>
-        <div className={estilos.fila}>
-          {lista(t('fecha.dia'), valores.diaInicio, cambiar('diaInicio'), opcionesDia, malInicio)}
-          {lista(t('fecha.hora'), valores.horaInicio, cambiar('horaInicio'), opcionesHora, malInicio)}
-        </div>
-      </fieldset>
-      <fieldset className={estilos.grupo}>
-        <legend className={estilos.leyenda}>{t('fecha.devolucion')}</legend>
-        <div className={estilos.fila}>
-          {lista(t('fecha.dia'), valores.diaFin, cambiar('diaFin'), opcionesDia, malFin)}
-          {lista(t('fecha.hora'), valores.horaFin, cambiar('horaFin'), opcionesHora, malFin)}
-        </div>
-      </fieldset>
+      <div className={estilos.grupos}>
+        {grupo('diaInicio', 'horaInicio', t('fecha.retiro'), malInicio)}
+        {grupo('diaFin', 'horaFin', t('fecha.devolucion'), malFin)}
+      </div>
+      <p className={estilos.indicacion} aria-live="polite">
+        {t(eligiendo === 'diaInicio' ? 'fecha.eligeRetiro' : 'fecha.eligeDevolucion')}
+      </p>
+      <Calendario
+        key={eligiendo}
+        hoy={aPartesSelector(ahora).dia}
+        inicio={valores.diaInicio}
+        fin={valores.diaFin}
+        activo={valores[eligiendo]}
+        feriados={feriados}
+        disponible={(dia) => sePuede(dia) && (eligiendo === 'diaInicio' || dia >= valores.diaInicio)}
+        onElegir={elegirDia}
+      />
       <p id={idAyuda} className={estilos.ayuda}>
         {fueraDeHorario ? t('fecha.ayudaFueraDeHorario') : t('fecha.ayudaHorario')}
       </p>

@@ -93,6 +93,18 @@ describe('horario [PROVISIONAL P-09, P-35]', () => {
   })
 })
 
+describe('feriados', () => {
+  const feriados = new Map([['2026-12-25', { es: 'Navidad', en: 'Christmas Day' }]])
+  const d = (dia: number) => fechaEnGuayaquil(2026, 12, dia, 10, 0)
+  it('bloquea retiro o devolución, también a computadoras, y no los sugiere', () => {
+    const opciones = { ahora: d(1), feriados }
+    expect(validarFranja(d(25), fechaEnGuayaquil(2026, 12, 25, 12, 0), opciones)).toBe('feriado')
+    expect(validarFranja(d(24), d(25), { ...opciones, fueraDeHorario: true })).toBe('feriado')
+    expect(validarFranja(d(24), d(28), opciones)).toBeNull()
+    expect(franjaSugerida(fechaEnGuayaquil(2026, 12, 24, 18, 0), false, feriados).inicio).toEqual(fechaEnGuayaquil(2026, 12, 28, 8, 30))
+  })
+})
+
 describe('estado de equipos y unidades (RN-25)', () => {
   const base = { total_units: 3, maintenance_units: 0, stock_units: 0 }
   it('Disponible si hay libres; Mantenimiento si todo está en mantenimiento; si no, Ocupado', () => {

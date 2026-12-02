@@ -62,22 +62,41 @@ describe('Inicio del estudiante (CA-1 a CA-5)', () => {
     expect(horas[0]).toBe('08:30')
     expect(horas.at(-1)).toBe('17:00')
     expect(horas).toHaveLength(18)
-    const dias = within(within(retiro).getByLabelText('Día')).getAllByRole('option').map((o) => o.textContent ?? '')
-    expect(dias[0]).toBe('mar 1 dic')
-    expect(dias.some((d) => d.startsWith('sáb') || d.startsWith('dom'))).toBe(false)
+    expect(within(retiro).getByRole('button', { name: 'Día mar 1 dic' })).toBeInTheDocument()
+    // Calendario: solo días laborables desde hoy.
+    expect(screen.getByRole('button', { name: 'martes 1 de diciembre de 2026' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'sábado 5 de diciembre de 2026' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'domingo 6 de diciembre de 2026' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Mes anterior' })).toBeDisabled()
     expect(horas.some((h) => /AM|PM/.test(h ?? ''))).toBe(false)
   })
 
-  it('"Ver disponibles" lleva a Explorar con la fecha en la URL (CA-1)', async () => {
+  it('"Buscar disponibilidad" lleva a Explorar con la fecha en la URL (CA-1)', async () => {
     const usuario = userEvent.setup()
     montar()
     await usuario.click(screen.getByRole('button', { name: /Selecciona la fecha/ }))
     await usuario.selectOptions(within(screen.getByRole('group', { name: 'Retiro' })).getByLabelText('Hora'), '11:00')
     await usuario.selectOptions(within(screen.getByRole('group', { name: 'Devolución' })).getByLabelText('Hora'), '13:00')
-    await usuario.click(screen.getByRole('button', { name: 'Ver disponibles' }))
+    await usuario.click(screen.getByRole('button', { name: 'Buscar disponibilidad' }))
     const params = new URLSearchParams(screen.getByTestId('ubicacion').textContent?.split('?')[1])
     expect(params.get('inicio')).toBe(fechaEnGuayaquil(2026, 12, 1, 11, 0).toISOString())
     expect(params.get('fin')).toBe(fechaEnGuayaquil(2026, 12, 1, 13, 0).toISOString())
+  })
+
+  it('calendario: se elige retiro y luego devolución, también en otro mes y sin tope de 30 días', async () => {
+    const usuario = userEvent.setup()
+    montar()
+    await usuario.click(screen.getByRole('button', { name: /Selecciona la fecha/ }))
+    await usuario.click(screen.getByRole('button', { name: 'jueves 10 de diciembre de 2026' }))
+    expect(screen.getByText('Elige el día de devolución')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'miércoles 9 de diciembre de 2026' })).toBeDisabled() // antes del retiro
+    await usuario.selectOptions(screen.getByLabelText('Año'), '2027')
+    await usuario.selectOptions(screen.getByLabelText('Mes'), 'febrero')
+    await usuario.click(screen.getByRole('button', { name: 'lunes 15 de febrero de 2027' }))
+    await usuario.click(screen.getByRole('button', { name: 'Buscar disponibilidad' }))
+    const params = new URLSearchParams(screen.getByTestId('ubicacion').textContent?.split('?')[1])
+    expect(params.get('inicio')).toContain('2026-12-10')
+    expect(params.get('fin')).toContain('2027-02-15')
   })
 
   it('si la devolución no es después del retiro, avisa y no navega (CA-4)', async () => {
@@ -86,7 +105,7 @@ describe('Inicio del estudiante (CA-1 a CA-5)', () => {
     await usuario.click(screen.getByRole('button', { name: /Selecciona la fecha/ }))
     await usuario.selectOptions(within(screen.getByRole('group', { name: 'Retiro' })).getByLabelText('Hora'), '12:00')
     await usuario.selectOptions(within(screen.getByRole('group', { name: 'Devolución' })).getByLabelText('Hora'), '10:00')
-    await usuario.click(screen.getByRole('button', { name: 'Ver disponibles' }))
+    await usuario.click(screen.getByRole('button', { name: 'Buscar disponibilidad' }))
     expect(screen.getByRole('alert')).toHaveTextContent('La devolución tiene que ser después del retiro.')
     // Solo se marca el grupo con el problema (la devolución).
     expect(within(screen.getByRole('group', { name: 'Devolución' })).getByLabelText('Hora')).toHaveAttribute('aria-invalid', 'true')
@@ -108,7 +127,7 @@ describe('Inicio del estudiante (CA-1 a CA-5)', () => {
     montar()
     await usuario.click(screen.getByRole('button', { name: /Select the date/ }))
     expect(screen.getByRole('heading', { level: 1, name: 'What do you need to book?' })).toBeInTheDocument()
-    expect(screen.getAllByRole('option', { name: 'Tue, Dec 1' })).toHaveLength(2) // retiro y devolución
+    expect(screen.getAllByRole('button', { name: 'Day Tue, Dec 1' })).toHaveLength(2) // retiro y devolución
     const texto = document.body.textContent ?? ''
     for (const palabra of ['Selecciona', 'Retiro', 'Devolución', 'Hola', 'Equipos', 'Espacios', 'mar 1 dic']) {
       expect(texto).not.toContain(palabra)

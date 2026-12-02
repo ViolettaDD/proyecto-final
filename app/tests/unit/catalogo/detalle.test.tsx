@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import i18n from '../../../src/i18n'
 import { fechaEnGuayaquil } from '../../../src/lib/fechas'
 import { conFranja } from '../../../src/features/catalogo/fechaUrl'
@@ -78,11 +78,16 @@ const kit = (id: number, extra: Record<string, unknown> = {}) => ({
   ...extra,
 })
 
+function Explorar() {
+  const { search, state } = useLocation()
+  return <p data-testid="explorar">{search + JSON.stringify(state)}</p>
+}
+
 function montar(ruta: string) {
   return render(
     <MemoryRouter initialEntries={[ruta]}>
       <Routes>
-        <Route path="/explorar" element={<p>explorar</p>} />
+        <Route path="/explorar" element={<Explorar />} />
         <Route path="/explorar/equipo/:id" element={<PaginaDetalleEquipo />} />
         <Route path="/explorar/kit/:id" element={<PaginaDetalleKit />} />
       </Routes>
@@ -120,7 +125,7 @@ describe('Detalle de equipo (CA-11 a CA-15)', () => {
 
   it('cuadros de unidad: Ocupado y Mantenimiento no se eligen; agregar manda un asset (CA-11, CA-12, RN-12)', async () => {
     const usuario = userEvent.setup()
-    montar(conFranja('/explorar/equipo/1', franja))
+    montar(conFranja('/explorar/equipo/1', franja, { categoria: '3' }))
     const grupo = await screen.findByRole('group', { name: 'Selecciona una unidad' })
     const [u1, u2, u3] = within(grupo).getAllByRole('button')
     expect(u1).toHaveAccessibleName(/Cámara Sony FX6, unidad 1/)
@@ -144,7 +149,10 @@ describe('Detalle de equipo (CA-11 a CA-15)', () => {
       inicio: franja.inicio.toISOString(),
       fin: franja.fin.toISOString(),
     })
-    expect(await screen.findByRole('status')).toHaveTextContent('Agregado al carrito')
+    // Vuelve a Explorar con la misma fecha y filtros; allí sale el aviso.
+    const explorar = await screen.findByTestId('explorar')
+    expect(explorar).toHaveTextContent(conFranja('', franja, { categoria: '3' }))
+    expect(explorar).toHaveTextContent('{"agregado":true}')
   })
 
   it('una unidad que C marca ocupada en la franja no se puede elegir', async () => {

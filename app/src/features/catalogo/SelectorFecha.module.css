@@ -2,10 +2,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--esp-4);
-  padding: var(--esp-4);
+  max-width: 640px;
+  padding: var(--esp-5);
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-l);
   background: var(--color-blanco);
+  box-shadow: var(--sombra-1);
 }
 
 .grupo {
@@ -15,17 +17,43 @@
   min-width: 0;
 }
 
+.indicacion {
+  font: var(--texto-h3);
+}
+
+/* El día que se está cambiando va con borde rojo; el calendario de abajo lo modifica. */
+.botonDia[aria-pressed='true'] {
+  border: 2px solid var(--color-rojo);
+  background: var(--color-rojo-suave);
+}
+
+/* Retiro y Devolución siempre lado a lado; en el celular, la hora va debajo del día. */
+.grupos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--esp-4);
+}
+
+.fila {
+  display: grid;
+  gap: var(--esp-3);
+}
+
+.botonDia {
+  composes: control from './Control.module.css';
+  width: 100%;
+}
+
+.lista {
+  composes: lista from './Control.module.css';
+  width: 100%;
+}
+
 .leyenda {
   padding: 0;
   margin-bottom: var(--esp-2);
   font: var(--texto-h3);
   color: var(--color-texto);
-}
-
-.fila {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: var(--esp-3);
 }
 
 .campo {
@@ -40,21 +68,6 @@
   color: var(--color-texto);
 }
 
-.lista {
-  width: 100%;
-  min-height: var(--tactil-min);
-  padding: 0 var(--esp-3);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-m);
-  background: var(--color-blanco);
-  font: var(--texto-cuerpo); /* 16 px: el iPhone no hace zoom */
-  font-variant-numeric: tabular-nums;
-}
-
-.lista:focus {
-  border-color: var(--color-texto);
-}
-
 .lista[aria-invalid='true'] {
   border-color: var(--msg-error);
 }
@@ -67,4 +80,10 @@
 .error {
   font: var(--texto-pequeno);
   color: var(--msg-error);
+}
+
+@media (min-width: 600px) {
+  .fila {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
 }

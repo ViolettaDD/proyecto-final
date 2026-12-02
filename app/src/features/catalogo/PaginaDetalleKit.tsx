@@ -4,6 +4,7 @@
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router'
 import { Cargando, ErrorPantalla } from '../../components/EstadosPantalla'
+import { useFeriados } from '../reservas/feriados'
 import { cargarKit, type KitCatalogo } from './api'
 import type { ArticuloParaCarrito } from './carrito'
 import { consultarDisponibilidad, type Disponibilidad } from './disponibilidad'
@@ -40,6 +41,7 @@ interface Pieza {
 export function PaginaDetalleKit() {
   const { t } = useTranslation('catalogo')
   const id = Number(useParams().id)
+  const feriados = useFeriados()
   const [franja, cambiarFranja] = useFranjaUrl()
   const clave = `kit-${id}|${franja?.inicio.toISOString() ?? ''}|${franja?.fin.toISOString() ?? ''}`
   const carga = useCarga(clave, () => cargar(id, franja))
@@ -60,7 +62,7 @@ export function PaginaDetalleKit() {
   const piezas = (Array.isArray(kit.items) ? (kit.items as Pieza[]) : []).filter((p) => typeof p.product === 'string')
 
   // La franja de la URL se vuelve a validar: kits y espacios siguen el horario laboral (RN-15).
-  const errorFranja = franja ? validarFranja(franja.inicio, franja.fin, { ahora: new Date() }) : null
+  const errorFranja = franja ? validarFranja(franja.inicio, franja.fin, { ahora: new Date(), feriados }) : null
 
   let motivo: string | null = null
   if (!franja) motivo = t('detalle.motivoFecha')

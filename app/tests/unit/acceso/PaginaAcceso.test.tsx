@@ -10,6 +10,7 @@ function authFalso(envio: { error: unknown } = { error: null }, verificacion: { 
   return {
     signInWithOtp: vi.fn<ClienteAuthOtp['signInWithOtp']>().mockResolvedValue(envio),
     verifyOtp: vi.fn<ClienteAuthOtp['verifyOtp']>().mockResolvedValue(verificacion),
+    signInWithPassword: vi.fn<ClienteAuthOtp['signInWithPassword']>().mockResolvedValue(verificacion),
   }
 }
 
@@ -38,6 +39,24 @@ describe('Login con código (spec 01 §4)', () => {
     expect(screen.queryByText(/crear cuenta/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/google|microsoft/i)).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/contraseña/i)).not.toBeInTheDocument()
+  })
+
+  it('"Entrar con clave": envía correo y clave; el error no delata si la cuenta existe; se puede volver al código', async () => {
+    const auth = authFalso({ error: null }, { error: { code: 'invalid_credentials', status: 400 } })
+    pintar(auth)
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar con clave' }))
+    await userEvent.type(screen.getByLabelText('Correo institucional'), 'Ana@usfq.edu.ec')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Escribe tu clave.')
+    expect(auth.signInWithPassword).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Clave')).toHaveAttribute('type', 'password')
+    await userEvent.type(screen.getByLabelText('Clave'), 'secreta')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'ana@usfq.edu.ec', password: 'secreta' })
+    expect(screen.getByRole('alert')).toHaveTextContent('El correo o la clave no son correctos.')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar con código' }))
+    expect(screen.queryByLabelText('Clave')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Enviar código' })).toBeInTheDocument()
   })
 
   it('CA-3: correo no institucional → mensaje y no llama a Supabase', async () => {

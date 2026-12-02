@@ -13,18 +13,27 @@
     "devolucion": "Return",
     "dia": "Day",
     "hora": "Time",
-    "verDisponibles": "See what's available",
+    "eligeRetiro": "Choose the pickup day",
+    "eligeDevolucion": "Choose the return day",
+    "mes": "Month",
+    "anio": "Year",
+    "mesAnterior": "Previous month",
+    "mesSiguiente": "Next month",
+    "verDisponibles": "Search availability",
     "aplicar": "Use this date",
     "cambiar": "Change date",
-    "ayudaHorario": "Pickup and return from 08:30 to 17:00, Monday to Friday.",
-    "ayudaFueraDeHorario": "This item can be booked at any time on any day.",
+    "ayudaHorario": "Pickup and return from 08:30 to 17:00, Monday to Friday, except holidays.",
+    "ayudaFueraDeHorario": "This item can be booked at any time on any day, except holidays.",
     "errores": {
       "inicioPasado": "That pickup time has passed. Choose another one.",
       "finAntesDeInicio": "The return has to be after the pickup.",
       "noEsBloque": "Choose times in 30-minute blocks.",
       "diaNoLaborable": "Pickup and return are Monday to Friday only.",
-      "fueraDeHorario": "Choose a time between 08:30 and 17:00."
-    }
+      "fueraDeHorario": "Choose a time between 08:30 and 17:00.",
+      "feriado": "Pickup or return falls on a holiday. Choose another day."
+    },
+    "diaFeriado": "{{fecha}}, holiday: {{feriado}}",
+    "feriados": "Holidays this month"
   },
   "inicio": {
     "saludo": "Hi",

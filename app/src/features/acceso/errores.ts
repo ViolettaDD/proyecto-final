@@ -48,6 +48,14 @@ export function claveError(error: unknown): string {
   return 'errores.generico'
 }
 
+/** Login con clave: correo inexistente, clave mala y cuenta de baja dicen lo mismo, para no delatar cuentas. */
+export function claveErrorClave(error: unknown): string {
+  const { code, status } = partes(error)
+  if (['invalid_credentials', 'user_banned', 'email_not_confirmed', 'user_not_found'].includes(code)) return 'errores.claveInvalida'
+  if (status === 429) return 'errores.muchosIntentosClave'
+  return claveError(error)
+}
+
 /**
  * Al pedir el código, estos errores delatan si el correo tiene cuenta (inexistente, baja, registro
  * apagado). Se ocultan: la pantalla dice lo mismo que si se hubiera enviado.

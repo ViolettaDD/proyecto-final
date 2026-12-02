@@ -17,12 +17,17 @@
   padding-bottom: calc(var(--tactil-min) + var(--esp-7));
 }
 
-/* Desde 1024 px el menú pasa arriba (MenuInferior usa order: 1). */
+/* Desde 1024 px el menú pasa a la izquierda (mockup de escritorio aprobado). */
 @media (min-width: 1024px) {
-  .contenido {
-    order: 2;
+  .marcoConMenu {
+    display: grid;
+    grid-template: auto 1fr / 220px minmax(0, 1fr);
+  }
+  .marcoConMenu > header {
+    grid-column: 1 / -1;
   }
   .conMenu {
-    padding-bottom: var(--esp-5);
+    grid-area: 2 / 2;
+    padding: var(--esp-5) var(--esp-6);
   }
 }

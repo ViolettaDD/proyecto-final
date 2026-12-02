@@ -3,6 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const rpc = vi.fn()
 vi.mock('../../../src/lib/supabase', () => ({ supabase: { rpc }, supabaseConfigurado: true }))
 
+const cambiarCarrito = vi.fn()
+vi.mock('../../../src/features/reservas/carrito', async (original) => ({
+  ...(await original<typeof import('../../../src/features/reservas/carrito')>()),
+  cambiarCarrito,
+}))
+
 const { consultarDisponibilidad } = await import('../../../src/features/catalogo/disponibilidad')
 const { agregarAlCarrito } = await import('../../../src/features/catalogo/carrito')
 
@@ -54,10 +60,13 @@ describe('adaptador de disponibilidad [PROVISIONAL: hasta que C publique search_
   })
 })
 
-describe('adaptador del carrito [PENDIENTE carril C]', () => {
-  it('acepta un ArticuloParaCarrito y no falla', async () => {
-    await expect(
-      agregarAlCarrito({ tipo: 'asset', id: 7, cantidad: 1, inicio: franja.inicio.toISOString(), fin: franja.fin.toISOString() }),
-    ).resolves.toBeUndefined()
+describe('adaptador del carrito (carril C)', () => {
+  it('manda el artículo y la franja al carrito', async () => {
+    const [inicio, fin] = [franja.inicio.toISOString(), franja.fin.toISOString()]
+    await agregarAlCarrito({ tipo: 'asset', id: 7, cantidad: 1, inicio, fin })
+    const cambio = cambiarCarrito.mock.calls[0]?.[0] as (c: unknown) => unknown
+    expect(cambio({ items: [], inicio: null, fin: null, nota: 'hola' })).toEqual({
+      items: [{ kind: 'asset', id: 7, quantity: 1 }], inicio, fin, nota: 'hola',
+    })
   })
 })

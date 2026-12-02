@@ -1,6 +1,129 @@
 {
-  "marcador": {
-    "misReservas": "My bookings",
-    "carrito": "Cart"
+  "resumen": "Request summary",
+  "periodo": "Dates",
+  "estado": "Status",
+  "estudiante": "Student",
+  "correo": "University email",
+  "retiro": "Pickup",
+  "devolucion": "Return",
+  "explorarEquipos": "Explore equipment",
+  "no": "No, go back",
+  "articulos_one": "{{count}} item",
+  "articulos_other": "{{count}} items",
+  "unidadEtiqueta": "Unit:",
+  "unidad": "Unit: {{numero}}",
+  "cantidad": "Quantity: {{cantidad}}",
+  "nota": {
+    "etiqueta": "Note for the administrator (optional)",
+    "tuya": "Your note"
+  },
+  "carrito": {
+    "titulo": "Cart ({{count}})",
+    "etiquetaIcono_one": "Cart, {{count}} item",
+    "etiquetaIcono_other": "Cart, {{count}} items",
+    "vacio": "Your cart is empty. Pick your dates and add what you need.",
+    "error": "We couldn't load your cart. Check your connection and try again.",
+    "errorGuardar": "We couldn't save the change. Try again.",
+    "faltaFecha": "Select the date",
+    "hayProblemas": "Change or remove the items that aren't available.",
+    "seguirExplorando": "Keep exploring",
+    "vaciar": "Empty cart",
+    "confirmarVaciar": "Remove every item from the cart?",
+    "siVaciar": "Yes, empty it",
+    "quitar": "Remove {{nombre}} from the cart",
+    "siQuitar": "Yes, remove",
+    "yaNoExiste": "This item is no longer in the catalog",
+    "unaSolicitud": "Every item in your cart will be sent in a single reservation request.",
+    "continuar": "Continue request",
+    "seGuarda": "Your cart is saved even if you log out."
+  },
+  "problemas": {
+    "not_bookable": "It can't be reserved. Choose another unit or remove it.",
+    "schedule": "It can't be picked up or returned at that time. Change the date.",
+    "occupied": "In use on those dates, or repeated inside a kit.",
+    "insufficient": "There aren't enough free on those dates.",
+    "holiday": "Pickup or return falls on a holiday. Change the date."
+  },
+  "revision": {
+    "titulo": "Review your request",
+    "volver": "Back to cart",
+    "enviar": "Send request",
+    "reglas": "Before you send it",
+    "reglaRetiro": "Pick up and return at the COCOA storeroom. You have a 30 min margin for pickup.",
+    "reglaCancelar": "You can cancel up to 1 h before pickup.",
+    "reglaAtraso": "If you return late, your account is blocked for 14 days."
+  },
+  "enviada": {
+    "titulo": "Your reservation is pending approval",
+    "texto": "We received your request. We'll notify you at your university email when it's approved or declined.",
+    "codigo": "Reservation code",
+    "articulos": "Items",
+    "verReservas": "See my reservations",
+    "explorarMas": "Explore more equipment"
+  },
+  "mis": {
+    "titulo": "My reservations",
+    "futuras": "Upcoming",
+    "en_curso": "In progress",
+    "pasadas": "Past",
+    "vacio": "You don't have any reservations yet.",
+    "vacio_futuras": "You don't have upcoming reservations.",
+    "vacio_en_curso": "You don't have borrowed equipment right now.",
+    "vacio_pasadas": "Your previous reservations will show up here.",
+    "error": "We couldn't load your reservations. Check your connection and try again."
+  },
+  "detalle": {
+    "datos": "Reservation details",
+    "articulos": "Items ({{total}})",
+    "solicitada": "Requested",
+    "cancelar": "Cancel reservation",
+    "limite": "You can cancel until: {{hora}}.",
+    "confirmar": "Cancel reservation {{codigo}}? This can't be undone.",
+    "siCancelar": "Yes, cancel",
+    "cancelando": "Cancelling...",
+    "repetir": "Reserve again",
+    "error": "We couldn't load the reservation. Check your connection and try again.",
+    "porQue": "Why do you want to cancel your reservation?",
+    "motivo": "Cancellation reason"
+  },
+  "frases": {
+    "pending": "Your reservation is pending approval. We'll notify you by university email.",
+    "approved": "Your request was approved. Pick up at the COCOA storeroom: {{retiro}}; you have a {{minutos}} min margin.",
+    "declined": "Your request wasn't approved. You can look for another date or item.",
+    "cancelled": "You cancelled this reservation.",
+    "cancelled_admin": "The storeroom cancelled this reservation.",
+    "not_picked_up": "It wasn't picked up on time and the equipment was released.",
+    "in_progress": "Return it by: {{devolucion}}.",
+    "overdue": "The return time has passed. Return it as soon as you can; your account will be blocked for 14 days.",
+    "completed": "Returned: {{devuelta}}. Thank you!"
+  },
+  "comprobante": {
+    "titulo": "Electronic receipt",
+    "volver": "Back to the reservation",
+    "descargar": "Download receipt",
+    "generando": "Generating...",
+    "aprobada": "Approval date",
+    "pie": "Receipt for borrowed equipment and spaces. This is not a payment receipt.",
+    "error": "We couldn't generate the PDF. Try again."
+  },
+  "avisos": {
+    "titulo": "Notifications",
+    "vacio": "Updates about your reservations will show up here."
+  },
+  "errores": {
+    "generico": "We couldn't complete the action. Check your connection and try again.",
+    "account_blocked": "Your account is blocked and can't send requests. See the end date in Profile.",
+    "empty_cart": "Your cart is empty.",
+    "expired": "The pickup time has passed.",
+    "invalid_dates": "The return has to be after the pickup.",
+    "invalid_items": "One item has incorrect data. Remove it and add it again.",
+    "invalid_transition": "The reservation already changed status. Reload the page.",
+    "not_allowed": "Your account can't do this.",
+    "not_found": "We couldn't find that reservation.",
+    "note_too_long": "The note can have up to 280 characters.",
+    "past_start": "The pickup time has passed. Choose another one.",
+    "too_late_to_cancel": "It can't be cancelled anymore: there's less than 1 h until pickup. Talk to the COCOA storeroom.",
+    "unavailable": "Something stopped being available while you were reviewing. Go back to the cart to change it.",
+    "reason_required": "Tell us why you want to cancel."
   }
 }

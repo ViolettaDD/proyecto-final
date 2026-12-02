@@ -1,10 +1,12 @@
 // Carril B. Explorar (DESIGN.md §6 y §7): primero la fecha (D-30); con fecha, pestañas Productos / Kits,
 // buscador, chips y cuadrícula de tarjetas. Estado de URL: ?inicio&fin&vista&categoria&tipo&q.
-import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useCallback, useEffect, useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
 import { Cargando, ErrorPantalla, Vacio } from '../../components/EstadosPantalla'
+import { useFeriados } from '../reservas/feriados'
+import { Aviso } from './Aviso'
 import { cargarCatalogo, type Catalogo, type EquipoCatalogo, type KitCatalogo } from './api'
 import { consultarDisponibilidad, type Disponibilidad } from './disponibilidad'
 import { estadoEquipo, normalizar, tipoIconoDeCategoria, type EstadoVisible } from './estadoArticulo'
@@ -35,10 +37,20 @@ async function cargarTodo(franja: Franja): Promise<Datos> {
 export function PaginaExplorar() {
   const { t, i18n } = useTranslation('catalogo')
   const [params, setParams] = useSearchParams()
+  const { pathname, search, state } = useLocation()
+  const navegar = useNavigate()
+  // Viene del detalle tras "Agregar al carrito". Al cerrarse se borra, para que no reaparezca al recargar.
+  const agregado = (state as { agregado?: boolean } | null)?.agregado === true
+  // El detalle suele estar bajado hasta el botón: se vuelve al inicio del catálogo.
+  useEffect(() => {
+    if (agregado) document.documentElement.scrollTop = 0
+  }, [agregado])
+  const cerrarAviso = useCallback(() => void navegar({ pathname, search }, { replace: true }), [navegar, pathname, search])
+  const feriados = useFeriados()
   const franjaUrl = leerFranja(params)
   // Una franja de la URL (enlace viejo, pestaña reabierta, franja de computadora) se vuelve a validar:
   // si ya pasó o cae fuera de horario, se trata como sin fecha y se dice por qué (RN-15, CA-4, CA-6).
-  const errorFranja = franjaUrl ? validarFranja(franjaUrl.inicio, franjaUrl.fin, { ahora: new Date() }) : null
+  const errorFranja = franjaUrl ? validarFranja(franjaUrl.inicio, franjaUrl.fin, { ahora: new Date(), feriados }) : null
   const franja = errorFranja ? null : franjaUrl
   const [cambiandoFecha, setCambiandoFecha] = useState(false)
 
@@ -64,6 +76,7 @@ export function PaginaExplorar() {
   return (
     <div className={estilos.pagina}>
       <h1>{t('explorar.titulo')}</h1>
+      {agregado && <Aviso mensaje={t('detalle.agregado')} onCerrar={cerrarAviso} />}
       {franja ? (
         <>
           <div className={estilos.franja}>

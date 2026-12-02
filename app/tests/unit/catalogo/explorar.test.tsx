@@ -57,9 +57,9 @@ const disponibilidad = {
   unidadesOcupadas: new Set<number>(),
 }
 
-function montar(ruta: string) {
+function montar(ruta: string, state: unknown = null) {
   return render(
-    <MemoryRouter initialEntries={[ruta]}>
+    <MemoryRouter initialEntries={[{ pathname: ruta.split('?')[0], search: ruta.includes('?') ? `?${ruta.split('?')[1]}` : '', state }]}>
       <Routes>
         <Route path="/explorar" element={<PaginaExplorar />} />
         <Route path="/explorar/equipo/:id" element={<p>detalle equipo</p>} />
@@ -98,6 +98,14 @@ describe('Explorar (CA-6 a CA-10)', () => {
     montar(conFranja('/explorar', sabado))
     expect(screen.getByRole('alert')).toHaveTextContent('El retiro y la devolución son solo de lunes a viernes.')
     expect(api.cargarCatalogo).not.toHaveBeenCalled()
+  })
+
+  it('al volver de "Agregar al carrito" muestra el aviso; sin eso, no', async () => {
+    const { unmount } = montar(conFranja('/explorar', franja), { agregado: true })
+    expect(await screen.findByText('Agregado al carrito')).toBeInTheDocument()
+    unmount()
+    montar(conFranja('/explorar', franja))
+    expect(screen.queryByText('Agregado al carrito')).not.toBeInTheDocument()
   })
 
   it('las tarjetas llevan los filtros para volver igual (vista, tipo, q)', async () => {

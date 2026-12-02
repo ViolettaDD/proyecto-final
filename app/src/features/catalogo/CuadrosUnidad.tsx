@@ -1,4 +1,4 @@
-// Carril B. "Selecciona una unidad" (DESIGN.md §7, RN-12): cuadros de 72 × 56 px, blancos, con el
+// Carril B. "Selecciona una unidad" (DESIGN.md §7, RN-12): cuadros de 56 px de alto o más, que crecen con el texto, blancos, con el
 // número grande y el estado chiquito, borde y texto del color del estado. Ocupado y Mantenimiento no se
 // pueden tocar (RN-25). La elegida se rellena de verde, con texto blanco y un check.
 import { useTranslation } from 'react-i18next'

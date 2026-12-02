@@ -10,6 +10,7 @@ import {
   generarBloques,
   partesEnGuayaquil,
 } from '../../lib/fechas'
+import { SIN_FERIADOS, type Feriados } from '../reservas/feriados'
 import type { Franja } from './fechaUrl'
 
 /** [PROVISIONAL P-35] 1 = lunes … 5 = viernes (0 = domingo, como Date). */
@@ -21,7 +22,7 @@ export interface OpcionDia {
   fecha: Date
 }
 
-export type ErrorFranja = 'inicioPasado' | 'finAntesDeInicio' | 'noEsBloque' | 'diaNoLaborable' | 'fueraDeHorario'
+export type ErrorFranja = 'inicioPasado' | 'finAntesDeInicio' | 'noEsBloque' | 'diaNoLaborable' | 'feriado' | 'fueraDeHorario'
 
 const dos = (n: number) => String(n).padStart(2, '0')
 
@@ -72,11 +73,17 @@ function dentroDeHorario(fecha: Date): boolean {
 export function validarFranja(
   inicio: Date,
   fin: Date,
-  { ahora = new Date(), fueraDeHorario = false }: { ahora?: Date; fueraDeHorario?: boolean } = {},
+  {
+    ahora = new Date(),
+    fueraDeHorario = false,
+    feriados = SIN_FERIADOS,
+  }: { ahora?: Date; fueraDeHorario?: boolean; feriados?: Feriados } = {},
 ): ErrorFranja | null {
   if (inicio < ahora) return 'inicioPasado'
   if (fin <= inicio) return 'finAntesDeInicio'
   if (!esInicioDeBloque(inicio) || !esInicioDeBloque(fin)) return 'noEsBloque'
+  // Antes que RN-16: los feriados también cierran para las computadoras [PROVISIONAL].
+  if ([inicio, fin].some((f) => feriados.has(aPartesSelector(f).dia))) return 'feriado'
   if (fueraDeHorario) return null // RN-16
   const laborable = (f: Date) => DIAS_LABORABLES.includes(partesEnGuayaquil(f).diaSemana)
   if (!laborable(inicio) || !laborable(fin)) return 'diaNoLaborable'
@@ -85,9 +92,10 @@ export function validarFranja(
 }
 
 /** Primera franja válida desde ahora: la siguiente hora libre y 2 h después (o hasta el cierre). */
-export function franjaSugerida(ahora: Date, fueraDeHorario = false): Franja {
+export function franjaSugerida(ahora: Date, fueraDeHorario = false, feriados: Feriados = SIN_FERIADOS): Franja {
   const horas = opcionesDeHoras(fueraDeHorario)
   for (const dia of opcionesDeDias(ahora, { dias: 30, fueraDeHorario })) {
+    if (feriados.has(dia.valor)) continue
     const libres = horas.filter((h) => aFecha(dia.valor, h) > ahora)
     // Hace falta al menos una hora después del retiro, el mismo día.
     if (libres.length < 2) continue
