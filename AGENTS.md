@@ -8,7 +8,7 @@ Los administradores aprueban o rechazan, manejan el inventario y registran retir
 Prototipo para presentar al cliente el **miércoles 2 de diciembre de 2026**: primero que funcione, luego que se vea pulido.
 
 ## Fuentes de verdad (en este orden de precedencia)
-1. Lo que dijo el cliente el 11 de noviembre de 2026 (decisiones D-09 a D-40 del PRD).
+1. Lo que dijo el cliente, lo más reciente primero: la presentación del 2 de diciembre de 2026 (D-41 a D-47, [docs/visitas/2026-12-02.md](docs/visitas/2026-12-02.md)) y la visita del 11 de noviembre de 2026 (D-09 a D-40 del PRD).
 2. [docs/prd/prd.md](docs/prd/prd.md): RN-xx (reglas), D-xx (decisiones), P-xx (preguntas abiertas con su "mientras tanto").
 3. [DESIGN.md](DESIGN.md): colores, textos, estados, formatos de fecha y componentes.
 4. [docs/decisiones.md](docs/decisiones.md): decisiones del equipo y todo lo [PROVISIONAL].
@@ -19,6 +19,29 @@ Prototipo para presentar al cliente el **miércoles 2 de diciembre de 2026**: pr
 - Frontend en `app/`: Vite + React + TypeScript estricto, react-router, supabase-js, i18next (es/en), Vitest + Testing Library, Playwright (humo e2e), ESLint.
 - Backend: Supabase alojado (Postgres, Auth, Storage, RLS), Edge Functions (`supabase/functions/`) y pg_cron.
 - Despliegue: Render, sitio estático ([render.yaml](render.yaml)). CI en GitHub Actions.
+
+## Estructura del repositorio
+```
+AGENTS.md, CLAUDE.md   reglas para personas y agentes (CLAUDE.md solo importa este archivo)
+README.md              qué es, integrantes, cómo ejecutarlo y URL pública
+DESIGN.md              sistema de diseño; el agente lo lee aquí, en la raíz
+render.yaml            despliegue en Render
+.env.example           nombres de las variables (los .env reales nunca se suben)
+app/                   la página: src/features/<carril>/, src/components, src/lib, tests/unit, tests/e2e
+supabase/              migrations/ (las aplicadas no se editan), seeds/, functions/ (Edge Functions)
+scripts/               scripts de Node con la service_role (leen scripts/.env.local)
+docs/prd/              prd.md (el PRD) y revision.md (por qué cambió)
+docs/backlog/          historias por épica (E1 a E5) con DADO / CUANDO / ENTONCES; README con la trazabilidad
+docs/specs/            una spec por carril (0N-<carril>/spec.md y tasks.md), modelo de datos y _plantilla/
+docs/diseno/           brand board y pantallas que usa DESIGN.md
+docs/visitas/          notas de cada reunión con el cliente (AAAA-MM-DD.md)
+docs/deuda-tecnica.md  atajos por carril, ordenados por riesgo
+docs/                  además: arquitectura.md, decisiones.md, reparto.md, esquema-inicial/
+docs/fuentes/          IGNORADA por git (.gitignore): datos del cliente. Nunca se sube ni se copia a otra carpeta.
+.claude/               skills (phase-gate, dominio-reservas), subagente revisor y hooks
+.github/               CI y plantilla de PR
+```
+Lo nuevo va en su lugar: una historia en `docs/backlog/`, una spec en `docs/specs/`, una reunión en `docs/visitas/` y un atajo en `docs/deuda-tecnica.md`. No se dejan copias viejas ni versiones sueltas: el historial está en git.
 
 ## Reglas duras (no se negocian)
 - Estilos: **solo** variables de [app/src/styles/tokens.css](app/src/styles/tokens.css) (copiado tal cual de DESIGN.md). Nada de hex, px de color ni fuentes sueltas.
@@ -42,7 +65,7 @@ Prototipo para presentar al cliente el **miércoles 2 de diciembre de 2026**: pr
 
 ## Flujo spec-driven
 1. Sin código sin spec aprobada en `docs/specs/0N-<carril>/spec.md` (plantilla en [docs/specs/_plantilla/](docs/specs/_plantilla/)).
-2. Cada spec cita las RN-xx que implementa y las pantallas de DESIGN.md que toca.
+2. Cada spec cita las RN-xx que implementa, las pantallas de DESIGN.md que toca y sus historias de [docs/backlog/](docs/backlog/README.md); cada historia enlaza a su spec. Al terminar, se actualiza el estado de la historia.
 3. Si una regla depende de un P-xx, se usa su "mientras tanto" y se marca `[PROVISIONAL P-xx]` en la spec **y** en el código (comentario).
 4. La spec la aprueba otra integrante (comentario en el PR de la spec). Luego `tasks.md` con tareas pequeñas.
 5. Al terminar cada tarea: skill `phase-gate` y subagente `revisor`. No se dice "listo" sin salida real de los comandos.

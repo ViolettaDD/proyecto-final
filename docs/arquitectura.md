@@ -36,7 +36,7 @@ Reglas de capa:
 AGENTS.md  CLAUDE.md  render.yaml  .env.example
 .claude/        settings.json, skills/, agents/, scripts/hooks/
 .github/        workflows/ci.yml, pull_request_template.md
-docs/           prd/, diseno/, esquema-inicial/, arquitectura.md, decisiones.md, reparto.md
+docs/           prd/, backlog/, diseno/, visitas/, esquema-inicial/, arquitectura.md, decisiones.md, reparto.md, deuda-tecnica.md (fuentes/ está ignorada)
 docs/specs/     _plantilla/, 00-modelo-datos/, 01-acceso-y-cuentas/, 02-catalogo-e-inventario/, 03-reservas/
 scripts/        crear-usuarios-demo.mjs (Node, service_role desde scripts/.env.local)
 supabase/       config.jsonc, migrations/, seeds/, functions/
