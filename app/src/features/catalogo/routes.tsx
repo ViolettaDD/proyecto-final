@@ -1,6 +1,7 @@
 // Carril B. Rutas de este carril: se registran solas en el router (app/router.tsx).
 import type { RutaFeature } from '../../app/tipos'
 import { PaginaDetalleEquipo } from './PaginaDetalleEquipo'
+import { PaginaDetalleSolicitud } from './PaginaDetalleSolicitud'
 import { PaginaDetalleKit } from './PaginaDetalleKit'
 import { PaginaExplorar } from './PaginaExplorar'
 import { PaginaHoy } from './PaginaHoy'
@@ -19,4 +20,5 @@ export const rutas: RutaFeature[] = [
   // Segunda tarea de B: consumen las funciones del carril C (docs/arquitectura.md).
   { path: '/admin/hoy', element: <PaginaHoy />, acceso: ['admin'] },
   { path: '/admin/solicitudes', element: <PaginaSolicitudes />, acceso: ['admin'] },
+  { path: '/admin/solicitudes/:id', element: <PaginaDetalleSolicitud />, acceso: ['admin'] },
 ]

@@ -209,3 +209,14 @@
   border-radius: var(--radio-l);
   background: var(--color-blanco);
 }
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--tactil-min);
+  color: var(--color-rojo);
+  font: var(--texto-pequeno);
+  font-weight: 700;
+  text-decoration: none;
+}
