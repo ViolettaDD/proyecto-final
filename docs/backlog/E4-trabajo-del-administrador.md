@@ -97,7 +97,7 @@ Aprobar y ver conflictos, editar solicitudes, notas internas, retiros y devoluci
 ## H-E4-07. Reportes
 
 - **Historia:** Como administrador, quiero sacar reportes de reservas por estudiante y de los equipos más usados, para saber cómo se usa el COCOA.
-- **Prioridad:** Si alcanza (alcance 26). El cliente pidió el 2 dic que se implementen (D-46); ver P-47.
+- **Prioridad:** Después (alcance 26). Estaba en "si alcanza"; pasó a "después" el 2 dic porque el cliente pidió implementarlos (D-46, P-47).
 - **Estado en `main`:** Pendiente.
 - **Reglas:** D-06, D-22, D-46 · P-23, P-47.
 - **Spec:** todavía no tiene. Los datos saldrían de las reservas de la [spec 03](../specs/03-reservas/spec.md) (§4); falta decidir qué carril la hace.
