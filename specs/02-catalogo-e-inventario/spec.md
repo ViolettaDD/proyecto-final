@@ -118,7 +118,7 @@ Cada pantalla tiene sus estados cargando, vacío, error y éxito (`EstadosPantal
 1. En el dashboard, **Authentication → URL Configuration**: *Site URL* = `http://localhost:5173`, para que el "Send magic link" del dashboard vuelva a la app. En *Redirect URLs* agrega `http://localhost:5173/**`.
 2. **Authentication → Users → Add user → Create new user** con tu correo y *Auto Confirm User*.
 3. En el **SQL Editor**, antes de pedir el enlace: `update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb where email = '<tu correo>';`. Si tienes una fila en `public.profiles`, su `role` también tiene que decir `admin`.
-4. Apaga la sesión simulada: en `app/.env.local` edita la línea `VITE_SESION_SIMULADA` (déjala vacía o coméntala con `#`) y **reinicia** `npm run dev`. Vaciar la variable desde PowerShell no sirve, porque Vite vuelve a leer `.env.local`. Para volver a la sesión simulada, pon `VITE_SESION_SIMULADA=student` (o `admin`) en esa línea y reinicia.
+4. Apaga la sesión simulada: en `app/.env.local` edita la línea `VITE_SESION_SIMULADA` (déjala vacía o coméntala con `#`) y **reinicia** `npm run dev`. En PowerShell no sirve `$env:VITE_SESION_SIMULADA=''` (borra la variable y Vite vuelve a leer `.env.local`), ni `VITE_SESION_SIMULADA=student npm run dev` (es sintaxis de bash). Para volver a la sesión simulada, pon `VITE_SESION_SIMULADA=student` (o `admin`) en esa línea y reinicia.
 5. **Authentication → Users →** tu usuario **→ ⋯ → Send magic link** y ábrelo en el mismo navegador.
 6. En `/admin/inventario`, cambia una unidad a Mantenimiento, recarga, comprueba que se mantiene y devuélvela a Disponible. Resultado de la dueña el 1 dic 2026: **OK**.
 
