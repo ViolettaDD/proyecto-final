@@ -11,7 +11,7 @@ Correos y recordatorios, español e inglés, diseño para celular, identidad de 
 
 - **Historia:** Como estudiante y como administrador, quiero recibir un correo cuando se pide, se aprueba, se rechaza o se cancela una reserva, para enterarme sin entrar a la página.
 - **Prioridad:** Después (alcance 25).
-- **Estado en `main`:** Pendiente. Solo está el diseño de la función `enviar-correo` en su README (tarea T12 de la spec 01). Ojo: la pantalla "En espera" ya promete que se avisará por correo (deuda técnica, DT-C5).
+- **Estado en `main`:** Pendiente. Solo está el diseño de la función `enviar-correo` en su README (tarea T12 de la spec 01). Ojo: la pantalla "En espera" ya promete que se avisará por correo ([deuda técnica](../deuda-tecnica.md), DT-C5).
 - **Reglas:** RN-27, RN-28, RN-29, RN-30, RN-32 · D-27, D-28 · P-14, P-41.
 - **Spec:** [01, historia H-6 y §9](../specs/01-acceso-y-cuentas/spec.md).
 - **Pantalla:** ninguna (correo).

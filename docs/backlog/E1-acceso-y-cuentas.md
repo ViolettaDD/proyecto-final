@@ -11,7 +11,7 @@ Entrar con la cuenta de la USFQ, cuentas que crea el administrador, bajas, bloqu
 
 - **Historia:** Como estudiante, quiero entrar con mi correo institucional y un código que me llega al correo, para no tener que crear ni recordar otra contraseña.
 - **Prioridad:** Núcleo (alcance 1).
-- **Estado en `main`:** Hecha, con el código al correo como plan B mientras TI no conecte el login de la U [PROVISIONAL P-05]. Además hay una opción secundaria "Entrar con clave" que pidió el equipo el 2 dic y que choca con RN-03; está anotada en la deuda técnica (DT-A2).
+- **Estado en `main`:** Hecha, con el código al correo como plan B mientras TI no conecte el login de la U [PROVISIONAL P-05]. Además hay una opción secundaria "Entrar con clave" que pidió el equipo el 2 dic y que choca con RN-03; está anotada en la [deuda técnica](../deuda-tecnica.md) (DT-A2).
 - **Reglas:** RN-01, RN-02, RN-03 · P-05, P-30.
 - **Spec:** [01, historia H-1, §4 y CA-1 a CA-4](../specs/01-acceso-y-cuentas/spec.md).
 - **Pantalla:** Login, `/acceso`.
