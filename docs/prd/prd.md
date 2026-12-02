@@ -99,7 +99,7 @@ Las numeramos para poder citarlas después en las historias de usuario y en el c
 - RN-02. En el inicio de sesión no hay botón de "crear cuenta". Solo entran los correos que el administrador registró antes.
 - RN-03. La contraseña es la misma de la universidad, así que nosotras no guardamos contraseñas. Para eso necesitamos que TI de la USFQ nos dé acceso (P-05).
 - RN-04. Un estudiante dado de baja ya no puede entrar.
-- RN-40. Al dar de alta a un estudiante, el administrador registra su correo, su nombre, su semestre, su teléfono y su carrera (D-42). Provisional: que se refiera al alta y qué datos son obligatorios está en P-45.
+- RN-40. Al dar de alta a un estudiante, el administrador registra su correo, su nombre, su semestre, su teléfono y su carrera (D-42). Qué datos son obligatorios está en P-45.
 
 ### Carrito y solicitudes
 
@@ -233,7 +233,7 @@ Del 11 de noviembre de 2026:
 Del 2 de diciembre de 2026 (le mostramos el inicio de sesión, la búsqueda de productos y kits, la reserva y lo que hace el administrador):
 
 - D-41. Dar un motivo al cancelar una reserva es opcional.
-- D-42. La nota dice tal cual: "Agregar en alto: correo, nombre, semestre, telefono y carrera." Lo entendemos como los datos que se piden al dar de alta a un estudiante (P-45).
+- D-42. La nota dice tal cual: "Agregar en alto: correo, nombre, semestre, telefono y carrera." Quiere decir "agregar en el alta": son los datos que se piden al dar de alta a un estudiante (lo confirmó el equipo, que tomó la nota). Qué datos son obligatorios está en P-45.
 - D-43. El administrador puede modificar, agregar y eliminar los elementos de los kits.
 - D-44. Hay que simplificar el flujo para cancelar reservas.
 - D-45. El administrador puede modificar, agregar y quitar elementos de los carritos y de las reservas de los estudiantes.
@@ -260,7 +260,7 @@ Para cada duda ponemos la pregunta y lo que vamos a hacer mientras no nos respon
 - P-13. ¿Con cuánto tiempo se mandan los recordatorios? ¿Qué es "notificaciones cada cierto tiempo"? Mientras tanto: uno 24 horas antes de que empiece la reserva y otro 1 hora antes de la devolución, y nada más.
 - P-14. ¿A quién le llega el correo cuando se cancela? Mientras tanto: al estudiante y a los administradores.
 - P-15. ¿Cómo se calcula lo de "5 estrellas"? Depende de P-40. Mientras tanto: no calculamos ninguna puntuación.
-- P-16. ¿De dónde sacamos el semestre y las materias? Resuelta en parte el 2 de diciembre: el semestre lo registra el administrador al dar de alta al estudiante (D-42, RN-40), si P-45 se confirma así. De las materias no se habló. Mientras tanto: no guardamos las materias.
+- P-16. ¿De dónde sacamos el semestre y las materias? Resuelta en parte el 2 de diciembre: el semestre lo registra el administrador al dar de alta al estudiante (D-42, RN-40). De las materias no se habló. Mientras tanto: no guardamos las materias.
 - P-17. ¿El chatbot va en el MVP, dónde y qué responde? Mientras tanto: es un chatbot dentro de la web para preguntas frecuentes, con la prioridad más baja. Si no alcanzamos, sale.
 - P-18. ¿Qué tiene cada kit y se reserva entero o por partes? Resuelta en parte el 2 de diciembre: el administrador modifica, agrega y elimina las piezas de cada kit (D-43). Sigue abierto si se reserva entero o por partes. Mientras tanto: el administrador define qué tiene cada kit y se reserva entero. Un kit está libre solo si todas sus piezas lo están. En la plataforma actual vimos que los kits ya tienen su lista de piezas (por ejemplo, "KIT FS7 #1" con maleta de cámara, lente, etc.), así que podemos partir de ahí.
 - P-19. ¿Cuáles son las políticas de uso, dónde están y hay que guardar que el estudiante las aceptó? Mientras tanto: los términos son opcionales; si el administrador los sube, se muestran antes de mandar la solicitud y guardamos quién aceptó y cuándo. En la plataforma actual no encontramos políticas escritas.
@@ -289,7 +289,7 @@ Para cada duda ponemos la pregunta y lo que vamos a hacer mientras no nos respon
 - P-42. ¿Nos pueden pasar el manual de marca de la USFQ y del COCOA (logos, colores, tipografías)? El cliente pidió "colores de la u, estética, logos", pero no nos dio el manual. Mientras tanto: sacamos la paleta del logo de la USFQ (rojo #ED1C24 y #C41B1E, negro, #1A1A1A, gris claro #EEEEEE y blanco) y usamos Nexa para títulos y Roboto para textos, todo guardado como variables en el [DESIGN.md](../../DESIGN.md). Nexa necesita licencia para web; si no la conseguimos, usamos Montserrat. Cuando llegue el manual, solo cambiamos los valores.
 - P-43. ¿Quieren modo oscuro? Nadie lo mencionó. Mientras tanto: no lo hacemos en el MVP.
 - P-44. En nuestro layout pusimos un corazón para guardar favoritos y una campana de avisos. ¿Le sirven al cliente? Mientras tanto: los favoritos quedan fuera del MVP, y la campana solo muestra los mismos avisos que llegan por correo, más el de "en espera de aprobación" (RN-27).
-- P-45. La nota del 2 de diciembre dice "Agregar en alto: correo, nombre, semestre, telefono y carrera" (D-42). ¿Se refiere a los datos que se piden al dar de alta a un estudiante? ¿Cuáles son obligatorios, y se sigue pidiendo el código Banner? Mientras tanto: son datos del formulario de alta; el correo y el nombre son obligatorios, como hoy, y el resto es opcional.
+- P-45. Al dar de alta a un estudiante se registran correo, nombre, semestre, teléfono y carrera (D-42, RN-40). ¿Cuáles son obligatorios, y se sigue pidiendo el código Banner? Mientras tanto: son datos del formulario de alta; el correo y el nombre son obligatorios, como hoy, y el resto es opcional.
 - P-46. ¿Qué parte de cancelar le pareció larga o difícil? El cliente pidió simplificar el flujo (D-44), pero no dijo qué paso sobra. Mientras tanto: el motivo deja de ser obligatorio (RN-39) y queda una sola confirmación.
 - P-47. ¿Los reportes tienen que estar antes que otras cosas que faltan? El cliente pidió implementarlos (D-46), y en la sección 3 estaban en "si nos da el tiempo". Mientras tanto: pasan a "después". Qué tiene cada reporte sigue en P-23.
 

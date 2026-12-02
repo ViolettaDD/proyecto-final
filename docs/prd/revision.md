@@ -72,7 +72,7 @@ Esta sección explica qué cambió para la versión 0.4 del PRD (entrega del 2 d
 
 25. Cancelar (alcance 15, RN-39 nueva, D-41, D-44, P-46 nueva). El cliente pidió que el motivo al cancelar sea opcional y que cancelar sea más simple. Hoy la página pide un motivo obligatorio, que agregamos nosotras (spec 03, CA-6b). Agregamos RN-39 y, como no dijo qué paso sobra, la pregunta P-46. Mientras tanto: sin motivo obligatorio y con una sola confirmación.
 
-26. Datos del estudiante al darlo de alta (alcance 3, RN-40 nueva, D-42, P-45 nueva, P-16). La nota dice "Agregar en alto: correo, nombre, semestre, telefono y carrera". La citamos tal cual en D-42 y la entendemos como los datos del formulario de alta; lo preguntamos en P-45, junto con cuáles son obligatorios. Con esto P-16 queda resuelta en parte: el semestre lo registra el administrador; de las materias no se habló.
+26. Datos del estudiante al darlo de alta (alcance 3, RN-40 nueva, D-42, P-45 nueva, P-16). La nota dice "Agregar en alto: correo, nombre, semestre, telefono y carrera". La citamos tal cual en D-42; "en alto" quiere decir "en el alta" (lo confirmó el equipo, que tomó la nota), así que son los datos del formulario de alta. Qué datos son obligatorios lo preguntamos en P-45. Con esto P-16 queda resuelta en parte: el semestre lo registra el administrador; de las materias no se habló.
 
 27. Kits (alcance 8, D-43, P-18). El cliente pidió que el administrador pueda modificar, agregar y eliminar los elementos de los kits. Lo sumamos al alcance 8 y P-18 queda resuelta en parte: falta saber si un kit se reserva entero o por partes.
 
