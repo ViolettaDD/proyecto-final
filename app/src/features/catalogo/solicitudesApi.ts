@@ -16,7 +16,7 @@ const COLUMNAS =
 export async function listarSolicitudes(bd: SupabaseClient = clientePorDefecto): Promise<SolicitudAdmin[]> {
   const { data, error } = await bd.from('v_admin_requests').select(COLUMNAS).order('created_at')
   if (error) throw error
-  return data as SolicitudAdmin[]
+  return data as unknown as SolicitudAdmin[]
 }
 
 export async function listarHoy(bd: SupabaseClient = clientePorDefecto): Promise<SolicitudHoy[]> {
@@ -25,7 +25,7 @@ export async function listarHoy(bd: SupabaseClient = clientePorDefecto): Promise
     .select(`${COLUMNAS}, picks_up_today, returns_today`)
     .order('starts_at')
   if (error) throw error
-  return data as SolicitudHoy[]
+  return data as unknown as SolicitudHoy[]
 }
 
 /** null si el id no es válido o la solicitud no existe. */
@@ -33,7 +33,7 @@ export async function leerSolicitud(id: number, bd: SupabaseClient = clientePorD
   if (!Number.isInteger(id) || id <= 0) return null
   const { data, error } = await bd.from('v_admin_requests').select(COLUMNAS).eq('id', id).maybeSingle()
   if (error) throw error
-  return (data as SolicitudAdmin | null) ?? null
+  return (data as unknown as SolicitudAdmin | null) ?? null
 }
 
 /** La nota interna (P-12) solo se guarda junto con un cambio de estado: C no ofrece guardarla sola. */

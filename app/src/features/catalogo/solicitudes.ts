@@ -1,7 +1,9 @@
 // Carril B, 2.ª tarea (spec 02b). Lógica sin pantalla de Solicitudes y Hoy del administrador.
 // Los datos vienen de las vistas de C (v_admin_requests, v_today_reservations); la validación real
 // de cada cambio la hace change_request_status en la base.
+import type { TFunction } from 'i18next'
 import type { EstadoReserva } from '../../lib/estados'
+import { formatearCodigoReserva } from '../../lib/fechas'
 
 export interface ArticuloSolicitud {
   id: number
@@ -132,4 +134,19 @@ export function errorDeSolicitud(error: unknown): ErrorSolicitud {
     }
   }
   return new ErrorSolicitud(codigo, conflictoCon)
+}
+
+/** Texto para el admin: el conflicto con su código; el resto con los textos de C (reservas:errores.<codigo>). */
+export function mensajeDeError(
+  e: ErrorSolicitud,
+  t: TFunction,
+  existe: (clave: string) => boolean,
+): string {
+  if (e.codigo === 'conflict') {
+    return e.conflictoCon === null
+      ? t('catalogo:admin.errores.conflictSinCodigo')
+      : t('catalogo:admin.errores.conflict', { codigo: formatearCodigoReserva(e.conflictoCon) })
+  }
+  const clave = `reservas:errores.${e.codigo}`
+  return existe(clave) ? t(clave) : t('reservas:errores.generico')
 }

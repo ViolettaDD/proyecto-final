@@ -6,6 +6,7 @@ import { PaginaExplorar } from './PaginaExplorar'
 import { PaginaInicio } from './PaginaInicio'
 import { PaginaInventario } from './PaginaInventario'
 import { PaginaMarcador } from './PaginaMarcador'
+import { PaginaSolicitudes } from './PaginaSolicitudes'
 
 export const rutas: RutaFeature[] = [
   // Inicio del estudiante: primero la fecha (D-30, DESIGN.md §3).
@@ -17,5 +18,5 @@ export const rutas: RutaFeature[] = [
   { path: '/admin/inventario', element: <PaginaInventario />, acceso: ['admin'] },
   // Segunda tarea de B: consumen las funciones del carril C (docs/arquitectura.md).
   { path: '/admin/hoy', element: <PaginaMarcador clave="hoy" />, acceso: ['admin'] },
-  { path: '/admin/solicitudes', element: <PaginaMarcador clave="solicitudes" />, acceso: ['admin'] },
+  { path: '/admin/solicitudes', element: <PaginaSolicitudes />, acceso: ['admin'] },
 ]
