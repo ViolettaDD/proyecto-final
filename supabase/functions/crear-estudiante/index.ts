@@ -102,6 +102,83 @@ export function crearManejador(d: Dependencias) {
   }
 }
 
+// ---------- Capa HTTP (Auth Admin + REST con fetch). Sin supabase-js: el editor del panel de
+// Supabase no empaqueta imports dinámicos y con uno la función se caía al arrancar (WORKER_ERROR).
+
+export interface ConfigHttp {
+  url: string
+  /** SUPABASE_ANON_KEY: para validar el JWT de quien llama. */
+  anon: string
+  /** SUPABASE_SERVICE_ROLE_KEY: solo aquí, nunca en el frontend. */
+  service: string
+  dominios: readonly string[]
+  fetch: typeof fetch
+}
+
+export function crearDependenciasHttp(c: ConfigHttp): Dependencias {
+  const base = c.url.replace(/\/+$/, '')
+  const comoServicio = (extra: Record<string, string> = {}) => ({
+    apikey: c.service,
+    Authorization: `Bearer ${c.service}`,
+    'content-type': 'application/json',
+    ...extra,
+  })
+  return {
+    dominios: c.dominios,
+
+    async quienLlama(authorization) {
+      const r = await c.fetch(`${base}/auth/v1/user`, { headers: { Authorization: authorization, apikey: c.anon } })
+      if (!r.ok) return null
+      const u = (await r.json()) as { id?: unknown; app_metadata?: { role?: unknown } }
+      if (typeof u.id !== 'string') return null
+      const rol = u.app_metadata?.role
+      return { id: u.id, rol: typeof rol === 'string' ? rol : null }
+    },
+
+    async crearUsuario(email, fullName) {
+      const r = await c.fetch(`${base}/auth/v1/admin/users`, {
+        method: 'POST',
+        headers: comoServicio(),
+        body: JSON.stringify({
+          email,
+          email_confirm: true,
+          app_metadata: { role: 'student' }, // la verdad del rol (is_admin() la lee del JWT)
+          user_metadata: { full_name: fullName },
+        }),
+      })
+      const cuerpo = (await r.json().catch(() => ({}))) as { id?: unknown; error_code?: unknown; code?: unknown; msg?: unknown }
+      if (r.ok && typeof cuerpo.id === 'string') return { id: cuerpo.id }
+      const texto = `${String(cuerpo.error_code ?? cuerpo.code ?? '')} ${String(cuerpo.msg ?? '')}`
+      return { error: /email_exists|already.*registered|already exists/i.test(texto) ? 'already_exists' : 'internal' }
+    },
+
+    async guardarPerfil(p) {
+      const perfil = await c.fetch(`${base}/rest/v1/profiles`, {
+        method: 'POST',
+        headers: comoServicio({ Prefer: 'return=minimal' }),
+        body: JSON.stringify({
+          id: p.id,
+          email: p.email,
+          full_name: p.full_name,
+          student_code: p.student_code,
+          role: 'student', // espejo de app_metadata.role
+        }),
+      })
+      if (!perfil.ok) return false
+      const autorizado = await c.fetch(`${base}/rest/v1/authorized_emails`, {
+        method: 'POST',
+        headers: comoServicio({ Prefer: 'resolution=merge-duplicates,return=minimal' }),
+        body: JSON.stringify({ email: p.email, role: 'student', created_by: p.creadoPor }),
+      })
+      return autorizado.ok
+    },
+
+    async borrarUsuario(id) {
+      await c.fetch(`${base}/auth/v1/admin/users/${encodeURIComponent(id)}`, { method: 'DELETE', headers: comoServicio() })
+    },
+  }
+}
+
 // ---------- Arranque en Supabase (Deno). En Vitest no existe Deno y no se ejecuta. ----------
 
 interface DenoMinimo {
@@ -113,56 +190,15 @@ const deno = (globalThis as { Deno?: DenoMinimo }).Deno
 
 if (deno) {
   const env = (k: string) => deno.env.get(k) ?? ''
-  // Especificador en variable: Vite/Vitest no intentan resolverlo; Deno sí lo entiende.
-  const modulo = 'npm:@supabase/supabase-js@2'
-  const { createClient } = await import(modulo)
-  const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
-    auth: { persistSession: false, autoRefreshToken: false },
-  })
-
   deno.serve(
-    crearManejador({
-      dominios: leerDominios(deno.env.get('ALLOWED_DOMAINS')),
-      async quienLlama(authorization) {
-        const comoUsuario = createClient(env('SUPABASE_URL'), env('SUPABASE_ANON_KEY'), {
-          global: { headers: { Authorization: authorization } },
-          auth: { persistSession: false, autoRefreshToken: false },
-        })
-        const { data, error } = await comoUsuario.auth.getUser()
-        if (error || !data?.user) return null
-        const rol = data.user.app_metadata?.role
-        return { id: data.user.id as string, rol: typeof rol === 'string' ? rol : null }
-      },
-      async crearUsuario(email, fullName) {
-        const { data, error } = await admin.auth.admin.createUser({
-          email,
-          email_confirm: true,
-          app_metadata: { role: 'student' }, // la verdad del rol (is_admin() la lee del JWT)
-          user_metadata: { full_name: fullName },
-        })
-        if (error) {
-          const yaExiste = error.code === 'email_exists' || /already.*registered|already exists/i.test(error.message ?? '')
-          return { error: yaExiste ? 'already_exists' : 'internal' }
-        }
-        return { id: data.user.id as string }
-      },
-      async guardarPerfil(p) {
-        const perfil = await admin.from('profiles').insert({
-          id: p.id,
-          email: p.email,
-          full_name: p.full_name,
-          student_code: p.student_code,
-          role: 'student', // espejo de app_metadata.role
-        })
-        if (perfil.error) return false
-        const autorizado = await admin
-          .from('authorized_emails')
-          .upsert({ email: p.email, role: 'student', created_by: p.creadoPor })
-        return !autorizado.error
-      },
-      async borrarUsuario(id) {
-        await admin.auth.admin.deleteUser(id)
-      },
-    }),
+    crearManejador(
+      crearDependenciasHttp({
+        url: env('SUPABASE_URL'),
+        anon: env('SUPABASE_ANON_KEY'),
+        service: env('SUPABASE_SERVICE_ROLE_KEY'),
+        dominios: leerDominios(deno.env.get('ALLOWED_DOMAINS')),
+        fetch: (...args) => fetch(...args),
+      }),
+    ),
   )
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
+  crearDependenciasHttp,
   crearManejador,
   validarAlta,
   type Dependencias,
@@ -105,5 +106,94 @@ describe('crear-estudiante (spec 01 §5)', () => {
     expect(opciones.status).toBe(204)
     expect(opciones.headers.get('access-control-allow-headers')).toMatch(/authorization/i)
     expect((await crearManejador(deps())(pedir(null, { metodo: 'GET' }))).status).toBe(405)
+  })
+})
+
+// Capa HTTP real de la función (sin supabase-js: el editor del panel no empaqueta imports dinámicos).
+describe('crearDependenciasHttp (Auth Admin + REST con fetch)', () => {
+  const url = 'https://ref.supabase.co'
+  type Llamada = { url: string; init: RequestInit }
+  function fetchFalso(respuestas: Array<{ status: number; body?: unknown }>) {
+    const llamadas: Llamada[] = []
+    const f = vi.fn(async (u: string | URL | Request, init?: RequestInit) => {
+      llamadas.push({ url: String(u), init: init ?? {} })
+      const r = respuestas.shift() ?? { status: 200, body: {} }
+      return new Response(r.body === undefined ? null : JSON.stringify(r.body), { status: r.status })
+    })
+    return { f: f as unknown as typeof fetch, llamadas }
+  }
+  const cabecera = (l: Llamada, k: string) => new Headers(l.init.headers).get(k)
+
+  it('quienLlama: GET /auth/v1/user con el JWT de quien llama y la anon key', async () => {
+    const { f, llamadas } = fetchFalso([{ status: 200, body: { id: 'a-1', app_metadata: { role: 'admin' } } }])
+    const d = crearDependenciasHttp({ url, anon: 'ANON', service: 'SRV', fetch: f, dominios: [] })
+    expect(await d.quienLlama('Bearer jwt-x')).toEqual({ id: 'a-1', rol: 'admin' })
+    expect(llamadas[0]?.url).toBe(`${url}/auth/v1/user`)
+    expect(cabecera(llamadas[0]!, 'authorization')).toBe('Bearer jwt-x')
+    expect(cabecera(llamadas[0]!, 'apikey')).toBe('ANON')
+  })
+
+  it('quienLlama: token inválido → null', async () => {
+    const { f } = fetchFalso([{ status: 401, body: { msg: 'invalid JWT' } }])
+    const d = crearDependenciasHttp({ url, anon: 'ANON', service: 'SRV', fetch: f, dominios: [] })
+    expect(await d.quienLlama('Bearer malo')).toBeNull()
+  })
+
+  it('crearUsuario: POST /auth/v1/admin/users con la service key, confirmado y rol student', async () => {
+    const { f, llamadas } = fetchFalso([{ status: 200, body: { id: 'n-1' } }])
+    const d = crearDependenciasHttp({ url, anon: 'ANON', service: 'SRV', fetch: f, dominios: [] })
+    expect(await d.crearUsuario('ana@usfq.edu.ec', 'Ana')).toEqual({ id: 'n-1' })
+    const l = llamadas[0]!
+    expect(l.url).toBe(`${url}/auth/v1/admin/users`)
+    expect(l.init.method).toBe('POST')
+    expect(cabecera(l, 'apikey')).toBe('SRV')
+    expect(cabecera(l, 'authorization')).toBe('Bearer SRV')
+    expect(JSON.parse(String(l.init.body))).toEqual({
+      email: 'ana@usfq.edu.ec',
+      email_confirm: true,
+      app_metadata: { role: 'student' },
+      user_metadata: { full_name: 'Ana' },
+    })
+  })
+
+  it('crearUsuario: correo ya registrado → already_exists; otro error → internal', async () => {
+    const ya = fetchFalso([{ status: 422, body: { error_code: 'email_exists', msg: 'already registered' } }])
+    expect(
+      await crearDependenciasHttp({ url, anon: 'A', service: 'S', fetch: ya.f, dominios: [] }).crearUsuario('a@b', 'A'),
+    ).toEqual({ error: 'already_exists' })
+    const otro = fetchFalso([{ status: 500, body: { msg: 'boom' } }])
+    expect(
+      await crearDependenciasHttp({ url, anon: 'A', service: 'S', fetch: otro.f, dominios: [] }).crearUsuario('a@b', 'A'),
+    ).toEqual({ error: 'internal' })
+  })
+
+  it('guardarPerfil: inserta en profiles y luego upsert en authorized_emails', async () => {
+    const { f, llamadas } = fetchFalso([{ status: 201 }, { status: 201 }])
+    const d = crearDependenciasHttp({ url, anon: 'A', service: 'SRV', fetch: f, dominios: [] })
+    const ok = await d.guardarPerfil({
+      id: 'n-1', email: 'ana@usfq.edu.ec', full_name: 'Ana', student_code: '001', creadoPor: 'a-1',
+    })
+    expect(ok).toBe(true)
+    expect(llamadas[0]?.url).toBe(`${url}/rest/v1/profiles`)
+    expect(JSON.parse(String(llamadas[0]?.init.body))).toEqual({
+      id: 'n-1', email: 'ana@usfq.edu.ec', full_name: 'Ana', student_code: '001', role: 'student',
+    })
+    expect(llamadas[1]?.url).toBe(`${url}/rest/v1/authorized_emails`)
+    expect(cabecera(llamadas[1]!, 'prefer')).toMatch(/resolution=merge-duplicates/)
+    expect(JSON.parse(String(llamadas[1]?.init.body))).toEqual({ email: 'ana@usfq.edu.ec', role: 'student', created_by: 'a-1' })
+  })
+
+  it('guardarPerfil: si falla profiles devuelve false y no sigue', async () => {
+    const { f, llamadas } = fetchFalso([{ status: 409, body: { message: 'duplicate' } }])
+    const d = crearDependenciasHttp({ url, anon: 'A', service: 'S', fetch: f, dominios: [] })
+    expect(await d.guardarPerfil({ id: 'n', email: 'e', full_name: 'f', student_code: null, creadoPor: 'a' })).toBe(false)
+    expect(llamadas).toHaveLength(1)
+  })
+
+  it('borrarUsuario: DELETE /auth/v1/admin/users/<id>', async () => {
+    const { f, llamadas } = fetchFalso([{ status: 200, body: {} }])
+    await crearDependenciasHttp({ url, anon: 'A', service: 'S', fetch: f, dominios: [] }).borrarUsuario('n-1')
+    expect(llamadas[0]?.url).toBe(`${url}/auth/v1/admin/users/n-1`)
+    expect(llamadas[0]?.init.method).toBe('DELETE')
   })
 })
