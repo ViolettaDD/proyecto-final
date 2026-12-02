@@ -155,6 +155,12 @@
   font: var(--texto-pequeno);
 }
 
+.conIcono {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
 .botonesConfirmar {
   display: flex;
   flex-wrap: wrap;

@@ -223,8 +223,11 @@ function FilaUnidad({
               textoCargando={t('catalogo:inventario.guardando')}
               onClick={() => void guardar(pendiente)}
             >
-              <IconoEquis />
-              {t('catalogo:inventario.siMarcar')}
+              {/* Boton mete los children en un solo span: este span separa y centra la equis (sin tocar Boton). */}
+              <span className={estilos.conIcono}>
+                <IconoEquis />
+                {t('catalogo:inventario.siMarcar')}
+              </span>
             </Boton>
             <Boton
               variante="secundario"
