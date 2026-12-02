@@ -39,7 +39,6 @@
   "explorar": {
     "titulo": "Explorar",
     "sinFecha": "Primero elige cuándo retiras y cuándo devuelves para ver qué está disponible.",
-    "franja": "Para {{franja}}",
     "tipo": "Tipo de artículo",
     "productos": "Productos",
     "kits": "Kits",

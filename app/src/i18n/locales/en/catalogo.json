@@ -39,7 +39,6 @@
   "explorar": {
     "titulo": "Explore",
     "sinFecha": "First choose when you pick up and when you return to see what's available.",
-    "franja": "For {{franja}}",
     "tipo": "Item type",
     "productos": "Products",
     "kits": "Kits",
