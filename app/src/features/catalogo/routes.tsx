@@ -3,9 +3,9 @@ import type { RutaFeature } from '../../app/tipos'
 import { PaginaDetalleEquipo } from './PaginaDetalleEquipo'
 import { PaginaDetalleKit } from './PaginaDetalleKit'
 import { PaginaExplorar } from './PaginaExplorar'
+import { PaginaHoy } from './PaginaHoy'
 import { PaginaInicio } from './PaginaInicio'
 import { PaginaInventario } from './PaginaInventario'
-import { PaginaMarcador } from './PaginaMarcador'
 import { PaginaSolicitudes } from './PaginaSolicitudes'
 
 export const rutas: RutaFeature[] = [
@@ -17,6 +17,6 @@ export const rutas: RutaFeature[] = [
   { path: '/explorar/kit/:id', element: <PaginaDetalleKit />, acceso: ['student'] },
   { path: '/admin/inventario', element: <PaginaInventario />, acceso: ['admin'] },
   // Segunda tarea de B: consumen las funciones del carril C (docs/arquitectura.md).
-  { path: '/admin/hoy', element: <PaginaMarcador clave="hoy" />, acceso: ['admin'] },
+  { path: '/admin/hoy', element: <PaginaHoy />, acceso: ['admin'] },
   { path: '/admin/solicitudes', element: <PaginaSolicitudes />, acceso: ['admin'] },
 ]
