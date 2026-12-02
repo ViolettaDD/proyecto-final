@@ -87,7 +87,10 @@ describe('Inventario del administrador (CA-16 a CA-19)', () => {
     expect(within(u1).getByLabelText('Estado')).toHaveValue('available')
 
     await usuario.selectOptions(within(u1).getByLabelText('Estado'), 'damaged')
-    await usuario.click(within(within(u1).getByRole('alertdialog')).getByRole('button', { name: 'Sí, marcar' }))
+    const siMarcar = within(within(u1).getByRole('alertdialog')).getByRole('button', { name: 'Sí, marcar' })
+    // DESIGN.md §7: el botón de peligro lleva un ícono de equis, escondido del lector de pantalla.
+    expect(siMarcar.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
+    await usuario.click(siMarcar)
     expect(api.cambiarEstadoUnidad).toHaveBeenCalledWith(7, 'damaged')
     expect(await within(u1).findByText('Dañado', { selector: '[data-estado]' })).toBeInTheDocument()
     expect(within(fx6).getByText('Total 1 · Disponibles 0 · En mantenimiento 1')).toBeInTheDocument()
@@ -127,6 +130,20 @@ describe('Inventario del administrador (CA-16 a CA-19)', () => {
     expect(within(u1).getByLabelText('Estado')).toBeDisabled()
     terminar()
     expect(await within(u1).findByText('Mantenimiento', { selector: '[data-estado]' })).toBeInTheDocument()
+  })
+
+  it('una unidad Ocupada se muestra sin poder elegir Ocupado, pero se puede pasar a otro estado [PROVISIONAL]', async () => {
+    const usuario = userEvent.setup()
+    const datos = inventario()
+    datos[0]!.unidades[0]!.status = 'occupied' as never
+    api.cargarInventario.mockResolvedValue(datos)
+    montar()
+    const fx6 = await screen.findByRole('listitem', { name: 'Cámara Sony FX6' })
+    await usuario.click(within(fx6).getByRole('button', { name: /Ver unidades/ }))
+    const u1 = within(fx6).getByRole('group', { name: 'Unidad 1' })
+    expect(within(u1).getByRole('option', { name: 'Ocupado' })).toBeDisabled()
+    await usuario.selectOptions(within(u1).getByLabelText('Estado'), 'available')
+    expect(api.cambiarEstadoUnidad).toHaveBeenCalledWith(7, 'available')
   })
 
   it('sin permiso (sesión simulada o sin rol admin) avisa y la pantalla sigue (CA-18)', async () => {

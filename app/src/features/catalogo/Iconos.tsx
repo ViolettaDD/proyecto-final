@@ -41,6 +41,15 @@ export function IconoBuscar() {
   )
 }
 
+/** Equis del botón de peligro (DESIGN.md §7: basurero o equis). Va dentro de los children de Boton. */
+export function IconoEquis() {
+  return (
+    <svg width={18} height={18} viewBox="0 0 24 24" {...base} strokeWidth={2.4}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  )
+}
+
 export function IconoCheck() {
   return (
     <svg width={16} height={16} viewBox="0 0 24 24" {...base} strokeWidth={3}>

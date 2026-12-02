@@ -9,7 +9,7 @@ import { Cargando, ErrorPantalla, Vacio } from '../../components/EstadosPantalla
 import type { EstadoUnidad } from '../../lib/estados'
 import { normalizar, numeroDeUnidad } from './estadoArticulo'
 import { EtiquetaUnidad } from './EtiquetaUnidad'
-import { IconoBuscar } from './Iconos'
+import { IconoBuscar, IconoEquis } from './Iconos'
 import {
   ESTADOS_EDITABLES,
   ESTADOS_QUE_SACAN,
@@ -172,7 +172,9 @@ function FilaUnidad({
     else void guardar(estado)
   }
 
-  // "Ocupado" no se pone a mano (lo ponen las reservas); si la unidad está así, se muestra sin poder elegirlo.
+  // "Ocupado" no se pone a mano (lo ponen las reservas); si la unidad está así, se muestra sin poder elegirlo,
+  // pero el admin sí puede pasarla a otro estado.
+  // [PROVISIONAL] C decide si Ocupado lo maneja solo la reserva
   const opciones: EstadoUnidad[] = unidad.status === 'occupied' ? ['occupied', ...ESTADOS_EDITABLES] : [...ESTADOS_EDITABLES]
 
   return (
@@ -221,6 +223,7 @@ function FilaUnidad({
               textoCargando={t('catalogo:inventario.guardando')}
               onClick={() => void guardar(pendiente)}
             >
+              <IconoEquis />
               {t('catalogo:inventario.siMarcar')}
             </Boton>
             <Boton
