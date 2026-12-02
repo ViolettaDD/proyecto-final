@@ -1,6 +1,6 @@
 # Spec 0N — <nombre>
 
-> Copia esta carpeta a `specs/0N-<carril>/` (o a una subcarpeta por tarea grande). Borra las notas entre `<>`.
+> Copia esta carpeta a `docs/specs/0N-<carril>/` (o a una subcarpeta por tarea grande). Borra las notas entre `<>`.
 > Estado: Borrador | En revisión | **Aprobada por <nombre>, <fecha>**. Sin "Aprobada" no se escribe código (AGENTS.md, Flujo).
 
 - **Carril / dueña:** <A, B o C> / <nombre>

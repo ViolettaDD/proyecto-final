@@ -1,6 +1,6 @@
 # features/reservas — Reservas (carril C)
 
-**Dueña:** ver [docs/reparto.md](../../../../docs/reparto.md). **Spec:** [specs/03-reservas](../../../../specs/03-reservas/) (sin spec aprobada no se programa).
+**Dueña:** ver [docs/reparto.md](../../../../docs/reparto.md). **Spec:** [docs/specs/03-reservas](../../../../docs/specs/03-reservas/) (sin spec aprobada no se programa).
 
 ## Qué es de este carril (solo la dueña lo edita)
 - Todo dentro de `app/src/features/reservas/`.

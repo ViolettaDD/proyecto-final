@@ -1,6 +1,6 @@
 # features/acceso — Acceso, cuentas y correos (carril A)
 
-**Dueña:** ver [docs/reparto.md](../../../../docs/reparto.md). **Spec:** [specs/01-acceso-y-cuentas](../../../../specs/01-acceso-y-cuentas/) (sin spec aprobada no se programa).
+**Dueña:** ver [docs/reparto.md](../../../../docs/reparto.md). **Spec:** [docs/specs/01-acceso-y-cuentas](../../../../docs/specs/01-acceso-y-cuentas/) (sin spec aprobada no se programa).
 
 ## Qué es de este carril (solo la dueña lo edita)
 - Todo dentro de `app/src/features/acceso/`.

@@ -15,7 +15,7 @@ No digas "listo" sin haber corrido cada punto y pegado la **salida real**. Si un
 - [ ] Si se tocó navegación o una pantalla: `npm run test:e2e` (humo) en verde.
 
 ## 2. Spec
-- [ ] Existe `specs/0N-*/spec.md` aprobada y la tarea está en su `tasks.md`.
+- [ ] Existe `docs/specs/0N-*/spec.md` aprobada y la tarea está en su `tasks.md`.
 - [ ] Cada criterio Dado/Cuando/Entonces de la tarea se cumple, **incluidos errores y vacíos**. Lista cada uno con ✔ y cómo se comprobó.
 - [ ] Cada RN-xx citada se cumple. Lo que depende de un P-xx está marcado `[PROVISIONAL P-xx]` en código y spec.
 - [ ] Nada fuera de alcance se coló.

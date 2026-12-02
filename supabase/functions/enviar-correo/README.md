@@ -1,6 +1,6 @@
 # enviar-correo (SIN implementar)
 
-Dueña: carril A. Spec: `specs/01-acceso-y-cuentas`. La consume el carril C (cambios de estado) y pg_cron (recordatorios).
+Dueña: carril A. Spec: `docs/specs/01-acceso-y-cuentas`. La consume el carril C (cambios de estado) y pg_cron (recordatorios).
 
 **Propósito.** Mandar los correos transaccionales, solo al correo institucional (RN-32).
 
