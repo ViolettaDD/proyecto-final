@@ -1,5 +1,7 @@
 # Spec 03 — Reservas
 
+> **Historias del backlog:** [E3-reserva-del-estudiante.md](../../backlog/E3-reserva-del-estudiante.md) (H-E3-01 a H-E3-07). Las funciones del administrador están en [E4](../../backlog/E4-trabajo-del-administrador.md), historias H-E4-01 a H-E4-05, y la campana en [E5](../../backlog/E5-avisos-y-experiencia.md), H-E5-03. Trazabilidad completa en el [índice del backlog](../../backlog/README.md).
+
 > Estado: **En revisión**. El código se escribió antes de la aprobación, por encargo de la dueña del carril el 2 dic 2026. Falta que otra integrante apruebe esta spec en el PR.
 
 - **Carril / dueña:** C / Ariana Puerta

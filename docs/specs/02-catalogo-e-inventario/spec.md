@@ -1,5 +1,7 @@
 # Spec 02 — Catálogo e inventario (alcance de la demo del 2 dic 2026)
 
+> **Historias del backlog:** [E2-catalogo-e-inventario.md](../../backlog/E2-catalogo-e-inventario.md) (H-E2-01 a H-E2-10). Las pantallas Solicitudes y Hoy (§8) están en [E4](../../backlog/E4-trabajo-del-administrador.md), historias H-E4-01, H-E4-03, H-E4-04 y H-E4-06. Trazabilidad completa en el [índice del backlog](../../backlog/README.md).
+
 > Estado: **En revisión** (pide aprobación en el PR "catalogo: spec 02").
 
 - **Carril / dueña:** B / Violetta Delle-Donne (también dueña del proyecto Supabase alojado)

@@ -1,5 +1,7 @@
 # Spec 01 — Acceso, cuentas y correos (carril A)
 
+> **Historias del backlog:** [E1-acceso-y-cuentas.md](../../backlog/E1-acceso-y-cuentas.md) (H-E1-01 a H-E1-07). Los correos de esta spec (§9) están en [E5](../../backlog/E5-avisos-y-experiencia.md), historias H-E5-01 y H-E5-02. Trazabilidad completa en el [índice del backlog](../../backlog/README.md).
+
 > Estado: **Aprobada por Emilse Simbaña, 1 dic 2026** (dueña del carril; falta la revisión de otra integrante en el PR, AGENTS.md).
 > Convención: esquema en inglés y valores de los enums compartidos (DE-14, confirmada el 1 dic). Contrato para B y C: [contrato.md](contrato.md).
 
