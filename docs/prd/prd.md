@@ -1,10 +1,10 @@
 # PRD de USFQ Reserva COCOA
 
-Versión 0.3, para el avance 2. Ya incluye los cambios que anotamos en [revision.md](revision.md).
+Versión 0.4, entrega del 2 dic. Ya incluye los cambios que anotamos en [revision.md](revision.md), también los de la sección "Avance 2 y visita del 2 dic".
 
-De dónde sacamos todo: los cinco resúmenes de la entrevista por Zoom, nuestro documento del avance 1 (con lo que el cliente nos respondió en clase y en la visita del 11 de noviembre) y lo que vimos nosotras mismas en la plataforma que usan hoy, https://cocoausfq.ezrentalstore.com, que revisamos el 25 de noviembre.
+De dónde sacamos todo: los cinco resúmenes de la entrevista por Zoom, nuestro documento del avance 1 (con lo que el cliente nos respondió en clase y en la visita del 11 de noviembre) lo que vimos nosotras mismas en la plataforma que usan hoy, https://cocoausfq.ezrentalstore.com, que revisamos el 25 de noviembre, y lo que nos pidió el cliente cuando le presentamos el prototipo el 2 de diciembre ([notas de la visita](../visitas/2026-12-02.md)).
 
-Cuando dos fuentes dicen cosas distintas, nos quedamos con lo que dijo el cliente en la visita del 11 de noviembre.
+Cuando dos fuentes dicen cosas distintas, nos quedamos con lo que dijo el cliente en la visita del 11 de noviembre. Para lo que se habló en la presentación del 2 de diciembre, manda lo que dijo ese día.
 
 Quienes aprueban son Santiago (el administrador) y Luis Daniel (su jefe).
 
@@ -38,7 +38,7 @@ Vamos a hacer desde cero una página web, pensada primero para el celular, donde
 
 Estudiantes. Son de cine, periodismo y comunicación, y su cuenta la crea el administrador. Casi siempre entran desde el celular, entre clases. Necesitan entrar con su correo y contraseña de la U, buscar qué hay libre para una fecha y hora, armar un carrito con varios equipos, kits o espacios, mandar todo en una sola solicitud, ver si está pendiente, aprobada o rechazada, cancelar si hace falta, revisar su historial y recibir avisos y recordatorios por correo.
 
-Administradores. Son dos: Santiago y Luis Daniel. También usan mucho el celular. Necesitan crear, dar de baja y bloquear estudiantes, aprobar o rechazar solicitudes, cambiar cualquier carrito o solicitud, agregar, editar y quitar equipos, unidades, kits y espacios, cambiar el estado de los equipos, configurar horarios, dejar notas en las reservas, ver su panel del día y sacar reportes.
+Administradores. Son dos: Santiago y Luis Daniel. También usan mucho el celular. Necesitan crear estudiantes (con su correo, nombre, semestre, teléfono y carrera, RN-40), darlos de baja y bloquearlos, aprobar o rechazar solicitudes, cambiar cualquier carrito o solicitud, agregar, editar y quitar equipos, unidades, kits y espacios, cambiar el estado de los equipos, configurar horarios, dejar notas en las reservas, ver su panel del día y sacar reportes.
 
 Bodega COCOA. Es la gente de la bodega donde se entregan y se reciben los equipos. El cliente la mencionó en la visita ("2 administradores + bodega COCOA"), pero no sabemos qué permisos tendría (P-03). Lo que necesitan es entregar y recibir equipos y dejar registrado cuándo salió y cuándo volvió cada cosa.
 
@@ -47,7 +47,7 @@ Los profesores no son usuarios de la plataforma.
 
 ## 3. Alcance del MVP
 
-Todavía falta que el cliente nos diga qué tiene que funcionar sí o sí el 2 de diciembre (P-28). Mientras tanto, vamos a trabajar en este orden:
+El 2 de diciembre le presentamos al cliente el prototipo (P-28 quedó cerrada; ver las [notas de la visita](../visitas/2026-12-02.md)). Lo que nos pidió ese día está en D-41 a D-47 y cambia los puntos 2, 3, 8, 13, 15, 18 y 26. El orden de trabajo sigue siendo este:
 
 - Primero (el núcleo): 1, 2, 4, 6, 7, 9, 10, 11, 12, 15, 16, 18, 19, 21 y 28.
 - Después: 3, 5, 8, 13, 14, 20, 22, 23, 24, 25, 27 y 29.
@@ -56,23 +56,23 @@ Todavía falta que el cliente nos diga qué tiene que funcionar sí o sí el 2 d
 Lo que va a tener:
 
 1. Inicio de sesión institucional: solo con el correo de la USFQ y la misma contraseña de la U, sin opción de registrarse (P-05).
-2. Manejo de cuentas: el administrador crea, da de baja, bloquea y desbloquea estudiantes.
-3. Ficha del estudiante: el administrador ve si un estudiante está bloqueado. Lo del semestre, las materias y la puntuación queda pendiente (P-40).
+2. Manejo de cuentas: el administrador crea, da de baja, bloquea y desbloquea estudiantes. Al crearlos guarda su correo, nombre, semestre, teléfono y carrera (RN-40, D-42).
+3. Ficha del estudiante: el administrador ve los datos que guardó al darlo de alta (RN-40) y si está bloqueado. Lo de las materias y la puntuación queda pendiente (P-40).
 4. Búsqueda por fecha: el estudiante elige primero la fecha y la hora, y solo después ve lo que está libre, como en Airbnb (qué cuenta como libre está en RN-25 y P-31).
 5. Buscador y filtros: se puede buscar por nombre y fecha, y filtrar por kits, equipos sueltos o espacios.
 6. Catálogo: cada equipo o espacio aparece con su nombre, sus datos y una o dos fotos.
 7. Elegir la unidad: si un equipo tiene unidades numeradas, el estudiante escoge cuál quiere, como cuando eliges una talla de ropa.
-8. Kits: el administrador arma grupos de equipos que se reservan como si fueran uno solo.
+8. Kits: el administrador arma grupos de equipos que se reservan como si fueran uno solo, y puede agregar, cambiar y quitar sus piezas desde la página (D-43).
 9. Carrito que no se borra: guarda varias cosas y no se vacía solo (RN-08).
 10. Una sola solicitud: todo el carrito se manda junto, con una nota opcional del estudiante.
 11. Qué pasa después de enviar: la página muestra "En espera de aprobación".
 12. Aprobar y rechazar: el administrador aprueba o rechaza cada solicitud, sin tener que explicar por qué.
-13. El administrador puede editar: puede cambiar cualquier carrito o solicitud.
+13. El administrador puede editar: puede agregar, cambiar y quitar artículos de cualquier carrito o reserva (RN-21; el cliente lo volvió a pedir el 2 de diciembre, D-45).
 14. Notas internas: el administrador puede dejar notas en una reserva que el estudiante no ve.
-15. Cancelar: el estudiante puede cancelar sus reservas desde su cuenta.
+15. Cancelar: el estudiante puede cancelar sus reservas desde su cuenta, con un paso simple y sin tener que dar un motivo (RN-39, D-41, D-44).
 16. Historial: el estudiante ve sus reservas pasadas y las que tiene aprobadas.
 17. Comprobante electrónico: por ahora queda fuera del MVP. El comprobante en PDF pasa para después de diciembre (P-39); mientras tanto, la reserva aprobada se ve en el historial.
-18. Inventario: el administrador agrega, edita y quita equipos, unidades, kits y espacios, y tiene un contador de cuántos hay.
+18. Inventario: el administrador agrega, edita y quita equipos, unidades, kits y espacios desde la página, sin entrar a la base de datos, y tiene un contador de cuántos hay (D-47).
 19. Estados de los equipos: cada unidad está libre, ocupada o en mantenimiento.
 20. Carga desde Excel: el inventario inicial se sube desde el Excel del cliente, con las fotos.
 21. Horario por artículo: cada equipo o espacio tiene su propio horario, y se reserva en bloques de 30 minutos.
@@ -80,7 +80,7 @@ Lo que va a tener:
 23. Bloqueos: el sistema bloquea al estudiante que devuelve tarde o daña un equipo.
 24. Panel del día del administrador: muestra las reservas de hoy y los equipos que están en mantenimiento.
 25. Correos: se mandan al solicitar, aprobar, rechazar y cancelar, más recordatorios antes de la reserva y antes de la devolución.
-26. Reportes en Excel: reservas por estudiante y equipos más usados.
+26. Reportes en Excel: reservas por estudiante y equipos más usados. El cliente los volvió a pedir el 2 de diciembre (D-46).
 27. Idioma: todo en español, con un botón para pasar a inglés.
 28. Que funcione bien en el celular, tanto para estudiantes como para administradores.
 29. Identidad visual: colores, logos y estilo de la USFQ y del COCOA.
@@ -89,7 +89,7 @@ Lo que va a tener:
 
 ## 4. Reglas de negocio
 
-Las numeramos para poder citarlas después en las historias de usuario y en el código.
+Las numeramos para poder citarlas después en las historias de usuario y en el código. Las nuevas llevan el número que sigue y van en la sección que les toca, así que RN-39 y RN-40 no quedan al final.
 
 ### Acceso
 
@@ -97,6 +97,7 @@ Las numeramos para poder citarlas después en las historias de usuario y en el c
 - RN-02. En el inicio de sesión no hay botón de "crear cuenta". Solo entran los correos que el administrador registró antes.
 - RN-03. La contraseña es la misma de la universidad, así que nosotras no guardamos contraseñas. Para eso necesitamos que TI de la USFQ nos dé acceso (P-05).
 - RN-04. Un estudiante dado de baja ya no puede entrar.
+- RN-40. Al dar de alta a un estudiante, el administrador registra su correo, nombre, semestre, teléfono y carrera (D-42). Cuáles son obligatorios está en P-45.
 
 ### Carrito y solicitudes
 
@@ -122,7 +123,8 @@ Las numeramos para poder citarlas después en las historias de usuario y en el c
 - RN-18. El administrador puede aprobar o rechazar sin dar un motivo.
 - RN-19. El estudiante puede cancelar hasta 1 hora antes de que empiece la reserva.
 - RN-20. Si el estudiante no llega a retirar dentro de los 30 minutos de tolerancia, la reserva se libera sola.
-- RN-21. El administrador puede cambiar cualquier carrito o solicitud, aunque ya esté pendiente o aprobada.
+- RN-21. El administrador puede cambiar cualquier carrito o solicitud, aunque ya esté pendiente o aprobada: agregar, cambiar o quitar artículos (D-45).
+- RN-39. Al cancelar una reserva, dar un motivo es opcional (D-41).
 
 ### Bloqueos e inventario
 
@@ -226,6 +228,16 @@ Del 11 de noviembre de 2026:
 - D-39. El cliente nos manda el Excel de productos en la semana 15.
 - D-40. Se usa Supabase y el producto se llama "USFQ Reserva COCOA".
 
+Del 2 de diciembre de 2026, cuando le presentamos el prototipo ([notas](../visitas/2026-12-02.md)):
+
+- D-41. Dar un motivo al cancelar una reserva es opcional.
+- D-42. Hay que agregar el correo, el nombre, el semestre, el teléfono y la carrera del estudiante. La nota dice tal cual "Agregar en alto"; entendemos que es al darlo de alta (P-45).
+- D-43. El administrador tiene que poder agregar, cambiar y quitar las piezas de los kits.
+- D-44. Hay que simplificar el flujo de cancelar reservas (P-46).
+- D-45. El administrador tiene que poder agregar, cambiar y quitar artículos de los carritos y de las reservas de los estudiantes.
+- D-46. Hay que implementar los reportes.
+- D-47. El administrador tiene que tener acceso directo al inventario para agregar o quitar productos desde la página, en vez de hacerlo en la base de datos.
+
 
 ## 7. Supuestos y preguntas abiertas
 
@@ -246,9 +258,9 @@ Para cada duda ponemos la pregunta y lo que vamos a hacer mientras no nos respon
 - P-13. ¿Con cuánto tiempo se mandan los recordatorios? ¿Qué es "notificaciones cada cierto tiempo"? Mientras tanto: uno 24 horas antes de que empiece la reserva y otro 1 hora antes de la devolución, y nada más.
 - P-14. ¿A quién le llega el correo cuando se cancela? Mientras tanto: al estudiante y a los administradores.
 - P-15. ¿Cómo se calcula lo de "5 estrellas"? Depende de P-40. Mientras tanto: no calculamos ninguna puntuación.
-- P-16. ¿De dónde sacamos el semestre y las materias? Depende de P-40. Mientras tanto: no guardamos esos datos.
+- P-16. ¿De dónde sacamos el semestre y las materias? En parte resuelta: el 2 de diciembre el cliente pidió guardar el semestre al dar de alta al estudiante (D-42, RN-40). Las materias siguen dependiendo de P-40. Mientras tanto: el semestre lo escribe el administrador al dar de alta; las materias no se guardan.
 - P-17. ¿El chatbot va en el MVP, dónde y qué responde? Mientras tanto: es un chatbot dentro de la web para preguntas frecuentes, con la prioridad más baja. Si no alcanzamos, sale.
-- P-18. ¿Qué tiene cada kit y se reserva entero o por partes? Mientras tanto: el administrador define qué tiene cada kit y se reserva entero. Un kit está libre solo si todas sus piezas lo están. En la plataforma actual vimos que los kits ya tienen su lista de piezas (por ejemplo, "KIT FS7 #1" con maleta de cámara, lente, etc.), así que podemos partir de ahí.
+- P-18. ¿Qué tiene cada kit y se reserva entero o por partes? En parte resuelta: el 2 de diciembre el cliente pidió que el administrador pueda agregar, cambiar y quitar las piezas de cada kit desde la página (D-43). Falta saber si se reserva entero o por partes. Mientras tanto: el administrador define qué tiene cada kit y se reserva entero. Un kit está libre solo si todas sus piezas lo están. En la plataforma actual vimos que los kits ya tienen su lista de piezas (por ejemplo, "KIT FS7 #1" con maleta de cámara, lente, etc.), así que podemos partir de ahí.
 - P-19. ¿Cuáles son las políticas de uso, dónde están y hay que guardar que el estudiante las aceptó? Mientras tanto: los términos son opcionales; si el administrador los sube, se muestran antes de mandar la solicitud y guardamos quién aceptó y cuándo. En la plataforma actual no encontramos políticas escritas.
 - P-20. ¿Qué día fue la entrevista por Zoom? No lo dicen las fuentes. Mientras tanto: la ponemos como antes del 11 de noviembre.
 - P-21. ¿El Excel tiene cada unidad por separado? ¿Quién lo actualiza después? Mientras tanto: completamos la numeración al subirlo y después el administrador lo actualiza desde la plataforma. En la plataforma actual cada unidad tiene su propio número ("Item # 1459") y hay equipos con nombre numerado ("1-Editora 01", "10-Editora 10"), así que probablemente el Excel ya viene así.
@@ -258,7 +270,7 @@ Para cada duda ponemos la pregunta y lo que vamos a hacer mientras no nos respon
 - P-25. ¿Por qué es tan difícil entrar como administrador hoy? Ya vimos la parte pública de la plataforma, pero no la del administrador. Lo que sí vimos: el login está en inglés y ofrece tres formas de entrar (Google, Microsoft y correo con contraseña), lo que puede confundir. Mientras tanto: hacemos un solo botón de entrada, el mismo para estudiantes y administradores, y el sistema sabe qué rol tiene cada uno.
 - P-26. En una reserva con varias cosas, ¿desde cuándo cuenta la hora límite para cancelar? Mientras tanto: desde que empieza la primera cosa de la solicitud.
 - P-27. En el avance 1 supusimos que la entrega y la devolución se manejaban fuera del sistema, pero la visita dice otra cosa. Lo descartamos: el sistema registra retiros y devoluciones (lo necesitamos para RN-22).
-- P-28. Si el 2 de diciembre solo pudieran funcionar 5 cosas, ¿cuáles serían? Son 30 funcionalidades y quedan muy pocos días. Mientras tanto: priorizamos lo que pide el criterio de éxito del cliente: buscar, armar un carrito con varias cosas, mandar la solicitud, aprobarla o rechazarla, y manejar el inventario. Lo primero que sale es el chatbot.
+- P-28. Si el 2 de diciembre solo pudieran funcionar 5 cosas, ¿cuáles serían? Ya está resuelta: el 2 de diciembre le mostramos al cliente el inicio de sesión del estudiante y del administrador, explorar productos y kits, la reserva con elección de unidad o cantidad, el carrito y la confirmación de la reserva; y para el administrador, cambiar el estado de un producto, aprobar y rechazar reservas, bloquear estudiantes y crear cuentas. Lo que pidió después está en D-41 a D-47.
 - P-29. ¿Nos puede mandar el Excel de productos esta semana, aunque no esté completo? Si llega en la semana 15 no nos da tiempo de probar la carga de verdad. Mientras tanto: trabajamos con datos de ejemplo sacados de lo que se ve en la plataforma actual (nombres, categorías y kits reales).
 - P-30. ¿Cuál es exactamente el dominio de los correos de los estudiantes? Mientras tanto: el dominio es un dato que se puede configurar y no lo fijamos hasta que nos confirmen.
 - P-31. Cuando se aprueba una reserva, ¿el artículo desaparece de la búsqueda para ese horario? Mientras tanto: sí. Una reserva aprobada ocupa esa unidad en ese horario y la saca de la búsqueda. Las pendientes no (RN-10).
@@ -270,20 +282,24 @@ Para cada duda ponemos la pregunta y lo que vamos a hacer mientras no nos respon
 - P-37. ¿Se cancelan las reservas futuras de un estudiante bloqueado? Mientras tanto: no, se mantienen, y el administrador las puede cancelar o cambiar (RN-21).
 - P-38. ¿El bloqueo es automático? ¿Se puede quitar antes de las dos semanas? RN-23 sale de una nota confusa. Mientras tanto: es automático al registrar el atraso o el daño, y el administrador lo puede quitar antes.
 - P-39. ¿Para diciembre basta con que la reserva aprobada aparezca en el historial y el PDF llega después? La nota dice "después de diciembre" junto a los comprobantes y el workflow. Mientras tanto: sí. El PDF y su correo pasan para después de diciembre. En nuestro layout ya dejamos diseñado el "Comprobante electrónico" en el detalle de la reserva, pero en el MVP no se muestra hasta que el cliente lo confirme.
-- P-40. Cuando habló de "indicadores" (semestre, materias, 5 estrellas), ¿se refería a calificar a cada estudiante o a datos para los reportes? ¿Quién calificaría? Mientras tanto: no hay calificación de estudiantes en el MVP. La ficha solo dice si fue bloqueado.
+- P-40. Cuando habló de "indicadores" (semestre, materias, 5 estrellas), ¿se refería a calificar a cada estudiante o a datos para los reportes? ¿Quién calificaría? El 2 de diciembre pidió guardar el semestre (D-42), pero no habló de las materias ni de las 5 estrellas. Mientras tanto: no hay calificación de estudiantes en el MVP. La ficha muestra los datos del alta (RN-40) y si fue bloqueado.
 - P-41. ¿Al estudiante le tiene que llegar un correo cuando le rechazan la solicitud? El cliente nombró correos al solicitar, aprobar y cancelar, pero no al rechazar. Mientras tanto: sí se manda (RN-29), porque si no, el estudiante no sabe que tiene que buscar otra cosa. Si el cliente dice que no, basta con que se vea en el historial.
 - P-42. ¿Nos pueden pasar el manual de marca de la USFQ y del COCOA (logos, colores, tipografías)? El cliente pidió "colores de la u, estética, logos", pero no nos dio el manual. Mientras tanto: sacamos la paleta del logo de la USFQ (rojo #ED1C24 y #C41B1E, negro, #1A1A1A, gris claro #EEEEEE y blanco) y usamos Nexa para títulos y Roboto para textos, todo guardado como variables en el [DESIGN.md](../../DESIGN.md). Nexa necesita licencia para web; si no la conseguimos, usamos Montserrat. Cuando llegue el manual, solo cambiamos los valores.
 - P-43. ¿Quieren modo oscuro? Nadie lo mencionó. Mientras tanto: no lo hacemos en el MVP.
 - P-44. En nuestro layout pusimos un corazón para guardar favoritos y una campana de avisos. ¿Le sirven al cliente? Mientras tanto: los favoritos quedan fuera del MVP, y la campana solo muestra los mismos avisos que llegan por correo, más el de "en espera de aprobación" (RN-27).
+- P-45. En la presentación anotamos "Agregar en alto: correo, nombre, semestre, teléfono y carrera". ¿Es al dar de alta al estudiante? ¿Cuáles de esos datos son obligatorios? Mientras tanto: es al dar de alta; se piden los cinco y se ven en la ficha del estudiante (RN-40).
+- P-46. ¿Qué parte del flujo de cancelar hay que simplificar? El cliente lo pidió (D-44) sin decir qué paso sobra. Mientras tanto: el motivo deja de ser obligatorio (RN-39) y se cancela con una sola confirmación.
 
 
 ## 8. Épicas del MVP
 
-1. E1, Acceso y cuentas: entrar con la cuenta de la USFQ, cuentas que crea el administrador, bajas, bloqueos y la ficha del estudiante.
-2. E2, Catálogo e inventario: equipos, unidades numeradas, kits, espacios, fotos, estados, horarios por artículo, contador y carga desde Excel.
+1. E1, Acceso y cuentas: entrar con la cuenta de la USFQ, cuentas que crea el administrador (con los datos del estudiante), bajas, bloqueos y la ficha del estudiante.
+2. E2, Catálogo e inventario: equipos, unidades numeradas, kits, espacios, fotos, estados, horarios por artículo, contador, agregar y quitar productos y piezas de kits desde la página, y carga desde Excel.
 3. E3, Reserva del estudiante: buscar por fecha, carrito que no se borra, una sola solicitud con nota, cancelar e historial.
 4. E4, Trabajo del administrador: aprobar y ver conflictos, editar solicitudes, notas internas, retiros y devoluciones, bloqueos, panel del día y reportes en Excel.
 5. E5, Avisos y experiencia: correos y recordatorios, español e inglés, diseño para celular, identidad de la USFQ y el COCOA, y el chatbot si alcanza.
+
+Las historias de usuario de cada épica, con su estado y sus criterios, están en el [backlog](../backlog/README.md).
 
 
 ## 9. Cómo sabremos que funciona, y nuestros límites
@@ -298,7 +314,7 @@ Para cada duda ponemos la pregunta y lo que vamos a hacer mientras no nos respon
 
 ### Restricciones
 
-- Fecha: presentamos el prototipo el 2 de diciembre de 2026, como proyecto final del semestre. Vamos a ir mostrando avances a quienes aprueban. No nos alcanza el tiempo para todo lo de la sección 3 (P-28).
+- Fecha: presentamos el prototipo al cliente el 2 de diciembre de 2026, como proyecto final del semestre ([notas](../visitas/2026-12-02.md)). No nos alcanzó el tiempo para todo lo de la sección 3; lo que falta está en el [backlog](../backlog/README.md) y los atajos que tomamos, en la [deuda técnica](../deuda-tecnica.md).
 - Lo que nos tiene que dar el cliente: el Excel de productos llega en la semana 15 (pedimos que lo adelante, P-29). El enlace de la plataforma actual ya lo tenemos y lo revisamos.
 - Tecnología: Supabase, desde cero y sin nada heredado. Podemos usar IA para desarrollar.
 - Costo: alrededor de 150 dólares al mes (falta confirmar, P-01), contra los 3.000 al año que cuesta hoy.
@@ -312,4 +328,5 @@ Para cada duda ponemos la pregunta y lo que vamos a hacer mientras no nos respon
 - En el avance 1 usamos ChatGPT para comparar los cinco resúmenes de la entrevista, encontrar contradicciones y ordenar por temas las preguntas que cada una propuso para el cliente.
 - Para revisar el primer borrador del PRD le pedimos a Claude que lo cuestionara como si fuera alguien muy escéptico, comparándolo con las fuentes. Encontró los problemas que están en [revision.md](revision.md). Nosotras los convertimos en preguntas abiertas (P-28 a P-40) con lo que vamos a hacer mientras tanto; ninguno lo tomamos como si lo hubiera decidido el cliente.
 - Para esta versión, el brand board y el DESIGN.md, Claude comparó el PRD con las respuestas del cliente del avance 1, revisó la plataforma actual, propuso los estados de reserva (RN-35 a RN-38) y las preguntas P-41 a P-43, nos ayudó a pasar nuestro layout al brand board y al DESIGN.md, y calculó el contraste de cada color. Así nos dimos cuenta de que el texto blanco sobre el rojo del logo (#ED1C24) no llega a 4.5:1, y por eso los botones usan #C41B1E.
+- Para la versión 0.4, Claude pasó al PRD el feedback del avance 2 y lo que pidió el cliente el 2 de diciembre, a partir de nuestras notas, sin agregar nada que el cliente no dijera. También ordenó la documentación del repositorio: el backlog, la deuda técnica y las notas de la visita.
 - Lo que decidimos nosotras: el layout de las pantallas, la paleta, las tipografías, qué supuestos mantenemos y en qué orden se construye todo. Cuando la IA y el cliente no coincidían, le hicimos caso al cliente.

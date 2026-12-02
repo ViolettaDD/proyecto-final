@@ -48,3 +48,33 @@ Le pedimos a Claude que revisara el PRD como si fuera alguien muy escéptico y l
 17. Agregamos la sección de cómo usamos la IA y las preguntas P-42 (manual de marca) y P-43 (modo oscuro).
 
 18. Pasamos nuestro layout de pantallas al brand board y al DESIGN.md. Con eso el estado "Pendiente" pasó a llamarse "En espera", como en las pantallas, y los estados de las unidades se muestran como Disponible (#16803D), Ocupado (#C41B1E) y Mantenimiento (#757575). Al revisar el contraste vimos que el texto blanco sobre el rojo del logo (#ED1C24) da 4.38:1, así que los botones usan #C41B1E. El corazón de favoritos y la campana no estaban en el PRD, así que agregamos P-44.
+
+## Avance 2 y visita del 2 dic
+
+Esto pasó el PRD de la versión 0.3 a la 0.4. Sale de dos fuentes: el feedback del profesor sobre el avance 2 y lo que nos pidió el cliente cuando le presentamos el prototipo el 2 de diciembre ([notas de la visita](../visitas/2026-12-02.md)). No agregamos nada que no esté en esas dos fuentes.
+
+### Feedback del profesor sobre el avance 2
+
+19. El profesor dijo que el contenido es de muy buen nivel: el PRD v0.3 es honesto con las fuentes, cita las notas tal cual cuando no las entendemos (D-36), señala la contradicción del presupuesto (P-01) y convierte cada duda en una pregunta con su supuesto. Destacó el alcance priorizado (§3), P-28, el brand board y el cambio de #ED1C24 a #C41B1E por contraste en el DESIGN.md. Esto no cambia el PRD.
+
+20. El problema estaba en el repositorio: la versión final vivía en la carpeta `avance1/`, en la raíz quedaba el PRD v0.2 sin la sección de IA, el DESIGN.md y el brand board no estaban donde los pide la entrega, y el README decía "[Nombre Apellido]". Ya está corregido: el PRD está solo en `docs/prd/prd.md`, el DESIGN.md en la raíz, el brand board y las pantallas en `docs/diseno/`, se borró la carpeta `avance1/` y el README tiene nuestros nombres. Para esta entrega además movimos las specs a `docs/specs/` y agregamos `docs/backlog/`, `docs/deuda-tecnica.md` y `docs/visitas/`. Esto no cambia el texto del PRD, salvo los enlaces nuevos en §3, §8 y §9.
+
+### Lo que pidió el cliente el 2 de diciembre
+
+21. Motivo opcional al cancelar. El cliente pidió que dar una razón al cancelar sea opcional. Agregamos RN-39 y D-41, y lo citamos en el punto 15 del alcance (§3).
+
+22. Datos del estudiante. La nota dice "Agregar en alto: correo, nombre, semestre, teléfono y carrera". Entendemos que es al dar de alta al estudiante, pero lo dejamos como pregunta. Agregamos RN-40, D-42 y P-45; cambiamos los puntos 2 y 3 del alcance (§3), los administradores en §2 y la épica E1 (§8). Con esto P-16 queda en parte resuelta (el semestre ya se sabe de dónde sale) y P-40 se actualiza, pero sigue abierta para las materias y las "5 estrellas".
+
+23. Piezas de los kits. El cliente pidió que el administrador pueda agregar, cambiar y quitar los elementos de los kits. Agregamos D-43, cambiamos el punto 8 del alcance (§3) y la épica E2 (§8). P-18 queda en parte resuelta: falta saber si un kit se reserva entero o por partes.
+
+24. Cancelar más simple. El cliente pidió simplificar el flujo de cancelar reservas, sin decir qué paso sobra. Agregamos D-44 y P-46, y lo citamos en el punto 15 del alcance (§3).
+
+25. Cambiar carritos y reservas. El cliente volvió a pedir que el administrador pueda agregar, cambiar y quitar artículos de los carritos y de las reservas de los estudiantes. Ya estaba en RN-21 y en el punto 13 del alcance; agregamos D-45 y lo dijimos de forma explícita en RN-21 y en el punto 13 (§3).
+
+26. Reportes. El cliente pidió implementar los reportes. Agregamos D-46 y lo citamos en el punto 26 del alcance (§3). P-23 (qué tiene cada reporte) sigue abierta.
+
+27. Inventario desde la página. El cliente pidió acceso directo del administrador al inventario para agregar o quitar productos desde la página, en vez de hacerlo en la base de datos. Ya estaba en el punto 18 del alcance; agregamos D-47 y lo dijimos de forma explícita en el punto 18 (§3).
+
+28. P-28 queda cerrada. Preguntaba qué tenía que funcionar el 2 de diciembre. Ese día mostramos el inicio de sesión del estudiante y del administrador, explorar productos y kits, la reserva con elección de unidad o cantidad, el carrito y la confirmación; y para el administrador, cambiar el estado de un producto, aprobar y rechazar reservas, bloquear estudiantes y crear cuentas. También cambiamos el párrafo de entrada de §3 y la restricción de fecha de §9.
+
+29. Fuentes y versión. El PRD pasó a la versión 0.4, nombra la presentación del 2 de diciembre entre sus fuentes y, para lo que se habló ese día, manda lo que dijo el cliente ese día. Agregamos a §10 cómo usamos la IA en esta versión.
