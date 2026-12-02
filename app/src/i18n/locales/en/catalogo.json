@@ -66,7 +66,6 @@
     "altFoto": "{{nombre}}, photo {{numero}}",
     "seleccionaUnidad": "Select a unit",
     "unidad": "{{nombre}}, unit {{numero}}",
-    "elegida": "Selected",
     "cantidad": "Quantity",
     "menos": "Remove one",
     "mas": "Add one",

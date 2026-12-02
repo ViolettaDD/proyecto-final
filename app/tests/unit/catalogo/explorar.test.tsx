@@ -88,6 +88,24 @@ describe('Explorar (CA-6 a CA-10)', () => {
     expect(api.cargarCatalogo).not.toHaveBeenCalled()
   })
 
+  it('una franja de la URL que ya pasó o cae en sábado se trata como sin fecha y dice por qué (CA-4, CA-6)', () => {
+    const pasada = { inicio: fechaEnGuayaquil(2026, 11, 30, 10, 0), fin: fechaEnGuayaquil(2026, 11, 30, 12, 0) }
+    const { unmount } = montar(conFranja('/explorar', pasada))
+    expect(screen.getByRole('alert')).toHaveTextContent('La hora de retiro ya pasó. Elige otra.')
+    expect(screen.getByRole('group', { name: 'Retiro' })).toBeInTheDocument()
+    unmount()
+    const sabado = { inicio: fechaEnGuayaquil(2026, 12, 5, 10, 0), fin: fechaEnGuayaquil(2026, 12, 5, 12, 0) }
+    montar(conFranja('/explorar', sabado))
+    expect(screen.getByRole('alert')).toHaveTextContent('El retiro y la devolución son solo de lunes a viernes.')
+    expect(api.cargarCatalogo).not.toHaveBeenCalled()
+  })
+
+  it('las tarjetas llevan los filtros para volver igual (vista, tipo, q)', async () => {
+    montar(conFranja('/explorar', franja, { vista: 'kits', tipo: 'space' }))
+    const estudio = await screen.findByRole('link', { name: /Estudio de TV/ })
+    expect(estudio.getAttribute('href')).toBe(conFranja('/explorar/kit/20', franja, { vista: 'kits', tipo: 'space' }))
+  })
+
   it('con fecha, muestra tarjetas con foto o ícono, estado y nombre (CA-7)', async () => {
     montar(conFranja('/explorar', franja))
     expect(screen.getByRole('status')).toHaveTextContent('Cargando')
@@ -128,7 +146,7 @@ describe('Explorar (CA-6 a CA-10)', () => {
     expect(within(kit).getByText('Incluye 5 piezas')).toBeInTheDocument()
     const estudio = screen.getByRole('link', { name: /Estudio de TV/ })
     expect(within(estudio).getByText('Capacidad por confirmar')).toBeInTheDocument()
-    expect(estudio.getAttribute('href')).toBe(conFranja('/explorar/kit/20', franja))
+    expect(estudio.getAttribute('href')).toBe(conFranja('/explorar/kit/20', franja, { vista: 'kits' }))
     await usuario.click(screen.getByRole('button', { name: 'Espacios' }))
     expect(screen.queryByRole('link', { name: /KIT FS7/ })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Estudio de TV/ })).toBeInTheDocument()

@@ -95,6 +95,7 @@ describe('Detalle de equipo (CA-11 a CA-15)', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(fechaEnGuayaquil(2026, 12, 1, 10, 0))
     api.cargarEquipo.mockReset().mockResolvedValue(conUnidades)
+    api.cargarKit.mockReset()
     disp.consultarDisponibilidad.mockReset().mockResolvedValue(disponibilidad(1))
     carrito.agregarAlCarrito.mockReset().mockResolvedValue(undefined)
   })
@@ -133,6 +134,7 @@ describe('Detalle de equipo (CA-11 a CA-15)', () => {
     expect(agregar).toHaveAccessibleDescription('Selecciona una unidad')
     await usuario.click(u1!)
     expect(u1).toHaveAttribute('aria-pressed', 'true')
+    expect(u1).toHaveTextContent('1Disponible') // DESIGN.md §7: el estado se sigue viendo; la elegida va rellena con check
     expect(agregar).toBeEnabled()
     await usuario.click(agregar)
     expect(carrito.agregarAlCarrito).toHaveBeenCalledWith({
@@ -180,6 +182,46 @@ describe('Detalle de equipo (CA-11 a CA-15)', () => {
     await usuario.click(screen.getByRole('button', { name: 'Elegir fecha' }))
     expect(screen.getByRole('group', { name: 'Retiro' })).toBeInTheDocument()
     expect(disp.consultarDisponibilidad).not.toHaveBeenCalled()
+  })
+
+  it('franja de la URL fuera de horario o pasada: no deja agregar y dice por qué (RN-15, CA-4)', async () => {
+    const sabado = { inicio: fechaEnGuayaquil(2026, 12, 5, 10, 0), fin: fechaEnGuayaquil(2026, 12, 5, 12, 0) }
+    const { unmount } = montar(conFranja('/explorar/equipo/1', sabado))
+    await screen.findByRole('group', { name: 'Selecciona una unidad' })
+    expect(screen.getByRole('button', { name: 'Agregar al carrito' })).toHaveAccessibleDescription(
+      'El retiro y la devolución son solo de lunes a viernes.',
+    )
+    unmount()
+    const pasada = { inicio: fechaEnGuayaquil(2026, 11, 30, 10, 0), fin: fechaEnGuayaquil(2026, 11, 30, 12, 0) }
+    api.cargarKit.mockResolvedValue(kit(10))
+    montar(conFranja('/explorar/kit/10', pasada))
+    await screen.findByRole('heading', { level: 1, name: 'KIT FS7 #1' })
+    expect(screen.getByRole('button', { name: 'Agregar al carrito' })).toHaveAccessibleDescription('La hora de retiro ya pasó. Elige otra.')
+  })
+
+  it('una computadora (after_hours_allowed) sí acepta el sábado (RN-16)', async () => {
+    const usuario = userEvent.setup()
+    api.cargarEquipo.mockResolvedValue({ ...conUnidades, equipo: { ...equipoBase, after_hours_allowed: true } })
+    const sabado = { inicio: fechaEnGuayaquil(2026, 12, 5, 2, 0), fin: fechaEnGuayaquil(2026, 12, 5, 4, 0) }
+    montar(conFranja('/explorar/equipo/1', sabado))
+    const grupo = await screen.findByRole('group', { name: 'Selecciona una unidad' })
+    await usuario.click(within(grupo).getAllByRole('button')[0]!)
+    expect(screen.getByRole('button', { name: 'Agregar al carrito' })).toBeEnabled()
+  })
+
+  it('un id que no es número muestra "no existe" sin consultar la base (CA-15)', async () => {
+    montar(conFranja('/explorar/equipo/abc', franja))
+    expect(await screen.findByText('Este artículo ya no está en el catálogo.')).toBeInTheDocument()
+    expect(api.cargarEquipo).not.toHaveBeenCalled()
+  })
+
+  it('"Volver a Explorar" conserva los filtros de la URL', async () => {
+    montar(conFranja('/explorar/equipo/1', franja, { vista: 'kits', tipo: 'space', q: 'tv' }))
+    await screen.findByRole('heading', { level: 1, name: 'Cámara Sony FX6' })
+    expect(screen.getAllByRole('link', { name: 'Volver a Explorar' })[0]).toHaveAttribute(
+      'href',
+      conFranja('/explorar', franja, { vista: 'kits', tipo: 'space', q: 'tv' }),
+    )
   })
 
   it('si el artículo no existe, lo dice y vuelve a Explorar (CA-15)', async () => {

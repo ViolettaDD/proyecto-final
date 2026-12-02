@@ -88,6 +88,9 @@ describe('Inicio del estudiante (CA-1 a CA-5)', () => {
     await usuario.selectOptions(within(screen.getByRole('group', { name: 'Devolución' })).getByLabelText('Hora'), '10:00')
     await usuario.click(screen.getByRole('button', { name: 'Ver disponibles' }))
     expect(screen.getByRole('alert')).toHaveTextContent('La devolución tiene que ser después del retiro.')
+    // Solo se marca el grupo con el problema (la devolución).
+    expect(within(screen.getByRole('group', { name: 'Devolución' })).getByLabelText('Hora')).toHaveAttribute('aria-invalid', 'true')
+    expect(within(screen.getByRole('group', { name: 'Retiro' })).getByLabelText('Hora')).not.toHaveAttribute('aria-invalid')
     expect(screen.queryByTestId('ubicacion')).not.toBeInTheDocument()
   })
 

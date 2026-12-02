@@ -12,6 +12,7 @@ import { conFranja, leerFranja, type Franja } from './fechaUrl'
 import { detalleKit, formatearFranja, idiomaDe } from './formato'
 import { fotosDe } from './fotos'
 import { IconoBuscar, IconoCalendario } from './Iconos'
+import { validarFranja } from './horario'
 import { SelectorFecha } from './SelectorFecha'
 import { TarjetaArticulo } from './TarjetaArticulo'
 import { useCarga } from './useCarga'
@@ -34,7 +35,11 @@ async function cargarTodo(franja: Franja): Promise<Datos> {
 export function PaginaExplorar() {
   const { t, i18n } = useTranslation('catalogo')
   const [params, setParams] = useSearchParams()
-  const franja = leerFranja(params)
+  const franjaUrl = leerFranja(params)
+  // Una franja de la URL (enlace viejo, pestaña reabierta, franja de computadora) se vuelve a validar:
+  // si ya pasó o cae fuera de horario, se trata como sin fecha y se dice por qué (RN-15, CA-4, CA-6).
+  const errorFranja = franjaUrl ? validarFranja(franjaUrl.inicio, franjaUrl.fin, { ahora: new Date() }) : null
+  const franja = errorFranja ? null : franjaUrl
   const [cambiandoFecha, setCambiandoFecha] = useState(false)
 
   const cambiarParams = (cambios: Record<string, string | null>) => {
@@ -75,7 +80,14 @@ export function PaginaExplorar() {
         </>
       ) : (
         <section className={estilos.sinFecha} aria-label={t('fecha.titulo')}>
-          <p>{t('explorar.sinFecha')}</p>
+          {errorFranja ? (
+            <p className={estilos.errorFranja} role="alert">
+              <span aria-hidden="true">⚠ </span>
+              {t(`fecha.errores.${errorFranja}`)}
+            </p>
+          ) : (
+            <p>{t('explorar.sinFecha')}</p>
+          )}
           <SelectorFecha franja={null} onElegir={elegirFecha} />
         </section>
       )}
@@ -119,6 +131,12 @@ function Catalogo({ franja, params, cambiarParams }: CatalogoProps) {
           { valor: 'kit' as TipoKit, texto: t('explorar.soloKits') },
           { valor: 'space' as TipoKit, texto: t('explorar.espacios') },
         ]
+  // Los filtros viajan al detalle para que "Volver a Explorar" deje todo igual.
+  const filtros: Record<string, string> = {}
+  for (const clave of ['vista', 'categoria', 'tipo', 'q']) {
+    const valor = params.get(clave)
+    if (valor) filtros[clave] = valor
+  }
   const chipActivo = vista === 'productos' ? categoria : tipo
   const claveChip = vista === 'productos' ? 'categoria' : 'tipo'
 
@@ -177,20 +195,28 @@ function Catalogo({ franja, params, cambiarParams }: CatalogoProps) {
       ) : (
         <ul className={estilos.rejilla}>
           {vista === 'productos'
-            ? equipos.map((e) => <TarjetaEquipo key={e.id} equipo={e} franja={franja} disponibilidad={disponibilidad} />)
-            : kits.map((k) => <TarjetaKit key={k.id} kit={k} franja={franja} disponibilidad={disponibilidad} />)}
+            ? equipos.map((e) => (
+                <TarjetaEquipo key={e.id} equipo={e} franja={franja} filtros={filtros} disponibilidad={disponibilidad} />
+              ))
+            : kits.map((k) => <TarjetaKit key={k.id} kit={k} franja={franja} filtros={filtros} disponibilidad={disponibilidad} />)}
         </ul>
       )}
     </div>
   )
 }
 
-function TarjetaEquipo({ equipo, franja, disponibilidad }: { equipo: EquipoCatalogo; franja: Franja; disponibilidad: Disponibilidad }) {
+interface PropsTarjeta {
+  franja: Franja
+  filtros: Record<string, string>
+  disponibilidad: Disponibilidad
+}
+
+function TarjetaEquipo({ equipo, franja, filtros, disponibilidad }: PropsTarjeta & { equipo: EquipoCatalogo }) {
   const libres = disponibilidad.libresPorEquipo.get(equipo.id ?? -1) ?? 0
   return (
     <li>
       <TarjetaArticulo
-        href={conFranja(`/explorar/equipo/${equipo.id}`, franja)}
+        href={conFranja(`/explorar/equipo/${equipo.id}`, franja, filtros)}
         nombre={equipo.name ?? ''}
         foto={fotosDe(equipo.images, equipo.image_url)[0] ?? null}
         icono={tipoIconoDeCategoria(equipo.category)}
@@ -200,14 +226,14 @@ function TarjetaEquipo({ equipo, franja, disponibilidad }: { equipo: EquipoCatal
   )
 }
 
-function TarjetaKit({ kit, franja, disponibilidad }: { kit: KitCatalogo; franja: Franja; disponibilidad: Disponibilidad }) {
+function TarjetaKit({ kit, franja, filtros, disponibilidad }: PropsTarjeta & { kit: KitCatalogo }) {
   const { t } = useTranslation('catalogo')
   const libre = disponibilidad.kitLibre.get(kit.id ?? -1) ?? kit.is_available === true
   const estado: EstadoVisible = libre ? 'available' : 'occupied'
   return (
     <li>
       <TarjetaArticulo
-        href={conFranja(`/explorar/kit/${kit.id}`, franja)}
+        href={conFranja(`/explorar/kit/${kit.id}`, franja, filtros)}
         nombre={kit.name ?? ''}
         foto={kit.image_url}
         icono={kit.kind === 'space' ? 'espacio' : 'kit'}

@@ -24,6 +24,14 @@
   color: var(--color-rojo-usfq);
 }
 
+.errorFranja {
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio-m);
+  background: var(--msg-error-fondo);
+  color: var(--msg-error);
+  font: var(--texto-pequeno);
+}
+
 .sinFecha {
   display: flex;
   flex-direction: column;

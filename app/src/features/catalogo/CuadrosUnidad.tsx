@@ -44,7 +44,7 @@ export function CuadrosUnidad({ unidades, nombreEquipo, elegida, onElegir }: Cua
                 </span>
               )}
               <span className={estilos.numero}>{u.numero}</span>
-              <span className={estilos.estado}>{esElegida ? t('catalogo:detalle.elegida') : estadoTexto}</span>
+              <span className={estilos.estado}>{estadoTexto}</span>
             </button>
           )
         })}

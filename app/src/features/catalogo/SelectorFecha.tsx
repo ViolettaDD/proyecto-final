@@ -69,15 +69,24 @@ export function SelectorFecha({ franja, onElegir, fueraDeHorario = false, textoB
   }
 
   const describedBy = [idAyuda, error ? idError : ''].filter(Boolean).join(' ')
+  // Qué grupo marcar como inválido: el retiro, la devolución o los dos.
+  const malInicio = error !== null && error !== 'finAntesDeInicio'
+  const malFin = error !== null && error !== 'inicioPasado'
 
-  const lista = (etiqueta: string, valor: string, onCambio: (v: string) => void, opciones: { valor: string; texto: string }[]) => (
+  const lista = (
+    etiqueta: string,
+    valor: string,
+    onCambio: (v: string) => void,
+    opciones: { valor: string; texto: string }[],
+    invalido: boolean,
+  ) => (
     <label className={estilos.campo}>
       <span className={estilos.etiqueta}>{etiqueta}</span>
       <select
         className={estilos.lista}
         value={valor}
         onChange={(e) => onCambio(e.target.value)}
-        aria-invalid={error ? true : undefined}
+        aria-invalid={invalido ? true : undefined}
         aria-describedby={describedBy}
       >
         {opciones.map((o) => (
@@ -97,15 +106,15 @@ export function SelectorFecha({ franja, onElegir, fueraDeHorario = false, textoB
       <fieldset className={estilos.grupo}>
         <legend className={estilos.leyenda}>{t('fecha.retiro')}</legend>
         <div className={estilos.fila}>
-          {lista(t('fecha.dia'), valores.diaInicio, cambiar('diaInicio'), opcionesDia)}
-          {lista(t('fecha.hora'), valores.horaInicio, cambiar('horaInicio'), opcionesHora)}
+          {lista(t('fecha.dia'), valores.diaInicio, cambiar('diaInicio'), opcionesDia, malInicio)}
+          {lista(t('fecha.hora'), valores.horaInicio, cambiar('horaInicio'), opcionesHora, malInicio)}
         </div>
       </fieldset>
       <fieldset className={estilos.grupo}>
         <legend className={estilos.leyenda}>{t('fecha.devolucion')}</legend>
         <div className={estilos.fila}>
-          {lista(t('fecha.dia'), valores.diaFin, cambiar('diaFin'), opcionesDia)}
-          {lista(t('fecha.hora'), valores.horaFin, cambiar('horaFin'), opcionesHora)}
+          {lista(t('fecha.dia'), valores.diaFin, cambiar('diaFin'), opcionesDia, malFin)}
+          {lista(t('fecha.hora'), valores.horaFin, cambiar('horaFin'), opcionesHora, malFin)}
         </div>
       </fieldset>
       <p id={idAyuda} className={estilos.ayuda}>

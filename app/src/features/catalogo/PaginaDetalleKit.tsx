@@ -10,6 +10,7 @@ import { consultarDisponibilidad, type Disponibilidad } from './disponibilidad'
 import { EtiquetaUnidad } from './EtiquetaUnidad'
 import type { Franja } from './fechaUrl'
 import { detalleKit } from './formato'
+import { validarFranja } from './horario'
 import { Galeria } from './Galeria'
 import { BotonAgregar, Cabecera, EnlaceVolver, FranjaDetalle } from './MarcoDetalle'
 import { NoExiste } from './NoExiste'
@@ -23,6 +24,8 @@ interface Datos {
 }
 
 async function cargar(id: number, franja: Franja | null): Promise<Datos> {
+  // /explorar/kit/abc: no existe, sin consultar la base (CA-15).
+  if (!Number.isInteger(id) || id <= 0) return { kit: null, disponibilidad: null }
   const kit = await cargarKit(id)
   if (!kit || !franja) return { kit, disponibilidad: null }
   const disponibilidad = await consultarDisponibilidad(franja, { equipos: [], kits: [kit] })
@@ -56,8 +59,12 @@ export function PaginaDetalleKit() {
   const libre = disponibilidad?.kitLibre.get(kit.id ?? -1) ?? kit.is_available === true
   const piezas = (Array.isArray(kit.items) ? (kit.items as Pieza[]) : []).filter((p) => typeof p.product === 'string')
 
+  // La franja de la URL se vuelve a validar: kits y espacios siguen el horario laboral (RN-15).
+  const errorFranja = franja ? validarFranja(franja.inicio, franja.fin, { ahora: new Date() }) : null
+
   let motivo: string | null = null
   if (!franja) motivo = t('detalle.motivoFecha')
+  else if (errorFranja) motivo = t(`fecha.errores.${errorFranja}`)
   else if (!libre) motivo = t('detalle.motivoNoDisponible')
   const articulo: ArticuloParaCarrito | null =
     franja && motivo === null && kit.id !== null

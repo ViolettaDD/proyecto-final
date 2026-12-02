@@ -2,7 +2,7 @@
 // es de app/ y no se edita), la franja elegida con "Cambiar fecha" o "Elegir fecha" (D-30), y el
 // botón principal "Agregar al carrito" con su motivo y el aviso de 4 s.
 import { useCallback, useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
 import { agregarAlCarrito, type ArticuloParaCarrito } from './carrito'
@@ -13,10 +13,17 @@ import { IconoCalendario } from './Iconos'
 import { SelectorFecha } from './SelectorFecha'
 import estilos from './MarcoDetalle.module.css'
 
+/** Vuelve a Explorar con la franja y los filtros que traía la URL (vista, categoria, tipo, q). */
 export function EnlaceVolver({ franja }: { franja: Franja | null }) {
   const { t } = useTranslation('catalogo')
+  const [params] = useSearchParams()
+  const filtros: Record<string, string> = {}
+  for (const clave of ['vista', 'categoria', 'tipo', 'q']) {
+    const valor = params.get(clave)
+    if (valor) filtros[clave] = valor
+  }
   return (
-    <Link className={estilos.volver} to={conFranja('/explorar', franja)}>
+    <Link className={estilos.volver} to={conFranja('/explorar', franja, filtros)}>
       <span aria-hidden="true">←</span> {t('detalle.volver')}
     </Link>
   )
@@ -65,9 +72,10 @@ export function FranjaDetalle({
 export function BotonAgregar({ articulo, motivo }: { articulo: ArticuloParaCarrito | null; motivo: string | null }) {
   const { t } = useTranslation('catalogo')
   const [enviando, setEnviando] = useState(false)
-  const [aviso, setAviso] = useState(false)
+  // Cada "Agregar" nuevo vuelve a montar el aviso: reinicia sus 4 s.
+  const [aviso, setAviso] = useState(0)
   const [error, setError] = useState(false)
-  const cerrarAviso = useCallback(() => setAviso(false), [])
+  const cerrarAviso = useCallback(() => setAviso(0), [])
 
   const agregar = async () => {
     if (!articulo) return
@@ -75,7 +83,7 @@ export function BotonAgregar({ articulo, motivo }: { articulo: ArticuloParaCarri
     setError(false)
     try {
       await agregarAlCarrito(articulo)
-      setAviso(true)
+      setAviso((n) => n + 1)
     } catch {
       setError(true)
     } finally {
@@ -101,7 +109,7 @@ export function BotonAgregar({ articulo, motivo }: { articulo: ArticuloParaCarri
       >
         {t('detalle.agregar')}
       </Boton>
-      {aviso && <Aviso mensaje={t('detalle.agregado')} onCerrar={cerrarAviso} />}
+      {aviso > 0 && <Aviso key={aviso} mensaje={t('detalle.agregado')} onCerrar={cerrarAviso} />}
     </div>
   )
 }

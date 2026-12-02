@@ -11,6 +11,7 @@ import { CuadrosUnidad, type CuadroUnidad } from './CuadrosUnidad'
 import { Contador } from './Contador'
 import { consultarDisponibilidad, type Disponibilidad } from './disponibilidad'
 import { estadoEquipo, estadoUnidad, numeroDeUnidad, tipoIconoDeCategoria } from './estadoArticulo'
+import { validarFranja } from './horario'
 import { EtiquetaUnidad } from './EtiquetaUnidad'
 import type { Franja } from './fechaUrl'
 import { fotosDe } from './fotos'
@@ -27,6 +28,8 @@ interface Datos {
 }
 
 async function cargar(id: number, franja: Franja | null): Promise<Datos> {
+  // /explorar/equipo/abc: no existe, sin consultar la base (CA-15).
+  if (!Number.isInteger(id) || id <= 0) return { detalle: null, disponibilidad: null }
   const detalle = await cargarEquipo(id)
   if (!detalle || !franja) return { detalle, disponibilidad: null }
   const disponibilidad = await consultarDisponibilidad(franja, { equipos: [detalle.equipo], kits: [] })
@@ -87,8 +90,14 @@ function Contenido({ detalle, disponibilidad, franja, cambiarFranja }: Contenido
   const [elegida, setElegida] = useState<number | null>(null)
   const [cantidad, setCantidad] = useState(1)
 
+  // La franja de la URL se vuelve a validar (RN-15; RN-16 si es computadora).
+  const errorFranja = franja
+    ? validarFranja(franja.inicio, franja.fin, { ahora: new Date(), fueraDeHorario: equipo.after_hours_allowed === true })
+    : null
+
   let motivo: string | null = null
   if (!franja) motivo = t('detalle.motivoFecha')
+  else if (errorFranja) motivo = t(`fecha.errores.${errorFranja}`)
   else if (libres === 0) motivo = t('detalle.motivoNoDisponible')
   else if (porUnidad && elegida === null) motivo = t('detalle.motivoUnidad')
 
