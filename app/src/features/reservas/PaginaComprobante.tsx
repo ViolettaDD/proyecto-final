@@ -1,5 +1,5 @@
 // Carril C. Comprobante electrónico, solo de reservas aprobadas.
-// El PRD lo dejaba para después (P-39); Ariana pidió incluirlo el 2 dic. Ver specs/03-reservas/spec.md §7.
+// El PRD lo dejaba para después (P-39); Ariana pidió incluirlo el 2 dic. Ver docs/specs/03-reservas/spec.md §7.
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import { useTranslation } from 'react-i18next'

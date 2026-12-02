@@ -12,7 +12,7 @@ Prototipo para presentar al cliente el **miércoles 2 de diciembre de 2026**: pr
 2. [docs/prd/prd.md](docs/prd/prd.md): RN-xx (reglas), D-xx (decisiones), P-xx (preguntas abiertas con su "mientras tanto").
 3. [DESIGN.md](DESIGN.md): colores, textos, estados, formatos de fecha y componentes.
 4. [docs/decisiones.md](docs/decisiones.md): decisiones del equipo y todo lo [PROVISIONAL].
-5. [docs/arquitectura.md](docs/arquitectura.md) y la spec aprobada de cada carril en `specs/`.
+5. [docs/arquitectura.md](docs/arquitectura.md) y la spec aprobada de cada carril en `docs/specs/`.
 [docs/prd/revision.md](docs/prd/revision.md) explica el porqué de los cambios; no agrega reglas.
 
 ## Stack
@@ -41,7 +41,7 @@ Prototipo para presentar al cliente el **miércoles 2 de diciembre de 2026**: pr
 - Nunca se ejecuta DDL en la base alojada sin avisar en el grupo (ver Reglas anti-choque, 5).
 
 ## Flujo spec-driven
-1. Sin código sin spec aprobada en `specs/0N-<carril>/spec.md` (plantilla en [specs/_plantilla/](specs/_plantilla/)).
+1. Sin código sin spec aprobada en `docs/specs/0N-<carril>/spec.md` (plantilla en [docs/specs/_plantilla/](docs/specs/_plantilla/)).
 2. Cada spec cita las RN-xx que implementa y las pantallas de DESIGN.md que toca.
 3. Si una regla depende de un P-xx, se usa su "mientras tanto" y se marca `[PROVISIONAL P-xx]` en la spec **y** en el código (comentario).
 4. La spec la aprueba otra integrante (comentario en el PR de la spec). Luego `tasks.md` con tareas pequeñas.
@@ -50,15 +50,15 @@ Prototipo para presentar al cliente el **miércoles 2 de diciembre de 2026**: pr
 ## Carriles y propiedad
 | Carril | Carpeta | Dueña de | Reglas |
 |---|---|---|---|
-| A. Acceso, cuentas y correos | `app/src/features/acceso`, `specs/01-acceso-y-cuentas` | `profiles`, `authorized_emails`, `account_blocks`, `settings`; Edge Functions; pg_cron de recordatorios y fin de bloqueos; helper `is_admin()` | RN-01–04, RN-22/23/37, RN-27–32 |
-| B. Catálogo e inventario | `app/src/features/catalogo`, `specs/02-catalogo-e-inventario` | tablas de catálogo existentes (products, assets, stock_items, kits, kit_items, categories, product_images, vistas), espacios y horarios por artículo. 2.ª tarea: pantallas admin Solicitudes y Hoy usando funciones de C | RN-12–17, RN-24–26 |
-| C. Reservas | `app/src/features/reservas`, `specs/03-reservas` | `reservations`, `reservation_items`, `reservation_events`, `carts`; funciones `search_availability`, `create_request`, `change_request_status` (transiciones y marca Conflicto) | RN-05–11, RN-18–21, RN-35/36 |
+| A. Acceso, cuentas y correos | `app/src/features/acceso`, `docs/specs/01-acceso-y-cuentas` | `profiles`, `authorized_emails`, `account_blocks`, `settings`; Edge Functions; pg_cron de recordatorios y fin de bloqueos; helper `is_admin()` | RN-01–04, RN-22/23/37, RN-27–32 |
+| B. Catálogo e inventario | `app/src/features/catalogo`, `docs/specs/02-catalogo-e-inventario` | tablas de catálogo existentes (products, assets, stock_items, kits, kit_items, categories, product_images, vistas), espacios y horarios por artículo. 2.ª tarea: pantallas admin Solicitudes y Hoy usando funciones de C | RN-12–17, RN-24–26 |
+| C. Reservas | `app/src/features/reservas`, `docs/specs/03-reservas` | `reservations`, `reservation_items`, `reservation_events`, `carts`; funciones `search_availability`, `create_request`, `change_request_status` (transiciones y marca Conflicto) | RN-05–11, RN-18–21, RN-35/36 |
 
 Responsables en [docs/reparto.md](docs/reparto.md). Contratos (tablas, funciones, tipos) en [docs/arquitectura.md](docs/arquitectura.md).
 Un carril **lee** lo de otro solo por su contrato; **nunca escribe su esquema**. Si necesita un cambio, lo pide en el PR de la dueña.
 
 ## Reglas anti-choque
-1. Cada una edita solo su `app/src/features/<carril>/`, su `specs/0N-*`, sus migraciones, su locale (`locales/{es,en}/<carril>.json`) y su semilla (`supabase/seeds/0N_<carril>.sql`). Lo compartido (`components/`, `lib/`, `styles/`, `app/`, `common.json`, tipos generados, enums) solo por PR pequeño y avisado en el grupo.
+1. Cada una edita solo su `app/src/features/<carril>/`, su `docs/specs/0N-*`, sus migraciones, su locale (`locales/{es,en}/<carril>.json`) y su semilla (`supabase/seeds/0N_<carril>.sql`). Lo compartido (`components/`, `lib/`, `styles/`, `app/`, `common.json`, tipos generados, enums) solo por PR pequeño y avisado en el grupo.
 2. Migraciones: nunca se edita una ya aplicada; una nueva por cambio; una sola dueña de migraciones por turno; si choca el orden de timestamps, se renombra **la propia**. Nombre: `YYYYMMDDHHMMSS_<carril>_<descripcion>.sql` (carril: base, acceso, catalogo, reservas).
 3. Tipos generados (`app/src/types/database.ts`): si hay conflicto se regenera con `npm run db:types`, nunca se resuelve a mano.
 4. Ramas `feat/<carril>-<tarea>` (o `fix/`, `chore/`), PR pequeños a `main`, rebase diario sobre `main`, una revisión de otra integrante y CI en verde. Nadie escribe directo en `main`.

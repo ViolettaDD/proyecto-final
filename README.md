@@ -20,7 +20,7 @@ Es nuestro proyecto final de Web 3 en la USFQ (noviembre y diciembre de 2026).
 
 - [AGENTS.md](AGENTS.md): las reglas de trabajo para nosotras y para el agente (fuente única), con los carriles y las reglas anti-choque.
 - [docs/arquitectura.md](docs/arquitectura.md), [docs/decisiones.md](docs/decisiones.md) y [docs/reparto.md](docs/reparto.md): capas, contratos entre carriles, decisiones y quién hace qué.
-- [specs/](specs/): una carpeta por carril con su spec; [app/](app/): la página; [supabase/](supabase/): migraciones, semillas y funciones.
+- [docs/specs/](docs/specs/): una carpeta por carril con su spec; [app/](app/): la página; [supabase/](supabase/): migraciones, semillas y funciones.
 
 ## Tecnología
 

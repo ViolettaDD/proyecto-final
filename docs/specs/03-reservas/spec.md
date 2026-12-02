@@ -29,7 +29,7 @@ Que el estudiante arme un carrito con varios artículos para un periodo, lo mand
 - Aprobar toma un candado global (`pg_advisory_xact_lock`) y vuelve a comprobar todo.
 
 ## 4. Datos
-Cinco migraciones, `20261202090000` a `20261202090300` (`*_reservas_*`). Solo crean objetos nuevos y se pueden correr dos veces. Los contratos están en [docs/arquitectura.md](../../docs/arquitectura.md#carril-c-reservas).
+Cinco migraciones, `20261202090000` a `20261202090300` (`*_reservas_*`). Solo crean objetos nuevos y se pueden correr dos veces. Los contratos están en [docs/arquitectura.md](../../arquitectura.md#carril-c-reservas).
 
 | Tabla | select | escritura |
 |---|---|---|

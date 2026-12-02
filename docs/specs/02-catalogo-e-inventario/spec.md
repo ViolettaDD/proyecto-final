@@ -65,7 +65,7 @@ Que el estudiante elija primero la fecha, vea qué equipos, kits y espacios hay,
 - **CA-21 (360 px).** A 360 px no hay scroll horizontal. Todo lo táctil mide al menos 48 px, el foco es visible y las fotos tienen `alt` con el nombre ("Cámara Sony FX6, unidad 1" en los cuadros).
 
 ## 5. Datos: tablas, funciones y RLS
-Contratos completos en [docs/arquitectura.md](../../docs/arquitectura.md#carril-b-catálogo-e-inventario).
+Contratos completos en [docs/arquitectura.md](../../arquitectura.md#carril-b-catálogo-e-inventario).
 
 **Cambios de esquema (migraciones nuevas, en orden):**
 1. `…_catalogo_assets_update_admin_only.sql`: se borra la política "usuarios autenticados editan" y se crea `assets_update_admin`, que deja hacer UPDATE si `coalesce(public.is_admin(), false) or coalesce(app_metadata.role = 'admin', false)` [PROVISIONAL PR-04]. **Ojo:** dependemos de `is_admin()`, que el carril A aplicó directo en la base alojada **sin migración en el repo**. En una base nueva esta migración falla hasta que A suba la suya. La rama de `app_metadata` se quita cuando eso pase.

@@ -131,7 +131,7 @@ Cargando, vacío y error siguen DESIGN.md §7. Los textos van en `locales/{es,en
 - `crear-estudiante` con "Verify JWT" encendido y el chequeo de admin dentro.
 
 ## 12. Despliegue sin CLI (lo hace la **dueña del proyecto**, o tú si te invita con rol Developer o superior)
-Instrucciones paso a paso en `specs/01-acceso-y-cuentas/despliegue.md` (tarea T9):
+Instrucciones paso a paso en `docs/specs/01-acceso-y-cuentas/despliegue.md` (tarea T9):
 1. **SQL Editor:** enums compartidos → `01_acceso_contrato.sql` → `02_backfill_usuarios_existentes.sql`.
 2. **Authentication:** registro apagado, plantilla "Magic Link" con `{{ .Token }}`, SMTP propio y límites, Site URL y Redirect URLs.
 3. **Edge Functions > Deploy a new function > Via Editor:** nombre `crear-estudiante`, pegar `supabase/functions/crear-estudiante/index.ts`, Verify JWT encendido. **Secrets:** `ALLOWED_DOMAINS`.
