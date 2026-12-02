@@ -5,10 +5,10 @@
 ## Rama `feat/catalogo-explorar-por-fecha`
 
 ### T1. Migraciones del catálogo y semilla
-- **Qué:** las 4 migraciones de la spec §5 (política UPDATE solo admin, `kits.kind`/`capacity`, `products.after_hours_allowed`, `assets.status` normalizado con CHECK, `v_catalogo` y `v_kits` recreadas con `security_invoker`, `is_schedule_allowed`, `bookable_units`, `kit_parts`) y `supabase/seeds/02_catalogo.sql`.
+- **Qué:** las 4 migraciones de la spec §5 (política UPDATE solo admin, `kits.kind`/`capacity`, `products.after_hours_allowed`, `assets.status` pasado al enum `unit_status`, `v_catalogo` y `v_kits` recreadas con `security_invoker`, `is_schedule_allowed`, `bookable_units`, `kit_parts`) y `supabase/seeds/02_catalogo.sql`.
 - **Criterios:** CA-17, CA-18 (RLS), CA-3 (horario en SQL)
 - **Terminado cuando:** la dueña aplica el SQL, la prueba de RLS con `begin … rollback` da 0 filas para el estudiante y 1 para el admin, las consultas de verificación cuadran y `npm run db:types` regeneró `database.ts`.
-- [ ] Hecho
+- [x] Hecho. Aplicado el 1 dic 2026. RLS: anon 0, estudiante 0, admin 1. Verificación: `unit_status`, 3 espacios libres, máximo 2 fotos, 24 equipos visibles y horarios correctos.
 
 ### T2. Utilidades: fecha en la URL, horario y adaptadores
 - **Qué:** `fechaUrl.ts` (leer y escribir `?inicio&fin`), `horario.ts` (días laborables, bloques, validación) [PROVISIONAL P-09, P-35], `disponibilidad.ts` (RPC `search_availability` con respaldo) [PROVISIONAL], `carrito.ts` (`ArticuloParaCarrito`) [PENDIENTE carril C], `api.ts` (lecturas del catálogo).

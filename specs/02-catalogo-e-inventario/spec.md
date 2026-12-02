@@ -94,7 +94,7 @@ Contratos completos en [docs/arquitectura.md](../../docs/arquitectura.md#carril-
 **Semilla** `supabase/seeds/02_catalogo.sql` (idempotente):
 - Agrega, por `slug`, tres espacios de ejemplo del PRD (D-04): "Estudio de TV", "Estudio Podcast" y "Sala H104". Son kits con `kind = 'space'`, publicados, sin piezas (por eso salen libres en `v_kits`) y con `capacity = null` [PROVISIONAL: capacidad por confirmar con el cliente].
 - Los "KIT GODOX foto estudio" son kits de luces y no se marcan como espacios.
-- No agrega computadoras. Solo marca `after_hours_allowed` en los equipos "Editora…" o "computadora…" (P-34), y hoy no hay ninguno: RN-16 queda cubierta en SQL y en las pruebas.
+- No agrega computadoras. Solo marca `after_hours_allowed` en los equipos "Editora…" o "computadora…" (P-34), y hoy no hay ninguno. RN-16 queda cubierta en `is_schedule_allowed` (SQL) y en las pruebas unitarias de `horario.ts` (`tests/unit/catalogo/utilidades.test.ts`).
 
 ## 6. Pantallas (DESIGN.md)
 | Pantalla | Sección de DESIGN.md | Ruta | Rol |
