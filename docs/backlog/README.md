@@ -2,7 +2,7 @@
 
 Las historias de usuario del MVP, ordenadas por las cinco épicas del [PRD §8](../prd/prd.md#8-épicas-del-mvp). Así se sigue el camino completo: **PRD → historia → spec → pantalla**.
 
-- Las historias que ya tienen spec reutilizan las historias y los criterios de aceptación de las specs [01](../specs/01-acceso-y-cuentas/spec.md), [02](../specs/02-catalogo-e-inventario/spec.md) y [03](../specs/03-reservas/spec.md). Las que todavía no están hechas salen del PRD y de la visita del 2 dic.
+- Las historias que ya tienen spec reutilizan las historias y los criterios de aceptación de las specs [01](../specs/01-acceso-y-cuentas/spec.md), [02](../specs/02-catalogo-e-inventario/spec.md) y [03](../specs/03-reservas/spec.md). Las que todavía no están hechas salen del PRD y de la [visita del 2 dic](../visitas/2026-12-02.md).
 - **Prioridad**, según el [PRD §3](../prd/prd.md#3-alcance-del-mvp): Núcleo, Después o Si alcanza.
 - **Estado**, según el código que hay en `main` al 2 de diciembre de 2026: **Hecha** (se puede usar), **Parcial** (falta una parte, que se dice en la historia) o **Pendiente** (no hay nada que se pueda usar).
 - Los criterios van en formato DADO / CUANDO / ENTONCES. Los que dicen *(Pendiente)* todavía no se cumplen.

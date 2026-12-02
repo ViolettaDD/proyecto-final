@@ -52,7 +52,7 @@ Le pedimos a Claude que revisara el PRD como si fuera alguien muy escéptico y l
 
 ## Avance 2 y visita del 2 dic
 
-Esta sección explica qué cambió para la versión 0.4 del PRD (entrega del 2 dic). Sale de dos fuentes: el feedback del profesor sobre el avance 2 y nuestras notas de la presentación al cliente del 2 de diciembre (`docs/visitas/2026-12-02.md`). No agregamos nada que el cliente no haya dicho: lo que no entendimos quedó como pregunta.
+Esta sección explica qué cambió para la versión 0.4 del PRD (entrega del 2 dic). Sale de dos fuentes: el feedback del profesor sobre el avance 2 y nuestras notas de la presentación al cliente del 2 de diciembre ([visitas/2026-12-02.md](../visitas/2026-12-02.md)). No agregamos nada que el cliente no haya dicho: lo que no entendimos quedó como pregunta.
 
 ### Lo que dijo el profesor y qué hicimos
 
@@ -64,7 +64,7 @@ Esta sección explica qué cambió para la versión 0.4 del PRD (entrega del 2 d
 
 22. El README tenía "[Nombre Apellido]" en lugar de nuestros nombres. Ya tiene los nombres de las tres integrantes, y ahora también cómo ejecutar la página, la URL pública (todavía no hay) y los enlaces a todo lo que pide la entrega.
 
-23. Además ordenamos el repositorio con la estructura que pide la entrega: las specs pasaron de `specs/` a [docs/specs/](../specs/), y agregamos el [backlog](../backlog/README.md) (historias por épica con su estado y criterios DADO / CUANDO / ENTONCES), la [deuda técnica](../deuda-tecnica.md) y las notas de visitas (`docs/visitas/`). Así se puede seguir el camino PRD → historia → spec → pantalla.
+23. Además ordenamos el repositorio con la estructura que pide la entrega: las specs pasaron de `specs/` a [docs/specs/](../specs/), y agregamos el [backlog](../backlog/README.md) (historias por épica con su estado y criterios DADO / CUANDO / ENTONCES), la [deuda técnica](../deuda-tecnica.md) y las [notas de visitas](../visitas/). Así se puede seguir el camino PRD → historia → spec → pantalla.
 
 ### Lo que cambió en el PRD por la presentación del 2 dic
 
