@@ -60,7 +60,11 @@ export async function cambiarEstadoUnidad(id: number, estado: EstadoUnidad): Pro
   if (!data || data.length === 0) throw new SinPermisoError()
 }
 
-/** Contador del equipo (D-31): total sin damaged/lost, disponibles y en mantenimiento. */
+/**
+ * Contador del equipo (D-31): total sin damaged/lost, disponibles y en mantenimiento.
+ * [PROVISIONAL P-31] Es el estado ACTUAL: el stock suma entero a disponibles (stock_items no tiene estado)
+ * y no se resta lo reservado; eso lo sabrá C con search_availability.
+ */
 export function contarEquipo(equipo: Pick<EquipoInventario, 'unidades' | 'stock'>) {
   const enCatalogo = equipo.unidades.filter((u) => u.status !== 'damaged' && u.status !== 'lost')
   return {

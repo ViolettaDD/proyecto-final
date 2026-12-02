@@ -93,6 +93,42 @@ describe('Inventario del administrador (CA-16 a CA-19)', () => {
     expect(within(fx6).getByText('Total 1 · Disponibles 0 · En mantenimiento 1')).toBeInTheDocument()
   })
 
+  it('mientras guarda no deja tocar dos veces ni cancelar, y muestra el valor elegido (DESIGN.md §7)', async () => {
+    const usuario = userEvent.setup()
+    let terminar: () => void = () => {}
+    api.cambiarEstadoUnidad.mockImplementation(() => new Promise<void>((r) => (terminar = r)))
+    montar()
+    const fx6 = await screen.findByRole('listitem', { name: 'Cámara Sony FX6' })
+    await usuario.click(within(fx6).getByRole('button', { name: /Ver unidades/ }))
+    const u1 = within(fx6).getByRole('group', { name: 'Unidad 1' })
+    await usuario.selectOptions(within(u1).getByLabelText('Estado'), 'damaged')
+    const dialogo = within(u1).getByRole('alertdialog')
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Sí, marcar' }))
+    await usuario.click(within(dialogo).getByRole('button', { name: /Sí, marcar|Guardando/ }))
+    expect(api.cambiarEstadoUnidad).toHaveBeenCalledTimes(1)
+    expect(within(dialogo).getByRole('button', { name: 'Cancelar' })).toBeDisabled()
+    expect(within(u1).getByRole('status')).toHaveTextContent('Guardando...')
+    expect(within(u1).getByLabelText('Estado')).toHaveValue('damaged')
+    terminar()
+    expect(await within(u1).findByText('Dañado', { selector: '[data-estado]' })).toBeInTheDocument()
+    expect(within(u1).getByLabelText('Estado')).toHaveFocus() // el foco vuelve al select
+  })
+
+  it('un cambio sin confirmación muestra el valor elegido mientras guarda', async () => {
+    const usuario = userEvent.setup()
+    let terminar: () => void = () => {}
+    api.cambiarEstadoUnidad.mockImplementation(() => new Promise<void>((r) => (terminar = r)))
+    montar()
+    const fx6 = await screen.findByRole('listitem', { name: 'Cámara Sony FX6' })
+    await usuario.click(within(fx6).getByRole('button', { name: /Ver unidades/ }))
+    const u1 = within(fx6).getByRole('group', { name: 'Unidad 1' })
+    await usuario.selectOptions(within(u1).getByLabelText('Estado'), 'maintenance')
+    expect(within(u1).getByLabelText('Estado')).toHaveValue('maintenance')
+    expect(within(u1).getByLabelText('Estado')).toBeDisabled()
+    terminar()
+    expect(await within(u1).findByText('Mantenimiento', { selector: '[data-estado]' })).toBeInTheDocument()
+  })
+
   it('sin permiso (sesión simulada o sin rol admin) avisa y la pantalla sigue (CA-18)', async () => {
     const usuario = userEvent.setup()
     api.cambiarEstadoUnidad.mockRejectedValue(new SinPermisoError())

@@ -2,7 +2,7 @@
 // Lista de equipos con contador (total / disponibles / en mantenimiento), buscador, unidades de cada
 // equipo y cambio de estado. Dañado y Extraviado piden confirmar y sacan la unidad del catálogo.
 // Si la base no deja guardar (sesión simulada o sin rol admin), avisa y la pantalla sigue (DESIGN.md §9).
-import { useCallback, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
 import { Cargando, ErrorPantalla, Vacio } from '../../components/EstadosPantalla'
@@ -135,12 +135,24 @@ function FilaUnidad({
   const { t } = useTranslation(['catalogo', 'common'])
   const id = useId()
   const [pendiente, setPendiente] = useState<EstadoUnidad | null>(null)
-  const [guardando, setGuardando] = useState(false)
+  // Estado que se está guardando: el select lo muestra y todo queda bloqueado hasta que termine.
+  const [guardandoEstado, setGuardandoEstado] = useState<EstadoUnidad | null>(null)
+  const guardando = guardandoEstado !== null
+  const refLista = useRef<HTMLSelectElement>(null)
+  const devolverFoco = useRef(false)
+  // Al terminar de guardar, el foco vuelve al select (DESIGN.md §10, uso con teclado).
+  useEffect(() => {
+    if (devolverFoco.current && guardandoEstado === null) {
+      devolverFoco.current = false
+      refLista.current?.focus()
+    }
+  }, [guardandoEstado])
   const [error, setError] = useState<ErrorGuardar | null>(null)
   const etiqueta = t('catalogo:inventario.unidad', { numero })
 
   const guardar = async (estado: EstadoUnidad) => {
-    setGuardando(true)
+    if (guardando) return // sin doble toque (DESIGN.md §7)
+    setGuardandoEstado(estado)
     setError(null)
     try {
       await cambiarEstadoUnidad(unidad.id, estado)
@@ -148,7 +160,8 @@ function FilaUnidad({
     } catch (e) {
       setError(e instanceof SinPermisoError ? 'sinPermiso' : 'generico')
     } finally {
-      setGuardando(false)
+      devolverFoco.current = true
+      setGuardandoEstado(null)
       setPendiente(null)
     }
   }
@@ -177,8 +190,9 @@ function FilaUnidad({
       <label className={estilos.campoEstado}>
         <span className={estilos.etiquetaEstado}>{t('catalogo:inventario.estado')}</span>
         <select
+          ref={refLista}
           className={estilos.selectorEstado}
-          value={pendiente ?? unidad.status}
+          value={guardandoEstado ?? pendiente ?? unidad.status}
           disabled={guardando}
           aria-describedby={error ? `${id}-error` : undefined}
           onChange={(e) => elegir(e.target.value as EstadoUnidad)}
@@ -190,17 +204,34 @@ function FilaUnidad({
           ))}
         </select>
       </label>
-      {guardando && <p className={estilos.ayuda}>{t('catalogo:inventario.guardando')}</p>}
+      {guardando && (
+        <p className={estilos.ayuda} role="status">
+          {t('catalogo:inventario.guardando')}
+        </p>
+      )}
       {pendiente && (
         <div className={estilos.confirmar} role="alertdialog" aria-labelledby={`${id}-confirmar`}>
           <p id={`${id}-confirmar`}>
             {t('catalogo:inventario.confirmar', { numero, estado: t(`common:estados.unidad.${pendiente}`) })}
           </p>
           <div className={estilos.botonesConfirmar}>
-            <Boton variante="peligro" onClick={() => void guardar(pendiente)}>
+            <Boton
+              variante="peligro"
+              cargando={guardando}
+              textoCargando={t('catalogo:inventario.guardando')}
+              onClick={() => void guardar(pendiente)}
+            >
               {t('catalogo:inventario.siMarcar')}
             </Boton>
-            <Boton variante="secundario" autoFocus onClick={() => setPendiente(null)}>
+            <Boton
+              variante="secundario"
+              autoFocus
+              disabled={guardando}
+              onClick={() => {
+                setPendiente(null)
+                refLista.current?.focus()
+              }}
+            >
               {t('catalogo:inventario.cancelar')}
             </Boton>
           </div>
