@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// RESPALDO PARA LA DEMO (spec 01 §4): imprime el código de 6 dígitos de una cuenta YA dada de alta,
+// RESPALDO PARA LA DEMO (spec 01 §4): imprime el código de acceso de una cuenta YA dada de alta,
 // sin mandar correo. Sirve si el SMTP de Supabase no llega a tiempo o se agotó el límite de envíos.
 //
 // ORDEN OBLIGATORIO (cada pedido nuevo reemplaza al código anterior):
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 
 const ayuda = `Uso: node scripts/codigo-acceso-demo.mjs <correo>
 
-Imprime el código de acceso de 6 dígitos de una cuenta ya dada de alta, sin enviar correo.
+Imprime el código de acceso de una cuenta ya dada de alta, sin enviar correo.
 Orden: 1) "Enviar código" en /acceso  2) correr este script  3) pegar el código y "Entrar".
 SOLO para la demo. Necesita scripts/.env.local con SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.`
 

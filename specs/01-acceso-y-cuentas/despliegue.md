@@ -38,7 +38,7 @@ Todo tiene que salir `true`.
    - "Allow new users to sign up" **apagado** (RN-02).
    - Email **encendido**.
    - Google, Azure y los demás proveedores **apagados** (RN-03).
-   - "Email OTP Expiration" en `3600` s. Si aparece "Email OTP Length", poner `6`.
+   - "Email OTP Expiration" en `3600` s. "Email OTP Length" se deja como esté (hoy 8): la app acepta códigos de 6 a 10 dígitos.
 2. **Emails → Templates → "Magic Link"**: el código tiene que estar en el correo. Asunto: `Tu código para USFQ Reserva COCOA`. Cuerpo:
    ```html
    <h2>USFQ Reserva COCOA</h2>

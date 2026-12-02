@@ -13,7 +13,7 @@ Navegador (React SPA en Render)
         ▼
 Supabase alojado
   Postgres + RLS     ── tablas por carril; funciones SQL (RPC) como contrato entre carriles
-  Auth               ── código de 6 dígitos al correo, shouldCreateUser:false [PROVISIONAL P-05]
+  Auth               ── código de acceso al correo (6–10 dígitos), shouldCreateUser:false [PROVISIONAL P-05]
   Storage            ── fotos reales del inventario (carril B)
   Edge Functions     ── crear-estudiante, enviar-correo (carril A; service_role solo aquí)
   pg_cron            ── recordatorios y fin de bloqueos (A); vencimientos de reservas (C)

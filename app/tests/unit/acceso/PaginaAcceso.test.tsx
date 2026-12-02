@@ -56,21 +56,21 @@ describe('Login con código (spec 01 §4)', () => {
       email: 'ana@usfq.edu.ec',
       options: { shouldCreateUser: false },
     })
-    expect(screen.getByText(/Si tu correo está registrado, te enviamos un código de 6 dígitos/)).toBeInTheDocument()
-    expect(screen.getByLabelText('Código de 6 dígitos')).toHaveAttribute('autocomplete', 'one-time-code')
+    expect(screen.getByText(/Si tu correo está registrado, te enviamos un código de acceso/)).toBeInTheDocument()
+    expect(screen.getByLabelText('Código de acceso')).toHaveAttribute('autocomplete', 'one-time-code')
   })
 
   it('CA-2: correo sin cuenta → exactamente el mismo texto que el caso feliz', async () => {
     pintar(authFalso({ error: { code: 'otp_disabled', status: 422, message: 'Signups not allowed for otp' } }))
     await pedirCodigo('nadie@usfq.edu.ec')
-    expect(screen.getByText(/Si tu correo está registrado, te enviamos un código de 6 dígitos/)).toBeInTheDocument()
+    expect(screen.getByText(/Si tu correo está registrado, te enviamos un código de acceso/)).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('límite por correo (solo cuentas reales) → mismo texto que el feliz, no delata la cuenta', async () => {
     pintar(authFalso({ error: { code: 'over_email_send_rate_limit', status: 429 } }))
     await pedirCodigo('ana@usfq.edu.ec')
-    expect(screen.getByText(/Si tu correo está registrado, te enviamos un código de 6 dígitos/)).toBeInTheDocument()
+    expect(screen.getByText(/Si tu correo está registrado, te enviamos un código de acceso/)).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
@@ -78,7 +78,7 @@ describe('Login con código (spec 01 §4)', () => {
     pintar(authFalso({ error: { code: 'over_request_rate_limit', status: 429 } }))
     await pedirCodigo('ana@usfq.edu.ec')
     expect(screen.getByRole('alert')).toHaveTextContent('Pediste muchos códigos seguidos')
-    expect(screen.queryByLabelText('Código de 6 dígitos')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Código de acceso')).not.toBeInTheDocument()
   })
 
   it('desde la URL solo se acepta el motivo de inactividad (no se puede falsear "baja")', () => {
@@ -86,21 +86,73 @@ describe('Login con código (spec 01 §4)', () => {
     expect(screen.queryByText(/dada de baja/)).not.toBeInTheDocument()
   })
 
-  it('código incompleto → mensaje y no verifica', async () => {
+  it('código con letras → mensaje y no verifica', async () => {
     const auth = authFalso()
     pintar(auth)
     await pedirCodigo('ana@usfq.edu.ec')
-    await userEvent.type(screen.getByLabelText('Código de 6 dígitos'), '12a')
+    await userEvent.type(screen.getByLabelText('Código de acceso'), '1234a678')
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
-    expect(screen.getByText('Escribe los 6 números del código.')).toBeInTheDocument()
+    expect(screen.getByText('Escribe el código que te enviamos, solo con números.')).toBeInTheDocument()
     expect(auth.verifyOtp).not.toHaveBeenCalled()
+  })
+
+  it('código de menos de 6 dígitos → mensaje y no verifica', async () => {
+    const auth = authFalso()
+    pintar(auth)
+    await pedirCodigo('ana@usfq.edu.ec')
+    await userEvent.type(screen.getByLabelText('Código de acceso'), '12345')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(screen.getByText('Escribe el código que te enviamos, solo con números.')).toBeInTheDocument()
+    expect(auth.verifyOtp).not.toHaveBeenCalled()
+  })
+
+  it('acepta el código de 8 dígitos de Supabase y verifica con type email', async () => {
+    const auth = authFalso()
+    pintar(auth)
+    await pedirCodigo('ana@usfq.edu.ec')
+    await userEvent.type(screen.getByLabelText('Código de acceso'), '12345678')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ email: 'ana@usfq.edu.ec', token: '12345678', type: 'email' })
+  })
+
+  it('acepta los extremos: 6 y 10 dígitos', async () => {
+    for (const token of ['123456', '1234567890']) {
+      const auth = authFalso()
+      const { unmount } = pintar(auth)
+      await pedirCodigo('ana@usfq.edu.ec')
+      await userEvent.type(screen.getByLabelText('Código de acceso'), token)
+      await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+      expect(auth.verifyOtp).toHaveBeenCalledWith({ email: 'ana@usfq.edu.ec', token, type: 'email' })
+      unmount()
+    }
+  })
+
+  it('el campo no deja escribir más de 10 dígitos', async () => {
+    pintar(authFalso())
+    await pedirCodigo('ana@usfq.edu.ec')
+    const campo = screen.getByLabelText('Código de acceso')
+    expect(campo).toHaveAttribute('maxlength', '10')
+    await userEvent.type(campo, '123456789012')
+    expect(campo).toHaveValue('1234567890')
+  })
+
+  it('al pegar el código con espacios o saltos de línea, se limpian', async () => {
+    const auth = authFalso()
+    pintar(auth)
+    await pedirCodigo('ana@usfq.edu.ec')
+    const campo = screen.getByLabelText('Código de acceso')
+    await userEvent.click(campo)
+    await userEvent.paste('  12345678 \n')
+    expect(campo).toHaveValue('12345678')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ email: 'ana@usfq.edu.ec', token: '12345678', type: 'email' })
   })
 
   it('CA-4: código vencido o incorrecto → mensaje claro', async () => {
     const auth = authFalso({ error: null }, { error: { code: 'otp_expired', status: 403 } })
     pintar(auth)
     await pedirCodigo('ana@usfq.edu.ec')
-    await userEvent.type(screen.getByLabelText('Código de 6 dígitos'), '123456')
+    await userEvent.type(screen.getByLabelText('Código de acceso'), '123456')
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
     expect(auth.verifyOtp).toHaveBeenCalledWith({ email: 'ana@usfq.edu.ec', token: '123456', type: 'email' })
     expect(screen.getByRole('alert')).toHaveTextContent('El código no es válido o ya venció. Pide uno nuevo.')

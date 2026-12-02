@@ -33,18 +33,24 @@ Que solo los estudiantes y administradores que el administrador dio de alta entr
 | RN-37 | `account_status` + `effective_status` (un bloqueo vencido cuenta como Activa). |
 | P-24 | Un bloqueado entra y ve todo; solo `is_blocked()` le impide enviar solicitudes (C). |
 
-## 4. Login: código de 6 dígitos (recomendado) frente a enlace mágico
-| | Enlace mágico | **Código de 6 dígitos** |
+## 4. Login: código al correo (recomendado) frente a enlace mágico
+| | Enlace mágico | **Código de acceso** |
 |---|---|---|
 | Antivirus de correo (Microsoft 365 Safe Links, Defender) | Abren el enlace para revisarlo y lo **gastan**: el estudiante recibe "enlace inválido" | El código no se puede "abrir"; no le pasa nada |
 | Abrir el correo en el celular y la página en la compu | El enlace abre la sesión en otro navegador | Copia el código y lo escribe donde estaba |
-| Pasos | 1 toque | Escribir 6 números |
+| Pasos | 1 toque | Escribir o pegar el código |
 
-**Recomendación: código de 6 dígitos** (`signInWithOtp` + `verifyOtp({ type: 'email' })`). El correo institucional de la USFQ muy probablemente es Microsoft 365, y un enlace gastado es justo la queja de hoy ("iniciar sesión falla"). Para esto, la plantilla "Magic Link" de Auth > Email Templates tiene que mostrar `{{ .Token }}`. *[PROVISIONAL P-05]*: si TI conecta el login de la U, esta pantalla cambia.
+**Recomendación: código de acceso** (`signInWithOtp` + `verifyOtp({ type: 'email' })`).
+
+**Largo del código (actualizado el 1 dic).** Lo define el proyecto Supabase ("Email OTP Length"), que hoy manda **8 dígitos**, y el equipo no puede cambiar esa configuración. La pantalla no asume un largo fijo:
+- acepta entre **6 y 10 dígitos numéricos** (`features/acceso/codigo.ts`), con `maxLength` de 10;
+- al pegar, quita espacios y saltos de línea;
+- verifica con `verifyOtp({ email, token, type: 'email' })`;
+- los textos dicen "código de acceso", sin número de dígitos. El correo institucional de la USFQ muy probablemente es Microsoft 365, y un enlace gastado es justo la queja de hoy ("iniciar sesión falla"). Para esto, la plantilla "Magic Link" de Auth > Email Templates tiene que mostrar `{{ .Token }}`. *[PROVISIONAL P-05]*: si TI conecta el login de la U, esta pantalla cambia.
 
 Flujo:
 1. `/acceso`: el estudiante escribe su correo. El frontend lo pasa a minúsculas y valida el dominio; si no es institucional: "Usa tu correo de la USFQ.".
-2. Se llama `signInWithOtp({ email, options: { shouldCreateUser: false } })`. **Pase lo que pase** (existe, no existe, baneado), la pantalla dice lo mismo: "Si tu correo está registrado, te enviamos un código de 6 dígitos.". El error de usuario inexistente se ignora; solo un error de red o de límite de envíos se muestra aparte, sin decir si el correo existe.
+2. Se llama `signInWithOtp({ email, options: { shouldCreateUser: false } })`. **Pase lo que pase** (existe, no existe, baneado), la pantalla dice lo mismo: "Si tu correo está registrado, te enviamos un código de acceso a {correo}.". El error de usuario inexistente se ignora; solo un error de red o de límite de envíos se muestra aparte, sin decir si el correo existe.
 3. El estudiante escribe el código y se llama `verifyOtp`. Si el código está mal o vencido: "El código no es válido o ya venció. Pide uno nuevo.". Se puede reenviar después de 60 s.
 4. Con sesión, se lee `profiles`. Si está `deactivated`, se cierra la sesión y se ve "Tu cuenta fue dada de baja. Escribe a la bodega COCOA." Si no hay perfil, se cierra con el mensaje genérico. Si todo está bien, se va a `INICIO_POR_ROL[rol]` o a la ruta de la que venía.
 
@@ -52,7 +58,7 @@ Flujo:
 
 **Límite del correo por defecto de Supabase.** El SMTP incluido manda muy pocos correos por hora (alrededor de 2) y **solo a correos de miembros del equipo del proyecto**. No sirve para la demo con correos de la USFQ. Qué hacer:
 1. **Recomendado:** configurar un SMTP propio en Auth > SMTP Settings. Lo más rápido es una cuenta Gmail del equipo con "contraseña de aplicación" (smtp.gmail.com:587), o Resend con un dominio verificado. Después se sube el límite en Auth > Rate Limits. *[PROVISIONAL PR-03]*
-2. **Respaldo para la demo:** `scripts/codigo-acceso-demo.mjs <correo>` usa la service_role **local** (`auth.admin.generateLink({ type: 'magiclink' })`) e imprime el código de 6 dígitos (`email_otp`) en la terminal de quien presenta. No manda correo. Antes comprueba que la cuenta tenga perfil y no esté dada de baja. **Orden:** primero "Enviar código" en la página, después el script y por último pegar el código.
+2. **Respaldo para la demo:** `scripts/codigo-acceso-demo.mjs <correo>` usa la service_role **local** (`auth.admin.generateLink({ type: 'magiclink' })`) e imprime el código de acceso (`email_otp`, con el largo que tenga el proyecto) en la terminal de quien presenta. No manda correo. Antes comprueba que la cuenta tenga perfil y no esté dada de baja. **Orden:** primero "Enviar código" en la página, después el script y por último pegar el código.
 
 ## 5. Cuentas por el administrador
 - **Alta** con la Edge Function `crear-estudiante`, que recibe `POST { action: 'create', email, full_name, student_code? }`.
@@ -112,7 +118,7 @@ Todo está en [contrato.md](contrato.md) y [borradores/01_acceso_contrato.sql](b
 ## 10. Pantallas (DESIGN.md §7)
 | Pantalla | Ruta | Rol | Contenido |
 |---|---|---|---|
-| Login | `/acceso` | pública | "RESERVA COCOA", subtítulo, botón ES/EN, campo correo (ícono de sobre) → campo código de 6 dígitos (`inputmode="numeric"`, `autocomplete="one-time-code"`), botón principal "Enviar código" / "Entrar", "Acceso exclusivo con correo institucional". **Sin** contraseña, "Crear cuenta" ni Google. Mensaje de `?motivo=inactividad`. |
+| Login | `/acceso` | pública | "RESERVA COCOA", subtítulo, botón ES/EN, campo correo (ícono de sobre) → campo "Código de acceso" de 6 a 10 dígitos (`inputmode="numeric"`, `autocomplete="one-time-code"`, `maxLength` 10; al pegar se limpian espacios), botón principal "Enviar código" / "Entrar", "Acceso exclusivo con correo institucional". **Sin** contraseña, "Crear cuenta" ni Google. Mensaje de `?motivo=inactividad`. |
 | Perfil | `/perfil` | estudiante | Nombre, correo, código Banner, etiqueta de estado de cuenta (colores DESIGN.md §4), caja de aviso si está bloqueado (con fecha y motivo), botón ES/EN, botón "Cerrar sesión". |
 | Estudiantes | `/admin/estudiantes` | admin | Lista (nombre, correo, código, etiqueta "Activa" / "Bloqueada hasta el …" / "Dada de baja"), formulario "Dar de alta" (correo, nombre, código opcional), acciones por fila: Bloquear (motivo + confirmar), Desbloquear, Dar de baja (después). "Cerrar sesión" en la barra de arriba de esta pantalla (el admin no tiene Perfil, Q-1). |
 
@@ -150,7 +156,7 @@ Instrucciones paso a paso en `specs/01-acceso-y-cuentas/despliegue.md` (tarea T9
 ## 14. [PROVISIONAL]
 | P-xx | Mientras tanto | Dónde |
 |---|---|---|
-| P-05 | Código de 6 dígitos al correo, solo para cuentas dadas de alta | `features/acceso/PaginaAcceso.tsx` |
+| P-05 | Código de acceso al correo (6 a 10 dígitos, hoy 8), solo para cuentas dadas de alta | `features/acceso/PaginaAcceso.tsx` |
 | P-30 | Dominios `usfq.edu.ec`, `estud.usfq.edu.ec` por variable y secreto | `features/acceso/dominio.ts`, `crear-estudiante` |
 | P-24 | El bloqueado entra; no envía solicitudes | `is_blocked()` |
 | P-36, P-38 | Sin margen; 14 días automáticos; el admin desbloquea | `block_student()` |
@@ -175,6 +181,6 @@ Login con la cuenta de la U (espera a TI, P-05) · contraseñas · registro prop
 - **Q-C2.** Al registrar una devolución tarde, llamen `block_student(profile_id, 'late_return', reservation_id)` dentro de su función.
 
 **Para el cliente**
-- **Q-K1 (P-05).** ¿Le sirve en la presentación entrar con un código de 6 dígitos que llega al correo institucional?
+- **Q-K1 (P-05).** ¿Le sirve en la presentación entrar con un código numérico que llega al correo institucional?
 - **Q-K2 (P-30).** ¿Cuál es el dominio exacto del correo de los estudiantes?
 - **Q-K3 (P-33).** ¿La hora sin actividad cuenta desde el último toque en la página o desde el último cambio del carrito?

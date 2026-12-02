@@ -1,6 +1,7 @@
-// Login (spec 01 §4). [PROVISIONAL P-05] Código de 6 dígitos al correo institucional, solo para
-// cuentas dadas de alta (shouldCreateUser: false). Sin contraseña, sin "Crear cuenta", sin Google.
-import { useEffect, useState, type FormEvent } from 'react'
+// Login (spec 01 §4). [PROVISIONAL P-05] Código de acceso (6 a 10 dígitos, según Supabase) al correo
+// institucional, solo para cuentas dadas de alta (shouldCreateUser: false). Sin contraseña, sin
+// "Crear cuenta", sin Google.
+import { useEffect, useState, type ClipboardEvent, type FormEvent } from 'react'
 import { Navigate, useLocation, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
@@ -9,6 +10,7 @@ import { useSession, type MotivoCierre } from '../../app/AuthProvider'
 import { supabase } from '../../lib/supabase'
 import { destinoTrasEntrar } from './destino'
 import { DOMINIOS_INSTITUCIONALES, esCorreoInstitucional, normalizarCorreo } from './dominio'
+import { LARGO_MAX_CODIGO, esCodigoValido, normalizarCodigo } from './codigo'
 import { claveError, ocultarAlPedirCodigo } from './errores'
 import estilos from './PaginaAcceso.module.css'
 
@@ -79,8 +81,8 @@ export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthOtp }
   async function verificar() {
     setErrorCampo(null)
     setErrorGeneral(null)
-    const token = codigo.trim()
-    if (!/^\d{6}$/.test(token)) {
+    const token = normalizarCodigo(codigo)
+    if (!esCodigoValido(token)) {
       setErrorCampo(t('login.codigoIncompleto'))
       return
     }
@@ -94,6 +96,12 @@ export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthOtp }
     } finally {
       setCargando(false)
     }
+  }
+
+  /** Al pegar desde el correo: sin espacios ni saltos de línea, y sin pasar del largo máximo. */
+  function alPegarCodigo(e: ClipboardEvent<HTMLInputElement>) {
+    e.preventDefault()
+    setCodigo(normalizarCodigo(e.clipboardData.getData('text')).slice(0, LARGO_MAX_CODIGO))
   }
 
   function alEnviar(e: FormEvent) {
@@ -137,9 +145,10 @@ export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthOtp }
               etiqueta={t('login.codigo')}
               inputMode="numeric"
               autoComplete="one-time-code"
-              maxLength={6}
+              maxLength={LARGO_MAX_CODIGO}
               value={codigo}
               onChange={(e) => setCodigo(e.target.value)}
+              onPaste={alPegarCodigo}
               error={errorCampo ?? undefined}
               required
             />
