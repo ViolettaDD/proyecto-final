@@ -1,0 +1,140 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.franja {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+  font: var(--texto-pequeno);
+}
+
+.textoFranja {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  color: var(--color-texto);
+}
+
+.textoFranja svg {
+  color: var(--color-rojo-usfq);
+}
+
+.errorFranja {
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio-m);
+  background: var(--msg-error-fondo);
+  color: var(--msg-error);
+  font: var(--texto-pequeno);
+}
+
+.sinFecha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.catalogo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.pestanas {
+  display: flex;
+  gap: var(--esp-2);
+}
+
+.pestana,
+.chip {
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-4);
+  border: 0;
+  border-radius: var(--radio-pill);
+  background: var(--color-gris-claro);
+  color: var(--color-texto);
+  font: var(--texto-pequeno);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pestana {
+  flex: 1;
+}
+
+.pestana[aria-pressed='true'],
+.chip[aria-pressed='true'] {
+  background: var(--color-rojo);
+  color: var(--color-blanco);
+}
+
+.buscador {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-4);
+  border-radius: var(--radio-pill);
+  background: var(--color-gris-claro);
+  color: var(--color-texto);
+}
+
+.buscador:focus-within {
+  box-shadow: var(--anillo-foco);
+}
+
+.entradaBuscar {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tactil-min);
+  border: 0;
+  background: transparent;
+  font: var(--texto-cuerpo); /* 16 px: el iPhone no hace zoom */
+}
+
+.entradaBuscar:focus-visible {
+  box-shadow: none;
+}
+
+.entradaBuscar::placeholder {
+  color: var(--color-texto);
+}
+
+.chips {
+  display: flex;
+  gap: var(--esp-2);
+  overflow-x: auto;
+  padding-bottom: var(--esp-1);
+  scrollbar-width: thin;
+}
+
+.resultados {
+  font: var(--texto-pequeno);
+  color: var(--color-gris);
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 600px) {
+  .rejilla {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .rejilla {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,70 @@
+.selector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding: var(--esp-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-l);
+  background: var(--color-blanco);
+}
+
+.grupo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.leyenda {
+  padding: 0;
+  margin-bottom: var(--esp-2);
+  font: var(--texto-h3);
+  color: var(--color-texto);
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--esp-3);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+
+.etiqueta {
+  font: var(--texto-pequeno);
+  color: var(--color-texto);
+}
+
+.lista {
+  width: 100%;
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-m);
+  background: var(--color-blanco);
+  font: var(--texto-cuerpo); /* 16 px: el iPhone no hace zoom */
+  font-variant-numeric: tabular-nums;
+}
+
+.lista:focus {
+  border-color: var(--color-texto);
+}
+
+.lista[aria-invalid='true'] {
+  border-color: var(--msg-error);
+}
+
+.ayuda {
+  font: var(--texto-pequeno);
+  color: var(--color-gris);
+}
+
+.error {
+  font: var(--texto-pequeno);
+  color: var(--msg-error);
+}

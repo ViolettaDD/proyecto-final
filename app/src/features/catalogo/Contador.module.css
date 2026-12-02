@@ -1,0 +1,45 @@
+.contador {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.etiqueta {
+  font: var(--texto-h3);
+}
+
+.controles {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.boton {
+  width: var(--tactil-min);
+  height: var(--tactil-min);
+  border: 2px solid var(--color-rojo);
+  border-radius: var(--radio-pill);
+  background: var(--color-blanco);
+  color: var(--color-rojo);
+  font: var(--texto-h2);
+  cursor: pointer;
+}
+
+.boton:disabled {
+  border-color: var(--color-gris-claro);
+  background: var(--color-gris-claro);
+  color: var(--color-texto);
+  cursor: not-allowed;
+}
+
+.valor {
+  min-width: 2ch;
+  font: var(--texto-h2);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.libres {
+  font: var(--texto-pequeno);
+  color: var(--color-gris);
+}

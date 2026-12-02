@@ -1,0 +1,71 @@
+.grupo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.leyenda {
+  padding: 0;
+  margin-bottom: var(--esp-3);
+  font: var(--texto-h3);
+}
+
+.cuadros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.cuadro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid currentColor;
+  border-radius: var(--radio-s);
+  background: var(--color-blanco);
+  cursor: pointer;
+}
+
+.cuadro:disabled {
+  cursor: not-allowed;
+}
+
+.available {
+  color: var(--unidad-disponible);
+}
+
+.occupied {
+  color: var(--unidad-ocupado);
+}
+
+.maintenance {
+  color: var(--unidad-mantenimiento);
+}
+
+.cuadro[aria-pressed='true'] {
+  border-color: var(--unidad-disponible);
+  background: var(--unidad-disponible);
+  color: var(--color-blanco);
+}
+
+.numero {
+  font: var(--texto-h2);
+  font-variant-numeric: tabular-nums;
+}
+
+.estado {
+  font: var(--texto-mini);
+}
+
+.check {
+  position: absolute;
+  top: var(--esp-1);
+  right: var(--esp-1);
+  display: inline-flex;
+}

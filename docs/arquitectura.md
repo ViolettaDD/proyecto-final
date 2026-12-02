@@ -103,16 +103,34 @@ Funciones expuestas:
 Edge Functions (`supabase/functions/`): `crear-estudiante` (admin da de alta un correo; implementada), `enviar-correo` (después; la dispara un webhook de base sobre `reservations`, `{ type, table, record, old_record }`). `enviar-enlace-acceso` se descartó: el login llama `signInWithOtp({ shouldCreateUser: false })` directo. pg_cron: recordatorios (PR-09) y fin de bloqueos vencidos (después).
 
 ### Carril B. Catálogo e inventario
-Tablas propias: existentes `categories`, `products`, `assets` (unidades numeradas, RN-12), `stock_items` (sin número, por cantidad), `kits`, `kit_items`, `product_images` (máx. 2 por producto, RN-26), vistas `v_catalogo`, `v_kits`. Propuestas: `item_schedules` (`product_id`, `weekday`, `opens_at time`, `closes_at time`, `after_hours boolean` para computadoras RN-16), `business_days` (P-35), y cómo modelar **espacios** (hoy están como kits; decidir en spec 02).
-Cambios pendientes que propone B: `assets.status text` (hoy con valores en español, default `'disponible'`) → `unit_status`, mapeando cada valor; política UPDATE de `assets` solo admin.
+Spec: [specs/02-catalogo-e-inventario/spec.md](../specs/02-catalogo-e-inventario/spec.md). Migraciones `20261201120000`–`20261201120300` (`*_catalogo_*`) y semilla `supabase/seeds/02_catalogo.sql`.
 
-Funciones/vistas expuestas:
+Tablas propias: las que ya existen, `categories`, `products`, `assets` (unidades numeradas, RN-12), `stock_items` (sin número, por cantidad), `kits`, `kit_items` y `product_images` (máx. 2 fotos visibles, RN-26).
+- **Espacios:** no hay tabla nueva. Un espacio es un kit con `kits.kind = 'space'` (`'kit' | 'space'`, default `'kit'`) y `kits.capacity integer null`. Para C, **un espacio se reserva como un kit** (`reservation_items.kit_id`). Semilla: "Estudio de TV", "Estudio Podcast" y "Sala H104", sin piezas y con la capacidad por confirmar [PROVISIONAL].
+- **Computadoras (RN-16):** `products.after_hours_allowed boolean not null default false`. Hoy ninguna en la base.
+- **Estado de unidad:** `assets.status` es el enum `public.unit_status` (`available | occupied | maintenance | damaged | lost`), default `available`.
+- **Visibilidad para el estudiante:** solo lo `published_on_web`, y nunca unidades `damaged` o `lost` (RN-24, RN-38).
+- Propuestas que **no** entran en la demo: `item_schedules` y `business_days`. Mientras tanto, 08:30–17:00 y lunes a viernes fijos [PROVISIONAL P-09, P-35].
+
+**RLS de `assets`:** SELECT público, sin cambio. UPDATE solo admin con la política `assets_update_admin`:
+`coalesce(public.is_admin(), false) or coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false)` [PROVISIONAL PR-04].
+> ⚠ **Dependencia sin migración en el repo:** `public.is_admin()` la aplicó el carril A directo en la base alojada; no hay migración suya en el repo. Las migraciones de B que la usan fallan en una base nueva hasta que A suba la suya. Cuando la suba, B quita la rama de `app_metadata` en una migración nueva. Cualquier otra política o función de admin de B usa la misma condición.
+
+Funciones/vistas expuestas (todas `security invoker`, con execute y select para `anon` y `authenticated`):
 | Nombre | Argumentos | Retorno | Quién la usa |
 |---|---|---|---|
-| `v_catalogo`, `v_kits` | — | filas de catálogo (ya existen) | C (búsqueda), pantallas B |
-| `is_schedule_allowed(p_product_id bigint, p_starts_at timestamptz, p_ends_at timestamptz)` | artículo, franja | `boolean` (bloques de 30 min RN-13; retiro/devolución 08:30–17:00 RN-15 salvo RN-16) | C en `create_request` y `search_availability` |
-| `bookable_units(p_product_id bigint)` | artículo | `setof assets` con estado `available`/`occupied` (excluye maintenance, damaged, lost; RN-24/25) | C |
-| `kit_parts(p_kit_id bigint)` | kit | `table(product_id, asset_id, quantity)` | C (kit libre solo si todas sus piezas lo están, P-18) |
+| `v_catalogo` | — | `id, name, slug, description, category_id, category, vendor, model_number, after_hours_allowed, serialized_units` (available), `maintenance_units, total_units` (sin damaged/lost), `stock_units, image_url` (principal) `, images jsonb` (máx. 2 URLs). Solo lo publicado. `security_invoker = true` | C (búsqueda), pantallas B |
+| `v_kits` | — | `id, name, slug, description, image_url, available_count, kind, capacity, parts_count` (suma de piezas) `, is_available` (todas las piezas libres AHORA, P-18; un espacio sin piezas = true) `, items jsonb`. Solo publicados. `security_invoker = true` | C, pantallas B |
+| `is_schedule_allowed(p_product_id bigint, p_starts_at timestamptz, p_ends_at timestamptz)` | equipo (null = kit o espacio), franja | `boolean`: fin > inicio; bloques de 30 min (RN-13); 08:30–17:00 y lunes a viernes en America/Guayaquil (RN-15) [PROVISIONAL P-09, P-35], salvo `after_hours_allowed` (RN-16). **No** revisa si el inicio ya pasó: eso lo tiene que validar C en `create_request` | C en `create_request` y `search_availability` |
+| `bookable_units(p_product_id bigint)` | equipo | `setof assets` publicadas con estado `available` u `occupied` (excluye maintenance, damaged y lost; RN-24, RN-25) | C |
+| `kit_parts(p_kit_id bigint)` | kit | `table(product_id bigint, asset_id bigint, quantity integer)`; `asset_id` null = cualquier unidad de ese equipo. Un espacio devuelve 0 filas | C (P-18) |
+
+**Contratos del frontend** (para que C los use sin tocar código de B):
+- **Fecha elegida en la URL:** `?inicio=<ISO>&fin=<ISO>` (ISO 8601 de `Date.toISOString()`), en `/explorar`, `/explorar/equipo/:id` y `/explorar/kit/:id`. No hay estado global: C la lee de la URL en el carrito. Utilidades en `features/catalogo/fechaUrl.ts`.
+- **`ArticuloParaCarrito`** (`features/catalogo/carrito.ts`): `{ tipo: 'asset' | 'stock_item' | 'kit', id: number, cantidad: number, inicio: string, fin: string }`, igual que una fila de `reservation_items`. Un espacio es `tipo: 'kit'`. "Agregar al carrito" llama a **un solo adaptador**, `agregarAlCarrito(articulo)`, marcado `[PENDIENTE carril C]`: hoy no guarda nada y solo muestra el aviso. C lo reemplaza por su carrito.
+- **Disponibilidad:** las pantallas de B solo hablan con `features/catalogo/disponibilidad.ts`. El adaptador llama a `search_availability(p_starts_at, p_ends_at)` por RPC. Si la función no existe, usa el estado actual de las unidades [PROVISIONAL: hasta que C publique search_availability]. B espera filas `{ kind: 'product' | 'kit' | 'space', item_id, free_units, units }`, donde `units` es una lista de `{ asset_id, status }` y cualquier `status` distinto de `available` cuenta como ocupado en esa franja.
+- **Estado Ocupado de una unidad:** en el Inventario, el admin no puede elegir "Ocupado" a mano, pero sí puede pasar una unidad que ya está `occupied` a otro estado (`available`, `maintenance`, `damaged` o `lost`) [PROVISIONAL] C decide si Ocupado lo maneja solo la reserva. Si C decide que solo la reserva lo cambia, B bloquea ese `select` (y C puede reforzarlo con la política o con un trigger en su PR).
+- **Nombres:** los nombres de categorías, equipos y kits vienen de la base y no se traducen (DE-17); C los muestra tal cual en el carrito y en las reservas.
 
 Pantallas admin de la 2.ª tarea (en `features/catalogo/`): **Solicitudes** y **Hoy**, que **consumen** `v_admin_requests`, `v_today_reservations` y `change_request_status` de C.
 

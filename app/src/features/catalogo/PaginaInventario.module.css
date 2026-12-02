@@ -1,0 +1,176 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.buscador {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-4);
+  border-radius: var(--radio-pill);
+  background: var(--color-gris-claro);
+  color: var(--color-texto);
+}
+
+.buscador:focus-within {
+  box-shadow: var(--anillo-foco);
+}
+
+.entradaBuscar {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tactil-min);
+  border: 0;
+  background: transparent;
+  font: var(--texto-cuerpo); /* 16 px: el iPhone no hace zoom */
+}
+
+.entradaBuscar:focus-visible {
+  box-shadow: none;
+}
+
+.entradaBuscar::placeholder {
+  color: var(--color-texto);
+}
+
+.lista {
+  display: grid;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 1024px) {
+  .lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-l);
+  background: var(--color-blanco);
+  box-shadow: var(--sombra-1);
+  min-width: 0;
+}
+
+.encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.nombre {
+  font: var(--texto-h3);
+  overflow-wrap: anywhere;
+}
+
+.categoria,
+.contador,
+.ayuda {
+  font: var(--texto-pequeno);
+  color: var(--color-gris);
+}
+
+.contador {
+  color: var(--color-texto);
+}
+
+.unidades {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unidad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--color-borde);
+}
+
+.datosUnidad {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.numeroUnidad {
+  font: var(--texto-h3);
+}
+
+.serie {
+  font: var(--texto-pequeno);
+  color: var(--color-gris);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.campoEstado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.etiquetaEstado {
+  font: var(--texto-pequeno);
+}
+
+.selectorEstado {
+  width: 100%;
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-m);
+  background: var(--color-blanco);
+  font: var(--texto-cuerpo);
+}
+
+.selectorEstado:focus {
+  border-color: var(--color-texto);
+}
+
+.confirmar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding: var(--esp-3);
+  border-radius: var(--radio-m);
+  background: var(--msg-aviso-fondo);
+  color: var(--msg-aviso);
+  font: var(--texto-pequeno);
+}
+
+.conIcono {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.botonesConfirmar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.error {
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio-m);
+  background: var(--msg-error-fondo);
+  color: var(--msg-error);
+  font: var(--texto-pequeno);
+}
