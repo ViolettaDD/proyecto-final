@@ -14,20 +14,20 @@
 - **Qué:** `fechaUrl.ts` (leer y escribir `?inicio&fin`), `horario.ts` (días laborables, bloques, validación) [PROVISIONAL P-09, P-35], `disponibilidad.ts` (RPC `search_availability` con respaldo) [PROVISIONAL], `carrito.ts` (`ArticuloParaCarrito`) [PENDIENTE carril C], `api.ts` (lecturas del catálogo).
 - **Criterios:** CA-3, CA-4, CA-6
 - **Terminado cuando:** pruebas unitarias primero (fallan) y luego en verde.
-- [ ] Hecho
+- [x] Hecho (1 dic 2026: Vitest en verde, revisado a 360 px en ES y EN con la sesión simulada)
 
 ### T3. Inicio con "Selecciona la fecha"
 - **Criterios:** CA-1 a CA-5, CA-20, CA-21
 - **Archivos:** `features/catalogo/PaginaInicio.tsx`, `SelectorFecha.tsx`, `routes.tsx`, `locales/{es,en}/catalogo.json`, `tests/unit/catalogo/`
-- [ ] Hecho
+- [x] Hecho (1 dic 2026: Vitest en verde, revisado a 360 px en ES y EN con la sesión simulada)
 
 ### T4. Explorar
 - **Criterios:** CA-6 a CA-10, CA-20, CA-21
-- [ ] Hecho
+- [x] Hecho (1 dic 2026: Vitest en verde, revisado a 360 px en ES y EN con la sesión simulada)
 
 ### T5. Detalle de equipo y de kit o espacio
 - **Criterios:** CA-11 a CA-15, CA-20, CA-21
-- [ ] Hecho
+- [x] Hecho (1 dic 2026: Vitest en verde, revisado a 360 px en ES y EN con la sesión simulada)
 
 ## Rama `feat/catalogo-inventario`
 
