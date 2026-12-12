@@ -62,6 +62,15 @@ describe('Crear contraseña (spec 01 §4, CA-16 a CA-18)', () => {
     expect(screen.getByRole('heading', { name: 'Crea una contraseña nueva' })).toBeInTheDocument()
   })
 
+  it('al recargar /acceso/clave el título se decide cuando termina de cargar la sesión (revisor)', () => {
+    sesion = { cargando: true, usuario: null, rol: null, necesitaClave: false }
+    const auth = authFalso()
+    const { rerender } = render(arbol(auth))
+    sesion = conSesion(true)
+    rerender(arbol(auth))
+    expect(screen.getByRole('heading', { name: 'Crea tu contraseña' })).toBeInTheDocument()
+  })
+
   it('CA-18: corta o distinta → mensaje y no llama a Supabase', async () => {
     sesion = conSesion(true)
     const auth = authFalso()

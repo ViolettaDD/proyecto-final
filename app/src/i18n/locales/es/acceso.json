@@ -94,7 +94,7 @@
     "generico": "Algo salió mal. Inténtalo otra vez.",
     "claveCorta": "Usa al menos {{minimo}} caracteres.",
     "claveNoCoincide": "Las contraseñas no coinciden.",
-    "claveDebil": "Usa al menos 8 caracteres.",
+    "claveDebil": "Usa al menos {{minimo}} caracteres.",
     "claveIgual": "La contraseña nueva tiene que ser distinta de la anterior.",
     "reautenticar": "Por seguridad, vuelve a entrar con un código y crea la contraseña otra vez.",
     "invalid_semester": "Escribe un semestre del 1 al 12.",

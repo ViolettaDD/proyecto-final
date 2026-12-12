@@ -94,7 +94,7 @@
     "generico": "Something went wrong. Try again.",
     "claveCorta": "Use at least {{minimo}} characters.",
     "claveNoCoincide": "The passwords don't match.",
-    "claveDebil": "Use at least 8 characters.",
+    "claveDebil": "Use at least {{minimo}} characters.",
     "claveIgual": "The new password must be different from the old one.",
     "reautenticar": "For security, log in again with a code and create the password again.",
     "invalid_semester": "Enter a semester from 1 to 12.",

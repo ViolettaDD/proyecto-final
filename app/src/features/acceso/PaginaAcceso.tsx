@@ -43,7 +43,8 @@ export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthOtp }
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [cargando, setCargando] = useState(false)
   const [espera, setEspera] = useState(0)
-  // Entró con el código: primera vez u "olvidé mi contraseña" → siempre a crear una (§4, paso 3).
+  // Entra con el código: primera vez u "olvidé mi contraseña" → siempre a crear una (§4, paso 3).
+  // Se marca ANTES de verifyOtp: SIGNED_IN puede llegar a AuthProvider antes de que verifyOtp resuelva.
   const [verificadoConCodigo, setVerificadoConCodigo] = useState(false)
 
   useEffect(() => {
@@ -127,11 +128,15 @@ export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthOtp }
       return
     }
     setCargando(true)
+    setVerificadoConCodigo(true)
     try {
       const { error } = await auth.verifyOtp({ email: correo, token, type: 'email' })
-      if (error) setErrorGeneral(t(claveError(error)))
-      else setVerificadoConCodigo(true)
+      if (error) {
+        setVerificadoConCodigo(false)
+        setErrorGeneral(t(claveError(error)))
+      }
     } catch (e) {
+      setVerificadoConCodigo(false)
       setErrorGeneral(t(claveError(e)))
     } finally {
       setCargando(false)

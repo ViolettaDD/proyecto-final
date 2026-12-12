@@ -83,6 +83,15 @@ describe('profiles: semestre, teléfono y carrera (CA-19)', () => {
     await expect(actualizar('career', `'   '`)).rejects.toThrow()
   })
 
+  it('CA-20: dar de baja a una cuenta bloqueada con el cuerpo de crear-estudiante cumple el check', async () => {
+    await db.exec(`update profiles set account_status = 'blocked', blocked_until = now() + interval '14 days', block_reason = 'damage' where id = '${ANA}'`)
+    // Mismo cambio que manda darDeBaja (PATCH profiles).
+    await db.exec(`update profiles set account_status = 'deactivated', blocked_until = null, block_reason = null, updated_at = now() where id = '${ANA}'`)
+    const r = await db.query<Record<string, unknown>>(`select account_status, blocked_until from profiles where id = '${ANA}'`)
+    expect(r.rows[0]).toEqual({ account_status: 'deactivated', blocked_until: null })
+    await db.exec(`update profiles set account_status = 'active' where id = '${ANA}'`)
+  })
+
   it('CA-14: el estudiante no puede cambiar sus propios datos del alta', async () => {
     await expect(comoAna(`update profiles set semester = 3 where id = '${ANA}'`)).rejects.toThrow(/permission denied/)
     await expect(comoAna(`update profiles set career = 'Otra' where id = '${ANA}'`)).rejects.toThrow(/permission denied/)

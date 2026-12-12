@@ -276,19 +276,21 @@ describe('crearDependenciasHttp (Auth Admin + REST con fetch)', () => {
     await expect(d.rolDePerfil(ID)).rejects.toThrow()
   })
 
-  it('darDeBaja: PATCH profiles a deactivated y PUT del usuario con ban de 100 años', async () => {
-    const { f, llamadas } = fetchFalso([{ status: 204 }, { status: 200, body: { id: ID } }])
+  it('darDeBaja: primero el ban (100 años) y después el perfil, limpiando el bloqueo (check profiles_blocked_has_date)', async () => {
+    const { f, llamadas } = fetchFalso([{ status: 200, body: { id: ID } }, { status: 204 }])
     const d = crearDependenciasHttp({ url, anon: 'A', service: 'SRV', fetch: f, dominios: [] })
     expect(await d.darDeBaja(ID)).toBe(true)
-    expect(llamadas[0]?.url).toBe(`${url}/rest/v1/profiles?id=eq.${ID}`)
-    expect(llamadas[0]?.init.method).toBe('PATCH')
-    expect(JSON.parse(String(llamadas[0]?.init.body))).toEqual({ account_status: 'deactivated' })
-    expect(llamadas[1]?.url).toBe(`${url}/auth/v1/admin/users/${ID}`)
-    expect(llamadas[1]?.init.method).toBe('PUT')
-    expect(JSON.parse(String(llamadas[1]?.init.body))).toEqual({ ban_duration: '876000h' })
+    expect(llamadas[0]?.url).toBe(`${url}/auth/v1/admin/users/${ID}`)
+    expect(llamadas[0]?.init.method).toBe('PUT')
+    expect(JSON.parse(String(llamadas[0]?.init.body))).toEqual({ ban_duration: '876000h' })
+    expect(llamadas[1]?.url).toBe(`${url}/rest/v1/profiles?id=eq.${ID}`)
+    expect(llamadas[1]?.init.method).toBe('PATCH')
+    const cuerpo = JSON.parse(String(llamadas[1]?.init.body))
+    expect(cuerpo).toMatchObject({ account_status: 'deactivated', blocked_until: null, block_reason: null })
+    expect(typeof cuerpo.updated_at).toBe('string')
   })
 
-  it('darDeBaja: si falla el perfil no banea y devuelve false', async () => {
+  it('darDeBaja: si falla el ban no toca el perfil (la fila sigue con su botón y se reintenta)', async () => {
     const { f, llamadas } = fetchFalso([{ status: 500, body: {} }])
     const d = crearDependenciasHttp({ url, anon: 'A', service: 'S', fetch: f, dominios: [] })
     expect(await d.darDeBaja(ID)).toBe(false)

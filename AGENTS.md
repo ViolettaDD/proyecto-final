@@ -8,7 +8,7 @@ Los administradores aprueban o rechazan, manejan el inventario y registran retir
 Prototipo para presentar al cliente el **miércoles 2 de diciembre de 2026**: primero que funcione, luego que se vea pulido.
 
 ## Fuentes de verdad (en este orden de precedencia)
-1. Lo que dijo el cliente, lo más reciente primero: la presentación del 2 de diciembre de 2026 (D-41 a D-47, [docs/visitas/2026-12-02.md](docs/visitas/2026-12-02.md)) y la visita del 11 de noviembre de 2026 (D-09 a D-40 del PRD).
+1. Lo que dijo el cliente, lo más reciente primero: el pedido de entrar con contraseña propia (D-48, después de la presentación; falta su nota en `docs/visitas/`), la presentación del 2 de diciembre de 2026 (D-41 a D-47, [docs/visitas/2026-12-02.md](docs/visitas/2026-12-02.md)) y la visita del 11 de noviembre de 2026 (D-09 a D-40 del PRD).
 2. [docs/prd/prd.md](docs/prd/prd.md): RN-xx (reglas), D-xx (decisiones), P-xx (preguntas abiertas con su "mientras tanto").
 3. [DESIGN.md](DESIGN.md): colores, textos, estados, formatos de fecha y componentes.
 4. [docs/decisiones.md](docs/decisiones.md): decisiones del equipo y todo lo [PROVISIONAL].

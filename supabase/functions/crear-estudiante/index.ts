@@ -93,7 +93,7 @@ export interface Dependencias {
   borrarUsuario(id: string): Promise<void>
   /** Rol en profiles; null si no hay fila. Lanza si la API falla. */
   rolDePerfil(id: string): Promise<string | null>
-  /** account_status = 'deactivated' y ban en Auth. Se puede repetir sin daño. false si falló una parte. */
+  /** Ban en Auth y después account_status = 'deactivated' (sin bloqueo). Se puede repetir sin daño. false si falló una parte. */
   darDeBaja(id: string): Promise<boolean>
 }
 
@@ -246,20 +246,26 @@ export function crearDependenciasHttp(c: ConfigHttp): Dependencias {
     },
 
     async darDeBaja(id) {
-      // Primero el perfil: is_blocked() lo frena al instante en la base aunque el ban falle.
-      const perfil = await c.fetch(`${base}/rest/v1/profiles?id=eq.${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        headers: comoServicio({ Prefer: 'return=minimal' }),
-        body: JSON.stringify({ account_status: 'deactivated' }),
-      })
-      if (!perfil.ok) return false
-      // Ban: no recibe código, no entra con contraseña y no renueva el token (RN-04).
+      // Primero el ban: no recibe código, no entra con contraseña y no renueva el token (RN-04).
+      // Si falla, el perfil no cambia, la fila sigue con su botón y el admin reintenta.
       const ban = await c.fetch(`${base}/auth/v1/admin/users/${encodeURIComponent(id)}`, {
         method: 'PUT',
         headers: comoServicio(),
         body: JSON.stringify({ ban_duration: BAN_BAJA }),
       })
-      return ban.ok
+      if (!ban.ok) return false
+      // Se limpia el bloqueo: el check profiles_blocked_has_date exige fecha y motivo SOLO si está 'blocked'.
+      const perfil = await c.fetch(`${base}/rest/v1/profiles?id=eq.${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: comoServicio({ Prefer: 'return=minimal' }),
+        body: JSON.stringify({
+          account_status: 'deactivated',
+          blocked_until: null,
+          block_reason: null,
+          updated_at: new Date().toISOString(),
+        }),
+      })
+      return perfil.ok
     },
   }
 }

@@ -53,3 +53,12 @@ describe('claveErrorNuevaClave', () => {
     expect(claveErrorNuevaClave({ code: 'x' })).toBe('errores.generico')
   })
 })
+
+describe('claveError: códigos nuevos de crear-estudiante (RN-40, revisor)', () => {
+  it('semestre, teléfono y carrera', async () => {
+    const { claveError } = await import('../../../src/features/acceso/errores')
+    expect(claveError('invalid_semester')).toBe('errores.invalid_semester')
+    expect(claveError('invalid_phone')).toBe('errores.invalid_phone')
+    expect(claveError('invalid_career')).toBe('errores.invalid_career')
+  })
+})

@@ -35,8 +35,10 @@ export function PaginaClave({ auth = supabase.auth }: { auth?: ClienteAuthClave 
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [guardando, setGuardando] = useState(false)
   const [guardada, setGuardada] = useState(false)
-  // El título se fija al abrir: al guardar, necesitaClave pasa a false y no debe cambiar a medio camino.
-  const [primeraVez] = useState(necesitaClave)
+  // El título se fija cuando la sesión termina de cargar (al recargar la página empieza cargando) y no
+  // cambia después: al guardar, necesitaClave pasa a false a medio camino.
+  const [primeraVez, setPrimeraVez] = useState<boolean | null>(null)
+  if (!cargandoSesion && primeraVez === null) setPrimeraVez(necesitaClave)
 
   if (cargandoSesion) return <Cargando />
   if (!usuario || !rol) return <Navigate to={RUTA_ACCESO} replace />
@@ -58,10 +60,10 @@ export function PaginaClave({ auth = supabase.auth }: { auth?: ClienteAuthClave 
     setGuardando(true)
     try {
       const { error } = await auth.updateUser({ password: clave, data: { password_set: true } })
-      if (error) setErrorGeneral(t(claveErrorNuevaClave(error)))
+      if (error) setErrorGeneral(t(claveErrorNuevaClave(error), { minimo: LARGO_MIN_CLAVE }))
       else setGuardada(true)
     } catch (err) {
-      setErrorGeneral(t(claveErrorNuevaClave(err)))
+      setErrorGeneral(t(claveErrorNuevaClave(err), { minimo: LARGO_MIN_CLAVE }))
     } finally {
       setGuardando(false)
     }
@@ -69,7 +71,7 @@ export function PaginaClave({ auth = supabase.auth }: { auth?: ClienteAuthClave 
 
   return (
     <section className={estilos.pagina} aria-labelledby="titulo-clave">
-      <h1 id="titulo-clave">{t(primeraVez ? 'clave.tituloNueva' : 'clave.tituloCambiar')}</h1>
+      <h1 id="titulo-clave">{t((primeraVez ?? necesitaClave) ? 'clave.tituloNueva' : 'clave.tituloCambiar')}</h1>
       <p className={estilos.texto}>{t('clave.texto')}</p>
       <form className={estilos.formulario} onSubmit={alEnviar} noValidate>
         <Campo

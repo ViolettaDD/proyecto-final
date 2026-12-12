@@ -83,7 +83,7 @@ Flujo:
   - Si falla el insert del perfil, borra el usuario recién creado para no dejar una cuenta a medias.
 - **Baja (RN-04)**, en la misma función: `{ action: 'deactivate', user_id }`.
   - Solo a perfiles con `role = 'student'`; si no existe o es admin: `404 not_found`. `user_id` que no es uuid: `400 invalid_body`.
-  - Pone `account_status = 'deactivated'` y hace `updateUserById(id, { ban_duration: '876000h' })`. Los dos pasos se pueden repetir sin daño: si uno falla responde `500 internal` y el admin vuelve a intentar.
+  - Primero hace `updateUserById(id, { ban_duration: '876000h' })` y después pone `account_status = 'deactivated'` con `blocked_until` y `block_reason` en `null` (si no, el check `profiles_blocked_has_date` rechaza la baja de una cuenta bloqueada). Los dos pasos se pueden repetir sin daño: si el ban falla, el perfil no cambia, responde `500 internal` y el admin vuelve a intentar desde la misma fila.
   - Responde `200 { id }`.
   - En la UI: "Dar de baja" en las filas Activa y Bloqueada, con confirmación: "¿Dar de baja a {nombre}? Ya no podrá entrar." Una fila "Dada de baja" no tiene acciones. Reactivar no está en la UI.
 - **Bloquear y desbloquear:** RPC `block_student(user_id, 'damage' | 'late_return')` y `unblock_student(user_id)` del contrato; no necesitan service_role. En la UI, "Bloquear" pide el motivo y muestra la fecha final antes de confirmar: "Quedará bloqueada hasta el mié 15 dic.".
