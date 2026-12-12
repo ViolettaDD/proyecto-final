@@ -56,6 +56,15 @@ export function claveErrorClave(error: unknown): string {
   return claveError(error)
 }
 
+/** Al crear o cambiar la contraseña con updateUser (spec 01 §4, paso 6). */
+export function claveErrorNuevaClave(error: unknown): string {
+  const { code } = partes(error)
+  if (code === 'weak_password') return 'errores.claveDebil'
+  if (code === 'same_password') return 'errores.claveIgual'
+  if (code === 'reauthentication_needed' || code === 'reauthentication_not_valid') return 'errores.reautenticar'
+  return claveError(error)
+}
+
 /**
  * Al pedir el código, estos errores delatan si el correo tiene cuenta (inexistente, baja, registro
  * apagado). Se ocultan: la pantalla dice lo mismo que si se hubiera enviado.

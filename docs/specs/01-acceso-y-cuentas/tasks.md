@@ -78,7 +78,7 @@
 ## T15. Lógica pura de contraseñas
 - **Qué:** `features/acceso/clave.ts` (`LARGO_MIN_CLAVE`, `validarClaveNueva`, `necesitaClave`) y `claveErrorNuevaClave` en `errores.ts`.
 - **Terminado cuando:** las pruebas de `tests/unit/acceso/clave.test.ts` y `errores.test.ts` cubren corta, no coincide, válida, marca ausente / `false` / `true`, `weak_password`, `same_password`, `reauthentication_needed` y red.
-- [ ] Hecho
+- [x] Hecho
 
 ## T16. `necesitaClave` en la sesión y en `GuardiaRol` (compartido, avisar en el grupo)
 - **Terminado cuando:** con sesión y sin `password_set`, una ruta protegida lleva a `/acceso/clave`; la sesión simulada no lo pide; las pruebas del router siguen en verde.
