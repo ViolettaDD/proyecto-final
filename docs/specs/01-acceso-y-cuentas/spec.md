@@ -75,7 +75,7 @@ Flujo:
 
 ## 5. Cuentas por el administrador
 - **Alta** con la Edge Function `crear-estudiante`, que recibe `POST { action: 'create', email, full_name, student_code?, semester?, phone?, career? }`.
-  - Datos de RN-40 *[PROVISIONAL P-45]*: correo y nombre obligatorios; el resto opcional. `semester` es un entero de 1 a 12; `phone`, de 7 a 15 caracteres entre dígitos, espacios y `+`; `career`, hasta 80 caracteres. La página valida lo mismo antes de llamar. Error: `400 invalid_semester | invalid_phone | invalid_career`.
+  - Datos de RN-40 *[PROVISIONAL P-45]*: correo y nombre obligatorios; el resto opcional. `semester` es un entero de 1 a 12; `phone`, de 7 a 15 dígitos, con espacios y un `+` inicial opcionales; `career`, hasta 80 caracteres. La página valida lo mismo antes de llamar. Error: `400 invalid_semester | invalid_phone | invalid_career`.
   - La cuenta se crea **sin contraseña** (RN-03): la persona la crea al entrar por primera vez con el código.
   - Verifica el JWT de quien llama (`app_metadata.role === 'admin'`) y el dominio.
   - Con la service_role: `auth.admin.createUser({ email, email_confirm: true, app_metadata: { role: 'student' }, user_metadata: { full_name } })`, después inserta en `profiles` y en `authorized_emails` (`created_by` = admin).

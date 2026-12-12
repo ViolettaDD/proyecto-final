@@ -8,8 +8,9 @@
 // Secreto propio (Edge Functions > Secrets): ALLOWED_DOMAINS="usfq.edu.ec,estud.usfq.edu.ec" [PROVISIONAL P-30].
 // La service_role vive SOLO aquí (nunca en app/ ni en el repo).
 //
-// POST { action: 'create', email, full_name, student_code? }
-//  → 201 { id } · 400 { error: invalid_body | invalid_domain | invalid_name | invalid_code | unsupported_action }
+// POST { action: 'create', email, full_name, student_code?, semester?, phone?, career? }   (RN-40, [PROVISIONAL P-45])
+//  → 201 { id } · 400 { error: invalid_body | invalid_domain | invalid_name | invalid_code | invalid_semester
+//                          | invalid_phone | invalid_career | unsupported_action }
 //  → 403 { error: not_admin } · 409 { error: already_exists } · 500 { error: internal }
 // POST { action: 'deactivate', user_id }  (baja con ban, RN-04; solo estudiantes)
 //  → 200 { id } · 400 { error: invalid_body } · 403 { error: not_admin } · 404 { error: not_found } · 500 { error: internal }
@@ -21,6 +22,10 @@ export interface DatosAlta {
   email: string
   full_name: string
   student_code: string | null
+  /** RN-40 [PROVISIONAL P-45]: opcionales. */
+  semester: number | null
+  phone: string | null
+  career: string | null
 }
 
 export type ResultadoValidacion = { ok: true; datos: DatosAlta } | { ok: false; error: string }
@@ -44,7 +49,27 @@ export function validarAlta(cuerpo: unknown, dominios: readonly string[]): Resul
   if (fullName === '' || fullName.length > 120) return { ok: false, error: 'invalid_name' }
   const codigo = typeof c.student_code === 'string' ? c.student_code.trim() : ''
   if (codigo !== '' && !/^[A-Za-z0-9-]{1,20}$/.test(codigo)) return { ok: false, error: 'invalid_code' }
-  return { ok: true, datos: { email, full_name: fullName, student_code: codigo === '' ? null : codigo } }
+
+  // Mismas reglas que los check de profiles (migración *_acceso_profile_extra_fields.sql) y que la página.
+  const semestreTexto = typeof c.semester === 'number' ? String(c.semester) : typeof c.semester === 'string' ? c.semester.trim() : ''
+  if (semestreTexto !== '' && !/^([1-9]|1[0-2])$/.test(semestreTexto)) return { ok: false, error: 'invalid_semester' }
+  const telefono = typeof c.phone === 'string' ? c.phone.trim().replace(/\s+/g, ' ') : ''
+  const digitos = telefono.replace(/[^0-9]/g, '').length
+  if (telefono !== '' && (!/^\+?[0-9 ]+$/.test(telefono) || digitos < 7 || digitos > 15)) return { ok: false, error: 'invalid_phone' }
+  const carrera = typeof c.career === 'string' ? c.career.trim() : ''
+  if (carrera.length > 80) return { ok: false, error: 'invalid_career' }
+
+  return {
+    ok: true,
+    datos: {
+      email,
+      full_name: fullName,
+      student_code: codigo === '' ? null : codigo,
+      semester: semestreTexto === '' ? null : Number(semestreTexto),
+      phone: telefono === '' ? null : telefono,
+      career: carrera === '' ? null : carrera,
+    },
+  }
 }
 
 const PATRON_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -192,6 +217,9 @@ export function crearDependenciasHttp(c: ConfigHttp): Dependencias {
           full_name: p.full_name,
           student_code: p.student_code,
           role: 'student', // espejo de app_metadata.role
+          semester: p.semester,
+          phone: p.phone,
+          career: p.career,
         }),
       })
       if (!perfil.ok) return false

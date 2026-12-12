@@ -9,6 +9,10 @@ export interface Perfil {
   full_name: string
   /** Código Banner (opcional). */
   student_code: string | null
+  /** RN-40 [PROVISIONAL P-45]: opcionales; solo los escribe crear-estudiante (service_role). */
+  semester: number | null
+  phone: string | null
+  career: string | null
   /** Espejo de app_metadata.role; la verdad está en el JWT (is_admin()). */
   role: Rol
   account_status: EstadoCuenta

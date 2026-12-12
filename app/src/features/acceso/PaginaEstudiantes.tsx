@@ -7,6 +7,7 @@ import { Campo } from '../../components/Campo'
 import { Cargando, ErrorPantalla, Vacio } from '../../components/EstadosPantalla'
 import { useSession } from '../../app/AuthProvider'
 import { formatearFechaCorta, type Idioma } from '../../lib/fechas'
+import { validarOpcionales } from './datosAlta'
 import { DOMINIOS_INSTITUCIONALES, esCorreoInstitucional, normalizarCorreo } from './dominio'
 import { claveError } from './errores'
 import { finDeNuevoBloqueo } from './estadoCuenta'
@@ -132,7 +133,18 @@ function FormularioAlta({
   const [correo, setCorreo] = useState('')
   const [nombre, setNombre] = useState('')
   const [codigo, setCodigo] = useState('')
-  const [errores, setErrores] = useState<{ correo?: string; nombre?: string; codigo?: string }>({})
+  // RN-40 [PROVISIONAL P-45]: opcionales.
+  const [semestre, setSemestre] = useState('')
+  const [telefono, setTelefono] = useState('')
+  const [carrera, setCarrera] = useState('')
+  const [errores, setErrores] = useState<{
+    correo?: string
+    nombre?: string
+    codigo?: string
+    semestre?: string
+    telefono?: string
+    carrera?: string
+  }>({})
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [exito, setExito] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
@@ -148,15 +160,25 @@ function FormularioAlta({
     else if (nombre.trim().length > 120) nuevos.nombre = t('errores.invalid_name')
     // Igual que validarAlta en la Edge Function crear-estudiante.
     if (codigo.trim() !== '' && !/^[A-Za-z0-9-]{1,20}$/.test(codigo.trim())) nuevos.codigo = t('errores.invalid_code')
+    const opcionales = validarOpcionales(semestre, telefono, carrera)
+    if (!opcionales.ok) {
+      const e = opcionales.errores
+      if (e.semester) nuevos.semestre = t(`errores.${e.semester}`)
+      if (e.phone) nuevos.telefono = t(`errores.${e.phone}`)
+      if (e.career) nuevos.carrera = t(`errores.${e.career}`)
+    }
     setErrores(nuevos)
-    if (nuevos.correo || nuevos.nombre || nuevos.codigo) return
+    if (Object.values(nuevos).some(Boolean) || !opcionales.ok) return
     setEnviando(true)
     try {
-      await repo.darDeAlta({ email, full_name: nombre.trim(), student_code: codigo.trim() || null })
+      await repo.darDeAlta({ email, full_name: nombre.trim(), student_code: codigo.trim() || null, ...opcionales.datos })
       setExito(t('estudiantes.creado', { correo: email }))
       setCorreo('')
       setNombre('')
       setCodigo('')
+      setSemestre('')
+      setTelefono('')
+      setCarrera('')
       onCreado()
     } catch (err) {
       setErrorGeneral(t(claveError(err)))
@@ -190,6 +212,32 @@ function FormularioAlta({
         value={codigo}
         onChange={(e) => setCodigo(e.target.value)}
         error={errores.codigo}
+      />
+      <Campo
+        etiqueta={t('estudiantes.semestre')}
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={2}
+        value={semestre}
+        onChange={(e) => setSemestre(e.target.value)}
+        error={errores.semestre}
+      />
+      <Campo
+        etiqueta={t('estudiantes.telefono')}
+        type="tel"
+        inputMode="tel"
+        autoComplete="off"
+        value={telefono}
+        onChange={(e) => setTelefono(e.target.value)}
+        error={errores.telefono}
+      />
+      <Campo
+        etiqueta={t('estudiantes.carrera')}
+        autoComplete="off"
+        maxLength={80}
+        value={carrera}
+        onChange={(e) => setCarrera(e.target.value)}
+        error={errores.carrera}
       />
       <Boton type="submit" ancho cargando={enviando}>
         {t('estudiantes.alta')}
@@ -243,6 +291,13 @@ function FilaEstudiante({
         {e.correo}
         {e.codigoBanner && <span className="numeros"> · {e.codigoBanner}</span>}
       </p>
+      {(e.carrera || e.semestre || e.telefono) && (
+        <p className={estilos.secundario}>
+          {[e.carrera, e.semestre ? t('estudiantes.semestreN', { n: e.semestre }) : null, e.telefono]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      )}
       <div>
         <EtiquetaCuenta estado={e.estado} bloqueadoHasta={e.bloqueadoHasta} />
       </div>

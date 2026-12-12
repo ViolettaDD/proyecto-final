@@ -36,8 +36,21 @@ describe('validarAlta (RN-01, P-30)', () => {
   it('normaliza correo, nombre y código', () => {
     expect(validarAlta(alta, dominios)).toEqual({
       ok: true,
-      datos: { email: 'ana@usfq.edu.ec', full_name: 'Ana Pérez', student_code: '00212345' },
+      datos: { email: 'ana@usfq.edu.ec', full_name: 'Ana Pérez', student_code: '00212345', semester: null, phone: null, career: null },
     })
+  })
+  it('RN-40: semestre, teléfono y carrera opcionales y normalizados [PROVISIONAL P-45]', () => {
+    const r = validarAlta({ ...alta, semester: '5', phone: ' +593  99 123 4567 ', career: ' Cine ' }, dominios)
+    expect(r.ok && r.datos).toMatchObject({ semester: 5, phone: '+593 99 123 4567', career: 'Cine' })
+    const n = validarAlta({ ...alta, semester: 7, phone: '', career: '  ' }, dominios)
+    expect(n.ok && n.datos).toMatchObject({ semester: 7, phone: null, career: null })
+  })
+  it('RN-40: rechaza semestre fuera de 1 a 12, teléfono raro y carrera larga', () => {
+    expect(validarAlta({ ...alta, semester: 13 }, dominios)).toEqual({ ok: false, error: 'invalid_semester' })
+    expect(validarAlta({ ...alta, semester: '2.5' }, dominios)).toEqual({ ok: false, error: 'invalid_semester' })
+    expect(validarAlta({ ...alta, phone: '099-123' }, dominios)).toEqual({ ok: false, error: 'invalid_phone' })
+    expect(validarAlta({ ...alta, phone: '123456' }, dominios)).toEqual({ ok: false, error: 'invalid_phone' })
+    expect(validarAlta({ ...alta, career: 'x'.repeat(81) }, dominios)).toEqual({ ok: false, error: 'invalid_career' })
   })
   it('código Banner opcional', () => {
     const r = validarAlta({ ...alta, student_code: '' }, dominios)
@@ -63,6 +76,9 @@ describe('crear-estudiante (spec 01 §5)', () => {
       email: 'ana@usfq.edu.ec',
       full_name: 'Ana Pérez',
       student_code: '00212345',
+      semester: null,
+      phone: null,
+      career: null,
       creadoPor: 'admin-1',
     })
   })
@@ -223,12 +239,13 @@ describe('crearDependenciasHttp (Auth Admin + REST con fetch)', () => {
     const { f, llamadas } = fetchFalso([{ status: 201 }, { status: 201 }])
     const d = crearDependenciasHttp({ url, anon: 'A', service: 'SRV', fetch: f, dominios: [] })
     const ok = await d.guardarPerfil({
-      id: 'n-1', email: 'ana@usfq.edu.ec', full_name: 'Ana', student_code: '001', creadoPor: 'a-1',
+      id: 'n-1', email: 'ana@usfq.edu.ec', full_name: 'Ana', student_code: '001', semester: 5, phone: '0991234567', career: 'Cine', creadoPor: 'a-1',
     })
     expect(ok).toBe(true)
     expect(llamadas[0]?.url).toBe(`${url}/rest/v1/profiles`)
     expect(JSON.parse(String(llamadas[0]?.init.body))).toEqual({
       id: 'n-1', email: 'ana@usfq.edu.ec', full_name: 'Ana', student_code: '001', role: 'student',
+      semester: 5, phone: '0991234567', career: 'Cine',
     })
     expect(llamadas[1]?.url).toBe(`${url}/rest/v1/authorized_emails`)
     expect(cabecera(llamadas[1]!, 'prefer')).toMatch(/resolution=merge-duplicates/)
@@ -238,7 +255,9 @@ describe('crearDependenciasHttp (Auth Admin + REST con fetch)', () => {
   it('guardarPerfil: si falla profiles devuelve false y no sigue', async () => {
     const { f, llamadas } = fetchFalso([{ status: 409, body: { message: 'duplicate' } }])
     const d = crearDependenciasHttp({ url, anon: 'A', service: 'S', fetch: f, dominios: [] })
-    expect(await d.guardarPerfil({ id: 'n', email: 'e', full_name: 'f', student_code: null, creadoPor: 'a' })).toBe(false)
+    expect(
+      await d.guardarPerfil({ id: 'n', email: 'e', full_name: 'f', student_code: null, semester: null, phone: null, career: null, creadoPor: 'a' }),
+    ).toBe(false)
     expect(llamadas).toHaveLength(1)
   })
 

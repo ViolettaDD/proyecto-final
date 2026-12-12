@@ -10,6 +10,9 @@ const ana: Estudiante = {
   nombre: 'Ana Pérez',
   correo: 'ana@usfq.edu.ec',
   codigoBanner: '00212345',
+  semestre: 5,
+  telefono: null,
+  carrera: 'Cine',
   estado: 'active',
   bloqueadoHasta: null,
   motivoBloqueo: null,
@@ -19,6 +22,9 @@ const luis: Estudiante = {
   nombre: 'Luis Mora',
   correo: 'luis@usfq.edu.ec',
   codigoBanner: null,
+  semestre: null,
+  telefono: null,
+  carrera: null,
   estado: 'blocked',
   bloqueadoHasta: '2026-12-15T22:00:00Z',
   motivoBloqueo: 'late_return',
@@ -50,6 +56,7 @@ describe('Estudiantes (spec 01 §5 y §10)', () => {
     expect(await screen.findByText('Ana Pérez')).toBeInTheDocument()
     const filaAna = screen.getByRole('listitem', { name: 'Ana Pérez' })
     expect(within(filaAna).getByText('Activa')).toBeInTheDocument()
+    expect(within(filaAna).getByText(/Cine · Semestre 5/)).toBeInTheDocument()
     const filaLuis = screen.getByRole('listitem', { name: 'Luis Mora' })
     expect(within(filaLuis).getByText('Bloqueada hasta el mar 15 dic')).toBeInTheDocument()
   })
@@ -78,9 +85,46 @@ describe('Estudiantes (spec 01 §5 y §10)', () => {
       email: 'nuevo@usfq.edu.ec',
       full_name: 'Nuevo Estudiante',
       student_code: '00299999',
+      semester: null,
+      phone: null,
+      career: null,
     })
     expect(await screen.findByRole('status')).toHaveTextContent('Cuenta creada para nuevo@usfq.edu.ec')
     expect(repo.listar).toHaveBeenCalledTimes(2)
+  })
+
+  it('CA-19: alta con semestre, teléfono y carrera [PROVISIONAL P-45]', async () => {
+    const repo = repoFalso()
+    render(<PaginaEstudiantes repo={repo} />)
+    await screen.findByText('Ana Pérez')
+    await userEvent.type(screen.getByLabelText('Correo institucional'), 'nuevo@usfq.edu.ec')
+    await userEvent.type(screen.getByLabelText('Nombre completo'), 'Nuevo')
+    await userEvent.type(screen.getByLabelText('Semestre (opcional)'), '3')
+    await userEvent.type(screen.getByLabelText('Teléfono (opcional)'), ' 099  123 4567 ')
+    await userEvent.type(screen.getByLabelText('Carrera (opcional)'), ' Periodismo ')
+    await userEvent.click(screen.getByRole('button', { name: 'Dar de alta' }))
+    expect(repo.darDeAlta).toHaveBeenCalledWith({
+      email: 'nuevo@usfq.edu.ec',
+      full_name: 'Nuevo',
+      student_code: null,
+      semester: 3,
+      phone: '099 123 4567',
+      career: 'Periodismo',
+    })
+  })
+
+  it('CA-19: semestre fuera de rango o teléfono raro → mensaje en el campo y no llama', async () => {
+    const repo = repoFalso([ana])
+    render(<PaginaEstudiantes repo={repo} />)
+    await screen.findByText('Ana Pérez')
+    await userEvent.type(screen.getByLabelText('Correo institucional'), 'nuevo@usfq.edu.ec')
+    await userEvent.type(screen.getByLabelText('Nombre completo'), 'Nuevo')
+    await userEvent.type(screen.getByLabelText('Semestre (opcional)'), '13')
+    await userEvent.type(screen.getByLabelText('Teléfono (opcional)'), '099-12')
+    await userEvent.click(screen.getByRole('button', { name: 'Dar de alta' }))
+    expect(screen.getByText('Escribe un semestre del 1 al 12.')).toBeInTheDocument()
+    expect(screen.getByText('Escribe un teléfono de 7 a 15 dígitos.')).toBeInTheDocument()
+    expect(repo.darDeAlta).not.toHaveBeenCalled()
   })
 
   it('CA-5: correo repetido → "Ese correo ya tiene una cuenta."', async () => {

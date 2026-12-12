@@ -87,7 +87,7 @@ Espejo en TypeScript: `app/src/lib/estados.ts` (con transiciones como datos). Si
 Tablas propias:
 | Tabla | Columnas clave | RLS |
 |---|---|---|
-| `profiles` | `id uuid pk → auth.users`, `email text unique`, `full_name text`, `student_code text null` (código Banner), `role user_role` (espejo de `app_metadata.role`), `account_status account_status`, `blocked_until timestamptz null`, `block_reason ('late_return'\|'damage') null`, `created_at`, `updated_at` | Cada quien lee su fila; admin lee todas y edita solo estado, nombre y código. `role` y `email` solo con service_role |
+| `profiles` | `id uuid pk → auth.users`, `email text unique`, `full_name text`, `student_code text null` (código Banner), `semester smallint null`, `phone text null`, `career text null` (RN-40), `role user_role` (espejo de `app_metadata.role`), `account_status account_status`, `blocked_until timestamptz null`, `block_reason ('late_return'\|'damage') null`, `created_at`, `updated_at` | Cada quien lee su fila; admin lee todas y edita solo estado, nombre y código. `role`, `email`, `semester`, `phone` y `career` solo con service_role |
 | `authorized_emails` | `email text pk`, `role user_role`, `created_by uuid`, `created_at` | Solo admin lee; escribe la Edge Function |
 | `account_blocks`, `settings` | **Después** (historial de bloqueos; dominios y recordatorios) | — |
 

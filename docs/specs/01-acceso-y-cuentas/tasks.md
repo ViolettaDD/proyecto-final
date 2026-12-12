@@ -101,7 +101,7 @@
 ## T20. Semestre, teléfono y carrera en el alta (RN-40, [PROVISIONAL P-45])
 - **Qué:** migración `*_acceso_profile_extra_fields.sql`, `validarAlta` y `guardarPerfil`, formulario, lista, `AuthProvider` y Perfil.
 - **Terminado cuando:** las pruebas cubren CA-19 (vacíos permitidos, semestre fuera de rango, teléfono inválido) en la función y en la página.
-- [ ] Hecho
+- [x] Hecho
 
 ## T21. `despliegue.md` y cierre
 - **Qué:** pasos para la migración, volver a desplegar `crear-estudiante`, Auth > Providers > Email (contraseña, mínimo 8) y el recorrido nuevo.

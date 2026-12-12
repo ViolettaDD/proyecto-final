@@ -64,6 +64,25 @@ export function VistaPerfil({ perfil, estadoCuenta, onCerrarSesion, onReintentar
               <dt>{t('acceso:perfil.codigoBanner')}</dt>
               <dd className="numeros">{perfil.codigoBanner ?? t('acceso:perfil.sinCodigo')}</dd>
             </div>
+            {/* RN-40 [PROVISIONAL P-45]: solo si el admin los registró. */}
+            {perfil.semestre !== null && (
+              <div className={estilos.dato}>
+                <dt>{t('acceso:perfil.semestre')}</dt>
+                <dd className="numeros">{perfil.semestre}</dd>
+              </div>
+            )}
+            {perfil.carrera && (
+              <div className={estilos.dato}>
+                <dt>{t('acceso:perfil.carrera')}</dt>
+                <dd>{perfil.carrera}</dd>
+              </div>
+            )}
+            {perfil.telefono && (
+              <div className={estilos.dato}>
+                <dt>{t('acceso:perfil.telefono')}</dt>
+                <dd className="numeros">{perfil.telefono}</dd>
+              </div>
+            )}
           </dl>
         </>
       ) : (

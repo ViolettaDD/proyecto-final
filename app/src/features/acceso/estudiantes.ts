@@ -2,6 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { EstadoCuenta } from '../../lib/estados'
 import { supabase } from '../../lib/supabase'
+import type { OpcionalesAlta } from './datosAlta'
 import { estadoEfectivo } from './estadoCuenta'
 
 export type MotivoBloqueo = 'late_return' | 'damage'
@@ -11,13 +12,17 @@ export interface Estudiante {
   nombre: string
   correo: string
   codigoBanner: string | null
+  /** RN-40 [PROVISIONAL P-45]: opcionales. */
+  semestre: number | null
+  telefono: string | null
+  carrera: string | null
   /** Estado efectivo (un bloqueo vencido cuenta como activa). */
   estado: EstadoCuenta
   bloqueadoHasta: string | null
   motivoBloqueo: MotivoBloqueo | null
 }
 
-export interface DatosAlta {
+export interface DatosAlta extends OpcionalesAlta {
   email: string
   full_name: string
   student_code: string | null
@@ -38,6 +43,9 @@ interface FilaPerfil {
   email: string
   full_name: string
   student_code: string | null
+  semester: number | null
+  phone: string | null
+  career: string | null
   account_status: EstadoCuenta
   blocked_until: string | null
   block_reason: MotivoBloqueo | null
@@ -63,7 +71,7 @@ export const repositorioSupabase: RepositorioEstudiantes = {
   async listar() {
     const { data, error } = await db
       .from('profiles')
-      .select('id, email, full_name, student_code, account_status, blocked_until, block_reason')
+      .select('id, email, full_name, student_code, semester, phone, career, account_status, blocked_until, block_reason')
       .eq('role', 'student')
       .order('full_name')
     if (error) throw error
@@ -74,6 +82,9 @@ export const repositorioSupabase: RepositorioEstudiantes = {
         nombre: f.full_name,
         correo: f.email,
         codigoBanner: f.student_code,
+        semestre: f.semester,
+        telefono: f.phone,
+        carrera: f.career,
         estado,
         bloqueadoHasta: estado === 'blocked' ? f.blocked_until : null,
         motivoBloqueo: estado === 'blocked' ? f.block_reason : null,

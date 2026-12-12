@@ -12,6 +12,10 @@ export interface PerfilSesion {
   nombre: string
   correo: string
   codigoBanner: string | null
+  /** RN-40 [PROVISIONAL P-45]: opcionales. */
+  semestre: number | null
+  telefono: string | null
+  carrera: string | null
   bloqueadoHasta: string | null
   motivoBloqueo: 'late_return' | 'damage' | null
 }
@@ -62,6 +66,9 @@ export interface FilaPerfil {
   email?: unknown
   full_name?: unknown
   student_code?: unknown
+  semester?: unknown
+  phone?: unknown
+  career?: unknown
   role?: unknown
   account_status?: unknown
   blocked_until?: unknown
@@ -108,6 +115,9 @@ export function resolverPerfil(
       nombre: texto(f.full_name) ?? '',
       correo: texto(f.email) ?? '',
       codigoBanner: texto(f.student_code),
+      semestre: typeof f.semester === 'number' ? f.semester : null,
+      telefono: texto(f.phone),
+      carrera: texto(f.career),
       bloqueadoHasta: estadoCuenta === 'blocked' ? bloqueadoHasta : null,
       motivoBloqueo: estadoCuenta === 'blocked' ? motivo : null,
     },
@@ -119,7 +129,7 @@ async function leerFilaPerfil(id: string): Promise<LecturaPerfil> {
   // `profiles` aún no está en database.ts (se regenera con db:types al aplicar el contrato).
   const { data, error } = await (supabase as unknown as SupabaseClient)
     .from('profiles')
-    .select('email, full_name, student_code, role, account_status, blocked_until, block_reason')
+    .select('email, full_name, student_code, semester, phone, career, role, account_status, blocked_until, block_reason')
     .eq('id', id)
     .maybeSingle()
   if (error) return { tipo: 'error' }
@@ -135,6 +145,9 @@ function sesionSimulada(): Sesion | null {
     nombre: valor === 'admin' ? 'Admin Demo' : 'Estudiante Demo',
     correo: `${valor}@demo.local`,
     codigoBanner: valor === 'admin' ? null : '00000000',
+    semestre: null,
+    telefono: null,
+    carrera: null,
     bloqueadoHasta: null,
     motivoBloqueo: null,
   }

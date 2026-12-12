@@ -11,6 +11,9 @@ const activo: PerfilSesion = {
   nombre: 'Ana Pérez',
   correo: 'ana@usfq.edu.ec',
   codigoBanner: '00212345',
+  semestre: 5,
+  telefono: '099 123 4567',
+  carrera: 'Cine',
   bloqueadoHasta: null,
   motivoBloqueo: null,
 }
@@ -31,6 +34,11 @@ describe('Perfil (spec 01 §10, H-3)', () => {
     expect(screen.getByText('Ana Pérez')).toBeInTheDocument()
     expect(screen.getByText('ana@usfq.edu.ec')).toBeInTheDocument()
     expect(screen.getByText('00212345')).toBeInTheDocument()
+    // RN-40: semestre, teléfono y carrera si los hay.
+    expect(screen.getByText('Semestre')).toBeInTheDocument()
+    expect(screen.getByText('5')).toBeInTheDocument()
+    expect(screen.getByText('099 123 4567')).toBeInTheDocument()
+    expect(screen.getByText('Cine')).toBeInTheDocument()
     expect(screen.getByText('Activa')).toBeInTheDocument()
     expect(screen.queryByRole('note')).not.toBeInTheDocument()
   })
@@ -54,6 +62,20 @@ describe('Perfil (spec 01 §10, H-3)', () => {
     )
     expect(screen.getByRole('note')).toHaveTextContent('Tu cuenta está bloqueada hasta el mar 15 dic.')
     expect(screen.getByRole('note')).not.toHaveTextContent(/daño|devolución/)
+  })
+
+  it('sin semestre, teléfono ni carrera no muestra esas filas', () => {
+    render(
+      <VistaPerfil
+        perfil={{ ...activo, semestre: null, telefono: null, carrera: null }}
+        estadoCuenta="active"
+        onCerrarSesion={vi.fn()}
+        onReintentar={vi.fn()}
+      />,
+    )
+    expect(screen.queryByText('Semestre')).not.toBeInTheDocument()
+    expect(screen.queryByText('Teléfono')).not.toBeInTheDocument()
+    expect(screen.queryByText('Carrera')).not.toBeInTheDocument()
   })
 
   it('sin código Banner lo dice', () => {
