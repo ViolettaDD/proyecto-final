@@ -11,7 +11,7 @@ Entrar con la cuenta de la USFQ, cuentas que crea el administrador, bajas, bloqu
 
 - **Historia:** Como estudiante, quiero entrar con mi correo institucional y mi contraseña, y crearla o recuperarla con un código que me llega al correo, para entrar rápido sin depender de que llegue un correo cada vez.
 - **Prioridad:** Núcleo (alcance 1).
-- **Estado en `main`:** En curso en la rama `feat/acceso-contrasenas` (D-48). En `main` se entra con el código al correo y hay una opción secundaria "Entrar con clave" sin forma de crear la clave.
+- **Estado en `main`:** Hecha en la rama `feat/acceso-contrasenas`; falta aplicarla en Supabase ([despliegue.md](../specs/01-acceso-y-cuentas/despliegue.md) §7 a §10) (D-48). En `main` se entra con el código al correo y hay una opción secundaria "Entrar con clave" sin forma de crear la clave.
 - **Reglas:** RN-01, RN-02, RN-03 · D-48 · P-05, P-30.
 - **Spec:** [01, historia H-1, §4 y CA-1 a CA-4, CA-15 a CA-18](../specs/01-acceso-y-cuentas/spec.md).
 - **Pantalla:** Login, `/acceso`; Crear contraseña, `/acceso/clave`.
@@ -89,7 +89,7 @@ Entrar con la cuenta de la USFQ, cuentas que crea el administrador, bajas, bloqu
 
 - **Historia:** Como administrador, quiero dar de baja a un estudiante que ya no está en la U, para que no pueda volver a entrar.
 - **Prioridad:** Núcleo (alcance 2).
-- **Estado en `main`:** En curso en la rama `feat/acceso-contrasenas` (tarea T19 de la spec). En `main` la base ya tiene el estado "Dada de baja" y la página saca a una cuenta dada de baja, pero no hay botón para darla de baja ni se bloquea la cuenta en Auth.
+- **Estado en `main`:** Hecha en la rama `feat/acceso-contrasenas`; falta aplicarla en Supabase ([despliegue.md](../specs/01-acceso-y-cuentas/despliegue.md) §7 a §10) (tarea T19 de la spec). En `main` la base ya tiene el estado "Dada de baja" y la página saca a una cuenta dada de baja, pero no hay botón para darla de baja ni se bloquea la cuenta en Auth.
 - **Reglas:** RN-04, RN-37 · D-03.
 - **Spec:** [01, historia H-5, §5, CA-8 y CA-20](../specs/01-acceso-y-cuentas/spec.md).
 - **Pantalla:** Estudiantes, `/admin/estudiantes`.
@@ -103,7 +103,7 @@ Entrar con la cuenta de la USFQ, cuentas que crea el administrador, bajas, bloqu
 
 - **Historia:** Como administrador, quiero registrar el correo, el nombre, el semestre, el teléfono y la carrera de cada estudiante al darlo de alta, para tener sus datos a mano.
 - **Prioridad:** Después (alcance 3, ficha del estudiante). Lo pidió el cliente el 2 dic (D-42).
-- **Estado en `main`:** En curso en la rama `feat/acceso-contrasenas` (tarea T20 de la spec). En `main` el alta pide correo, nombre y código Banner.
+- **Estado en `main`:** Hecha en la rama `feat/acceso-contrasenas`; falta aplicarla en Supabase ([despliegue.md](../specs/01-acceso-y-cuentas/despliegue.md) §7 a §10) (tarea T20 de la spec). En `main` el alta pide correo, nombre y código Banner.
 - **Reglas:** RN-40 · D-42 · P-45 (qué datos son obligatorios), P-16.
 - **Spec:** [01, historia H-4, §5 y CA-19](../specs/01-acceso-y-cuentas/spec.md).
 - **Pantalla:** Estudiantes, `/admin/estudiantes` (formulario "Dar de alta").

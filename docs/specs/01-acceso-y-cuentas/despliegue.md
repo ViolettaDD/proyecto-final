@@ -1,4 +1,4 @@
-# Despliegue del carril A sin CLI (demo del 2 dic 2026)
+# Despliegue del carril A sin CLI (demo del 2 dic 2026; actualizado el 12 dic, §7 a §10)
 
 > Todo se hace desde el panel de Supabase (supabase.com/dashboard → el proyecto) y el de Render. El agente **no** aplica nada.
 > **Quién:** la **dueña del proyecto Supabase**. Emilse puede hacerlo si la invitan al proyecto (Organization → Team) con un rol que permita SQL Editor, Edge Functions y Authentication. Si el panel no deja guardar algo, lo hace la dueña.
@@ -90,3 +90,54 @@ Todo tiene que salir `true`.
 | ☐ | `/acceso` con `alguien@gmail.com` | "Usa tu correo de la USFQ." |
 
 Después del ensayo, el admin desbloquea al estudiante para que la demo empiece limpia.
+
+---
+
+# Actualización del 12 dic 2026: contraseñas (D-48), baja con ban y más datos del alta
+
+> Mismas reglas de arriba: lo hace la **dueña del proyecto** (o Emilse con permisos), **avisando antes en el grupo**. El agente no aplicó nada.
+> Orden: 7 → 8 → 9 → 10. Hasta que esté el paso 8, el alta con semestre, teléfono o carrera falla (la columna no existe).
+
+## 7. Authentication → Sign In / Providers → Email
+1. **Email** sigue **encendido**: el mismo proveedor sirve para el código y para la contraseña.
+2. **"Minimum password length"** = `8` [PROVISIONAL DE-20]. Tiene que ser el mismo valor que `LARGO_MIN_CLAVE` en `app/src/features/acceso/clave.ts`.
+3. **"Password requirements"**: dejar "No required characters" (la página solo exige el largo).
+4. **"Secure password change"**: **apagado**. Encendido, Supabase pide reautenticar a quien entró hace más de 24 h; la página muestra "vuelve a entrar con un código", pero apagado se evita ese paso extra. Quien cambia la contraseña ya está dentro con su sesión.
+5. "Allow new users to sign up" sigue **apagado** (RN-02). La plantilla "Magic Link" sigue con `{{ .Token }}` (§3): el código se usa la primera vez y para recuperar la contraseña.
+
+**Verificación:** en Authentication → Users, un usuario que ya creó su contraseña muestra `password_set: true` en "User Metadata".
+
+## 8. SQL Editor: semestre, teléfono y carrera (RN-40)
+1. Pegar y correr `supabase/migrations/20261212120000_acceso_profile_extra_fields.sql`. Se puede correr otra vez sin problema (`add column if not exists`).
+2. **Verificación:**
+   ```sql
+   select column_name, data_type from information_schema.columns
+   where table_schema = 'public' and table_name = 'profiles' and column_name in ('semester', 'phone', 'career');
+   ```
+   Tienen que salir las 3 filas.
+3. Después, quien tenga acceso al proyecto con la CLI corre `npm run db:types` (desde `app/`).
+
+## 9. Edge Function `crear-estudiante` (volver a desplegar)
+1. Edge Functions → `crear-estudiante` → **Code** → reemplazar todo por el `supabase/functions/crear-estudiante/index.ts` actual → **Deploy**.
+2. "Enforce JWT verification" sigue **encendido**. Los secretos no cambian.
+
+**Verificación:** como admin, dar de baja a un estudiante de prueba (§10). En Logs se ve un `200`, y en Authentication → Users ese usuario aparece como **Banned**.
+
+## 10. Ensayo del recorrido nuevo
+| ✔ | Paso | Resultado esperado |
+|---|---|---|
+| ☐ | Admin → Estudiantes → alta de `demo.estudiante4@usfq.edu.ec` con nombre, semestre `5`, teléfono `099 123 4567` y carrera `Cine` | "Cuenta creada para …"; la fila muestra "Cine · Semestre 5 · 099 123 4567" |
+| ☐ | Alta con semestre `13` | "Escribe un semestre del 1 al 12." y no se crea nada |
+| ☐ | Cerrar sesión → `/acceso` → "¿Es tu primera vez…? Entra con un código" → correo → "Enviar código" → código → "Entrar" | Pantalla "Crea tu contraseña" |
+| ☐ | Escribir `1234567` en los dos campos | "Usa al menos 8 caracteres." |
+| ☐ | Escribir una contraseña de 8 o más caracteres, igual en los dos campos → "Guardar contraseña" | Entra a `/` |
+| ☐ | Intentar abrir `/reservas` antes de crear la contraseña (otra cuenta nueva) | Lleva a "Crea tu contraseña" |
+| ☐ | Perfil | Nombre, correo, código, semestre, carrera, teléfono y el enlace "Cambiar contraseña" |
+| ☐ | Cerrar sesión → `/acceso` con correo y la contraseña nueva | Entra a `/` |
+| ☐ | `/acceso` con una contraseña mala, y con `nadie@usfq.edu.ec` | El mismo "El correo o la contraseña no son correctos." |
+| ☐ | "Entra con un código" con la cuenta que ya tiene contraseña | Pantalla "Crea una contraseña nueva"; después de guardarla, la anterior ya no sirve |
+| ☐ | Admin → "Dar de baja" a `demo.estudiante4@…` → "Sí, dar de baja" | La fila dice "Dada de baja" y no tiene botones |
+| ☐ | `/acceso` con esa cuenta (contraseña o código) | Mensaje de siempre; no entra |
+| ☐ | Si esa cuenta tenía la sesión abierta en otra ventana: recargar | Se cierra con "Tu cuenta fue dada de baja. Escribe a la bodega COCOA." (CA-8) |
+
+La baja **no** se deshace desde la página: para el ensayo, usar una cuenta de prueba.

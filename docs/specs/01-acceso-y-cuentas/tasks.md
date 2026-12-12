@@ -106,4 +106,4 @@
 ## T21. `despliegue.md` y cierre
 - **Qué:** pasos para la migración, volver a desplegar `crear-estudiante`, Auth > Providers > Email (contraseña, mínimo 8) y el recorrido nuevo.
 - **Terminado cuando:** `typecheck`, `lint`, `test`, `build` y `test:e2e` en verde con salida real; `revisor` sin fallos abiertos.
-- [ ] Hecho
+- [x] Hecho. El humo e2e se corrió en el puerto 5174 porque el 5173 estaba ocupado por otra app de la computadora.
