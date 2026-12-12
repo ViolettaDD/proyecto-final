@@ -50,7 +50,7 @@ Lo nuevo va en su lugar: una historia en `docs/backlog/`, una spec en `docs/spec
 - Horas siempre en 24 h ("08:30", "17:00"), **nunca** AM/PM (RN-14). Bloques de 30 min (RN-13). Retiro/devolución 08:30–17:00 salvo computadoras (RN-15, RN-16).
 - Zona horaria `America/Guayaquil` en todo cálculo y formato (`app/src/lib/fechas.ts`). Formatos de DESIGN.md §8.
 - El carrito **nunca** se vacía solo; solo si el estudiante lo manda o lo vacía (RN-08).
-- Sin botón de "Crear cuenta" ni "Entrar con Google/Microsoft" (RN-02, RN-03). Acceso por enlace al correo institucional [PROVISIONAL, P-05].
+- Sin botón de "Crear cuenta" ni "Entrar con Google/Microsoft" (RN-02, RN-03). Acceso con correo institucional + contraseña propia; la contraseña se crea y se recupera con un código al correo (RN-03, D-48). La guarda Supabase Auth, nunca nuestras tablas.
 - Sin fotos de internet: solo fotos reales del inventario; si no hay, ícono de la categoría.
 - Todo texto de interfaz va en i18n (`app/src/i18n/locales/{es,en}/*.json`), en los dos idiomas, nunca mezclados en una pantalla (RN-34).
 - Accesibilidad DESIGN.md §10: 48 px táctiles, foco visible, estado nunca solo con color, etiquetas en campos.

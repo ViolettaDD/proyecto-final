@@ -22,13 +22,13 @@ Las historias de usuario del MVP, ordenadas por las cinco épicas del [PRD §8](
 
 | Historia | Prioridad | Estado | Reglas del PRD | Spec | Pantalla / ruta |
 |---|---|---|---|---|---|
-| [H-E1-01](E1-acceso-y-cuentas.md#h-e1-01-entrar-con-el-correo-de-la-usfq) Entrar con el correo de la USFQ | Núcleo | Hecha | RN-01–03, P-05, P-30 | [01](../specs/01-acceso-y-cuentas/spec.md) H-1 | Login `/acceso` |
+| [H-E1-01](E1-acceso-y-cuentas.md#h-e1-01-entrar-con-el-correo-de-la-usfq) Entrar con el correo de la USFQ | Núcleo | En curso (D-48) | RN-01–03, D-48, P-05, P-30 | [01](../specs/01-acceso-y-cuentas/spec.md) H-1 | Login `/acceso`, Crear contraseña `/acceso/clave` |
 | [H-E1-02](E1-acceso-y-cuentas.md#h-e1-02-que-la-sesión-no-se-cierre-sola) Que la sesión no se cierre sola | Núcleo | Parcial | RN-08, P-07, P-33 | [01](../specs/01-acceso-y-cuentas/spec.md) H-2 | Todas; `/acceso?motivo=inactividad` |
 | [H-E1-03](E1-acceso-y-cuentas.md#h-e1-03-ver-mi-perfil-y-el-estado-de-mi-cuenta) Ver mi perfil y mi estado | Después | Hecha | RN-37, P-24 | [01](../specs/01-acceso-y-cuentas/spec.md) H-3 | Perfil `/perfil` |
 | [H-E1-04](E1-acceso-y-cuentas.md#h-e1-04-dar-de-alta-a-un-estudiante) Dar de alta a un estudiante | Núcleo | Hecha | RN-01, RN-02, D-03 | [01](../specs/01-acceso-y-cuentas/spec.md) H-4 | Estudiantes `/admin/estudiantes` |
 | [H-E1-05](E1-acceso-y-cuentas.md#h-e1-05-bloquear-y-desbloquear-a-un-estudiante) Bloquear y desbloquear | Núcleo | Hecha | RN-22, RN-23, RN-37, P-38 | [01](../specs/01-acceso-y-cuentas/spec.md) H-5 | Estudiantes `/admin/estudiantes` |
-| [H-E1-06](E1-acceso-y-cuentas.md#h-e1-06-dar-de-baja-a-un-estudiante) Dar de baja | Núcleo | Pendiente | RN-04, RN-37 | [01](../specs/01-acceso-y-cuentas/spec.md) H-5 (T11) | Estudiantes `/admin/estudiantes` |
-| [H-E1-07](E1-acceso-y-cuentas.md#h-e1-07-más-datos-del-estudiante-al-darlo-de-alta) Más datos al dar de alta | Después | Pendiente | RN-40, D-42, P-45, P-16 | Sin spec ([01](../specs/01-acceso-y-cuentas/spec.md) §5 por actualizar) | Estudiantes `/admin/estudiantes` |
+| [H-E1-06](E1-acceso-y-cuentas.md#h-e1-06-dar-de-baja-a-un-estudiante) Dar de baja | Núcleo | En curso | RN-04, RN-37 | [01](../specs/01-acceso-y-cuentas/spec.md) H-5, CA-8, CA-20 (T19) | Estudiantes `/admin/estudiantes` |
+| [H-E1-07](E1-acceso-y-cuentas.md#h-e1-07-más-datos-del-estudiante-al-darlo-de-alta) Más datos al dar de alta | Después | En curso | RN-40, D-42, P-45, P-16 | [01](../specs/01-acceso-y-cuentas/spec.md) H-4, §5, CA-19 (T20) | Estudiantes `/admin/estudiantes` |
 | [H-E2-01](E2-catalogo-e-inventario.md#h-e2-01-elegir-primero-la-fecha) Elegir primero la fecha | Núcleo | Hecha | RN-13–15, D-30, P-31, P-35 | [02](../specs/02-catalogo-e-inventario/spec.md), [03](../specs/03-reservas/spec.md) §3 | Inicio `/`, Explorar `/explorar` |
 | [H-E2-02](E2-catalogo-e-inventario.md#h-e2-02-buscar-y-filtrar) Buscar y filtrar | Después | Hecha | D-31 | [02](../specs/02-catalogo-e-inventario/spec.md) | Explorar `/explorar` |
 | [H-E2-03](E2-catalogo-e-inventario.md#h-e2-03-ver-la-ficha-de-un-equipo) Ver la ficha de un equipo | Núcleo | Hecha | RN-25, RN-26 | [02](../specs/02-catalogo-e-inventario/spec.md) | Detalle `/explorar/equipo/:id` |

@@ -55,9 +55,7 @@
 - [ ] Hecho
 
 ## T11. Baja con ban  [después]
-- **Qué:** `action: 'deactivate'` en `crear-estudiante` + botón "Dar de baja" con confirmación.
-- **Terminado cuando:** el baneado no recibe código y, si tenía sesión, la pierde al recargar (CA-8).
-- [ ] Hecho
+- Reemplazada por **T19** (12 dic).
 
 ## T12. Correos: `enviar-correo` + webhook  [después]
 - **Qué:** la función con plantillas es, filtro RN-32 y `WEBHOOK_SECRET`; instrucciones del webhook sobre `reservations`.
@@ -65,4 +63,47 @@
 - [ ] Hecho
 
 ## T13. pg_cron: recordatorios y fin de bloqueos; `account_blocks`; `settings`  [después]
+- [ ] Hecho
+
+---
+
+# Actualización del 12 dic 2026: contraseñas (D-48), baja y más datos del alta
+> Rama `feat/acceso-contrasenas`. Spec §4, §5, §10 y CA-15 a CA-20. T10 (inactividad) sigue pendiente.
+
+## T14. Documentos: D-48, RN-03 y la spec
+- **Qué:** PRD (D-48, RN-03, alcance 1, P-05, §5), `revision.md` (punto 33), spec 01, backlog E1, `deuda-tecnica.md` (sin DT-A2), `decisiones.md` (DE-20), `AGENTS.md` (regla de acceso).
+- **Terminado cuando:** `grep "no guardamos contraseñas"` no encuentra nada vigente y cada historia enlaza a su CA.
+- [x] Hecho
+
+## T15. Lógica pura de contraseñas
+- **Qué:** `features/acceso/clave.ts` (`LARGO_MIN_CLAVE`, `validarClaveNueva`, `necesitaClave`) y `claveErrorNuevaClave` en `errores.ts`.
+- **Terminado cuando:** las pruebas de `tests/unit/acceso/clave.test.ts` y `errores.test.ts` cubren corta, no coincide, válida, marca ausente / `false` / `true`, `weak_password`, `same_password`, `reauthentication_needed` y red.
+- [ ] Hecho
+
+## T16. `necesitaClave` en la sesión y en `GuardiaRol` (compartido, avisar en el grupo)
+- **Terminado cuando:** con sesión y sin `password_set`, una ruta protegida lleva a `/acceso/clave`; la sesión simulada no lo pide; las pruebas del router siguen en verde.
+- [ ] Hecho
+
+## T17. Login con contraseña
+- **Qué:** `PaginaAcceso.tsx`: correo + contraseña como paso inicial; "Entra con un código" → flujo de código; al verificar el código → `/acceso/clave`.
+- **Terminado cuando:** las pruebas cubren CA-15, el código que lleva a `/acceso/clave`, dominio inválido sin llamar a Supabase, EN y sin "Crear cuenta" ni Google.
+- [ ] Hecho
+
+## T18. Pantalla Crear contraseña (`/acceso/clave`) y enlace en Perfil
+- **Terminado cuando:** las pruebas cubren CA-16 a CA-18, sin sesión → `/acceso`, error de red y EN.
+- [ ] Hecho
+
+## T19. Baja con ban (antes T11)
+- **Qué:** `action: 'deactivate'` en `crear-estudiante` + "Dar de baja" con confirmación en Estudiantes.
+- **Terminado cuando:** las pruebas cubren `validarBaja`, 404 a un admin, la secuencia perfil + ban, el 500 si falla una parte y la confirmación en la UI (CA-20). CA-8 se comprueba en la base alojada después de desplegar (T21).
+- [ ] Hecho
+
+## T20. Semestre, teléfono y carrera en el alta (RN-40, [PROVISIONAL P-45])
+- **Qué:** migración `*_acceso_profile_extra_fields.sql`, `validarAlta` y `guardarPerfil`, formulario, lista, `AuthProvider` y Perfil.
+- **Terminado cuando:** las pruebas cubren CA-19 (vacíos permitidos, semestre fuera de rango, teléfono inválido) en la función y en la página.
+- [ ] Hecho
+
+## T21. `despliegue.md` y cierre
+- **Qué:** pasos para la migración, volver a desplegar `crear-estudiante`, Auth > Providers > Email (contraseña, mínimo 8) y el recorrido nuevo.
+- **Terminado cuando:** `typecheck`, `lint`, `test`, `build` y `test:e2e` en verde con salida real; `revisor` sin fallos abiertos.
 - [ ] Hecho
