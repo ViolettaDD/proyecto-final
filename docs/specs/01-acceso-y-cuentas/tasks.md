@@ -91,7 +91,7 @@
 
 ## T18. Pantalla Crear contraseña (`/acceso/clave`) y enlace en Perfil
 - **Terminado cuando:** las pruebas cubren CA-16 a CA-18, sin sesión → `/acceso`, error de red y EN.
-- [ ] Hecho
+- [x] Hecho
 
 ## T19. Baja con ban (antes T11)
 - **Qué:** `action: 'deactivate'` en `crear-estudiante` + "Dar de baja" con confirmación en Estudiantes.

@@ -1,0 +1,27 @@
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  max-width: 420px;
+  margin: 0 auto;
+  padding: var(--esp-5) 0;
+}
+
+.texto {
+  font: var(--texto-cuerpo);
+  color: var(--color-gris);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.error {
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio-m);
+  background: var(--msg-error-fondo);
+  color: var(--msg-error);
+  font: var(--texto-pequeno);
+}

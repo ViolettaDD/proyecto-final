@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render as renderBase, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import type { ReactElement } from 'react'
 import userEvent from '@testing-library/user-event'
 import i18n from '../../../src/i18n'
 import { VistaPerfil } from '../../../src/features/acceso/PaginaPerfil'
@@ -14,6 +16,9 @@ const activo: PerfilSesion = {
 }
 // 15 dic 2026 17:00 en Guayaquil.
 const bloqueado: PerfilSesion = { ...activo, bloqueadoHasta: '2026-12-15T22:00:00Z', motivoBloqueo: 'damage' }
+
+// VistaPerfil tiene un enlace (Cambiar contraseña): necesita un router.
+const render = (ui: ReactElement) => renderBase(ui, { wrapper: MemoryRouter })
 
 afterEach(async () => {
   await i18n.changeLanguage('es')
@@ -56,6 +61,11 @@ describe('Perfil (spec 01 §10, H-3)', () => {
       <VistaPerfil perfil={{ ...activo, codigoBanner: null }} estadoCuenta="active" onCerrarSesion={vi.fn()} onReintentar={vi.fn()} />,
     )
     expect(screen.getByText('Sin código')).toBeInTheDocument()
+  })
+
+  it('enlace "Cambiar contraseña" a /acceso/clave (spec 01 §4, paso 5)', () => {
+    render(<VistaPerfil perfil={activo} estadoCuenta="active" onCerrarSesion={vi.fn()} onReintentar={vi.fn()} />)
+    expect(screen.getByRole('link', { name: 'Cambiar contraseña' })).toHaveAttribute('href', '/acceso/clave')
   })
 
   it('cerrar sesión llama a la función de la sesión', async () => {
