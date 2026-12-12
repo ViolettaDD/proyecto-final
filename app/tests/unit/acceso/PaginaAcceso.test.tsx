@@ -1,10 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
+import type { User } from '@supabase/supabase-js'
 import i18n from '../../../src/i18n'
+import type { Sesion } from '../../../src/app/AuthProvider'
 import { PaginaAcceso, type ClienteAuthOtp } from '../../../src/features/acceso/PaginaAcceso'
 import { destinoTrasEntrar } from '../../../src/features/acceso/destino'
+
+// Sesión controlada por cada prueba (sin AuthProvider real).
+const sinSesion: Partial<Sesion> = { usuario: null, rol: null, motivoCierre: null, necesitaClave: false }
+let sesion: Partial<Sesion> = sinSesion
+vi.mock('../../../src/app/AuthProvider', () => ({ useSession: () => sesion }))
+const conSesion = (necesitaClave: boolean): Partial<Sesion> => ({
+  usuario: { id: 'u1' } as User,
+  rol: 'student',
+  motivoCierre: null,
+  necesitaClave,
+})
 
 function authFalso(envio: { error: unknown } = { error: null }, verificacion: { error: unknown } = { error: null }) {
   return {
@@ -14,49 +27,112 @@ function authFalso(envio: { error: unknown } = { error: null }, verificacion: { 
   }
 }
 
-function pintar(auth: ClienteAuthOtp, ruta = '/acceso') {
-  return render(
+function arbol(auth: ClienteAuthOtp, ruta: string) {
+  return (
     <MemoryRouter initialEntries={[ruta]}>
-      <PaginaAcceso auth={auth} />
-    </MemoryRouter>,
+      <Routes>
+        <Route path="/acceso" element={<PaginaAcceso auth={auth} />} />
+        <Route path="/acceso/clave" element={<p>pantalla crear clave</p>} />
+        <Route path="/" element={<p>pantalla inicio</p>} />
+      </Routes>
+    </MemoryRouter>
   )
 }
 
+function pintar(auth: ClienteAuthOtp, ruta = '/acceso') {
+  return render(arbol(auth, ruta))
+}
+
+const TEXTO_CON_CODIGO = '¿Es tu primera vez o no recuerdas tu contraseña? Entra con un código'
+
 async function pedirCodigo(correo: string) {
+  await userEvent.click(screen.getByRole('button', { name: TEXTO_CON_CODIGO }))
   await userEvent.type(screen.getByLabelText('Correo institucional'), correo)
   await userEvent.click(screen.getByRole('button', { name: 'Enviar código' }))
 }
 
 afterEach(async () => {
+  sesion = sinSesion
   await i18n.changeLanguage('es')
 })
 
-describe('Login con código (spec 01 §4)', () => {
-  it('tiene título, aviso institucional y nada de "Crear cuenta" ni Google (RN-02, RN-03)', () => {
+describe('Login con contraseña (spec 01 §4, D-48)', () => {
+  it('empieza con correo y contraseña, sin "Crear cuenta" ni Google (RN-02)', () => {
     pintar(authFalso())
     expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
     expect(screen.getByText('Acceso exclusivo con correo institucional')).toBeInTheDocument()
+    expect(screen.getByLabelText('Contraseña')).toHaveAttribute('type', 'password')
+    expect(screen.getByLabelText('Contraseña')).toHaveAttribute('autocomplete', 'current-password')
     expect(screen.queryByText(/crear cuenta/i)).not.toBeInTheDocument()
     expect(screen.queryByText(/google|microsoft/i)).not.toBeInTheDocument()
-    expect(screen.queryByLabelText(/contraseña/i)).not.toBeInTheDocument()
   })
 
-  it('"Entrar con clave": envía correo y clave; el error no delata si la cuenta existe; se puede volver al código', async () => {
-    const auth = authFalso({ error: null }, { error: { code: 'invalid_credentials', status: 400 } })
+  it('CA-15: contraseña vacía → aviso sin llamar; luego envía correo normalizado y contraseña', async () => {
+    const auth = authFalso()
     pintar(auth)
-    await userEvent.click(screen.getByRole('button', { name: 'Entrar con clave' }))
-    await userEvent.type(screen.getByLabelText('Correo institucional'), 'Ana@usfq.edu.ec')
+    await userEvent.type(screen.getByLabelText('Correo institucional'), ' Ana@USFQ.edu.ec ')
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('Escribe tu clave.')
+    expect(screen.getByRole('alert')).toHaveTextContent('Escribe tu contraseña.')
     expect(auth.signInWithPassword).not.toHaveBeenCalled()
-    expect(screen.getByLabelText('Clave')).toHaveAttribute('type', 'password')
-    await userEvent.type(screen.getByLabelText('Clave'), 'secreta')
+    await userEvent.type(screen.getByLabelText('Contraseña'), 'secreta-123')
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
-    expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'ana@usfq.edu.ec', password: 'secreta' })
-    expect(screen.getByRole('alert')).toHaveTextContent('El correo o la clave no son correctos.')
-    await userEvent.click(screen.getByRole('button', { name: 'Entrar con código' }))
-    expect(screen.queryByLabelText('Clave')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Enviar código' })).toBeInTheDocument()
+    expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: 'ana@usfq.edu.ec', password: 'secreta-123' })
+  })
+
+  it('CA-15: clave mala, correo sin alta o cuenta de baja → el mismo mensaje', async () => {
+    for (const code of ['invalid_credentials', 'user_not_found', 'user_banned']) {
+      const { unmount } = pintar(authFalso({ error: null }, { error: { code, status: 400 } }))
+      await userEvent.type(screen.getByLabelText('Correo institucional'), 'ana@usfq.edu.ec')
+      await userEvent.type(screen.getByLabelText('Contraseña'), 'secreta-123')
+      await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+      expect(screen.getByRole('alert')).toHaveTextContent('El correo o la contraseña no son correctos.')
+      unmount()
+    }
+  })
+
+  it('correo no institucional con contraseña → mensaje y no llama a Supabase', async () => {
+    const auth = authFalso()
+    pintar(auth)
+    await userEvent.type(screen.getByLabelText('Correo institucional'), 'ana@gmail.com')
+    await userEvent.type(screen.getByLabelText('Contraseña'), 'secreta-123')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(screen.getByText('Usa tu correo de la USFQ.')).toBeInTheDocument()
+    expect(auth.signInWithPassword).not.toHaveBeenCalled()
+  })
+
+  it('con sesión y contraseña creada → va al inicio de su rol', () => {
+    sesion = conSesion(false)
+    pintar(authFalso())
+    expect(screen.getByText('pantalla inicio')).toBeInTheDocument()
+  })
+
+  it('con sesión y sin contraseña → va a crear la contraseña (CA-16)', () => {
+    sesion = conSesion(true)
+    pintar(authFalso())
+    expect(screen.getByText('pantalla crear clave')).toBeInTheDocument()
+  })
+
+  it('desde el código se puede volver a la contraseña', async () => {
+    pintar(authFalso())
+    await userEvent.click(screen.getByRole('button', { name: TEXTO_CON_CODIGO }))
+    expect(screen.queryByLabelText('Contraseña')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar con mi contraseña' }))
+    expect(screen.getByLabelText('Contraseña')).toBeInTheDocument()
+  })
+})
+
+describe('Login con código: primera vez y "olvidé mi contraseña" (spec 01 §4.1)', () => {
+  it('CA-16 / CA-17: al verificar el código va a crear la contraseña, aunque ya tuviera una', async () => {
+    const auth = authFalso()
+    const { rerender } = pintar(auth)
+    await pedirCodigo('ana@usfq.edu.ec')
+    await userEvent.type(screen.getByLabelText('Código de acceso'), '12345678')
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(auth.verifyOtp).toHaveBeenCalled()
+    // AuthProvider recibe SIGNED_IN: la persona ya tenía contraseña (olvidó la suya).
+    sesion = conSesion(false)
+    rerender(arbol(auth, '/acceso'))
+    expect(screen.getByText('pantalla crear clave')).toBeInTheDocument()
   })
 
   it('CA-3: correo no institucional → mensaje y no llama a Supabase', async () => {
@@ -192,8 +268,11 @@ describe('Login con código (spec 01 §4)', () => {
     await i18n.changeLanguage('en')
     pintar(authFalso())
     expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument() // igual que el humo e2e
+    expect(screen.getByLabelText('Password')).toBeInTheDocument()
+    expect(document.body.textContent).not.toMatch(/correo|código|contraseña|Iniciar/i)
+    await userEvent.click(screen.getByRole('button', { name: 'First time or forgot your password? Log in with a code' }))
     expect(screen.getByRole('button', { name: 'Send code' })).toBeInTheDocument()
-    expect(document.body.textContent).not.toMatch(/correo|código|Iniciar/i)
+    expect(document.body.textContent).not.toMatch(/correo|código|contraseña|Iniciar/i)
   })
 })
 

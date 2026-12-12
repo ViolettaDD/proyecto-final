@@ -10,8 +10,8 @@
     "codigo": "Access code",
     "entrar": "Log in",
     "clave": "Password",
-    "conClave": "Log in with password",
-    "conCodigo": "Log in with code",
+    "conClave": "Log in with my password",
+    "conCodigo": "First time or forgot your password? Log in with a code",
     "claveVacia": "Enter your password.",
     "entrando": "Logging in...",
     "reenviar": "Resend code",
@@ -24,7 +24,9 @@
       "baja": "Your account was deactivated. Contact the COCOA equipment room.",
       "sin-perfil": "We couldn't open your account. Contact the COCOA equipment room.",
       "inactividad": "We signed you out after 1 hour of inactivity. Your cart is still saved."
-    }
+    },
+    "tituloCodigo": "Log in with a code",
+    "ayudaCodigo": "We will send a code to your institutional email. You will use it to create your password."
   },
   "perfil": {
     "titulo": "Profile",
@@ -35,7 +37,10 @@
     "sinCodigo": "No ID",
     "avisoBloqueo": "Your account is blocked until {{fecha}} because of {{motivo}}.",
     "avisoBloqueoSinMotivo": "Your account is blocked until {{fecha}}.",
-    "avisoBloqueoAyuda": "You can sign in and see your reservations, but you can't send requests until then."
+    "avisoBloqueoAyuda": "You can sign in and see your reservations, but you can't send requests until then.",
+    "semestre": "Semester",
+    "telefono": "Phone",
+    "carrera": "Major"
   },
   "estudiantes": {
     "titulo": "Students",
@@ -45,7 +50,7 @@
     "codigo": "Banner ID (optional)",
     "alta": "Add student",
     "faltaNombre": "Enter the name.",
-    "creado": "Account created for {{correo}}. They can now sign in with their email.",
+    "creado": "Account created for {{correo}}. The first time, they log in with a code sent to their email and create their password.",
     "lista": "Accounts",
     "vacio": "There are no students yet.",
     "bloquear": "Block",
@@ -57,7 +62,14 @@
     },
     "quedaraHasta": "The account will be blocked until {{fecha}}.",
     "confirmarBloqueo": "Confirm block",
-    "cancelar": "Cancel"
+    "cancelar": "Cancel",
+    "semestre": "Semester (optional)",
+    "telefono": "Phone (optional)",
+    "carrera": "Major (optional)",
+    "semestreN": "Semester {{n}}",
+    "darDeBaja": "Deactivate",
+    "confirmarBajaPregunta": "Deactivate {{nombre}}? They will no longer be able to log in.",
+    "confirmarBaja": "Yes, deactivate"
   },
   "cuenta": {
     "bloqueadaHasta": "Blocked until {{fecha}}",
@@ -79,6 +91,25 @@
     "muchosIntentosClave": "Too many attempts in a row. Wait a few minutes and try again.",
     "demasiadosIntentos": "You requested many codes in a row. Wait a few minutes and try again.",
     "red": "We couldn't connect. Check your connection and try again.",
-    "generico": "Something went wrong. Try again."
+    "generico": "Something went wrong. Try again.",
+    "claveCorta": "Use at least {{minimo}} characters.",
+    "claveNoCoincide": "The passwords don't match.",
+    "claveDebil": "Use at least 8 characters.",
+    "claveIgual": "The new password must be different from the old one.",
+    "reautenticar": "For security, log in again with a code and create the password again.",
+    "invalid_semester": "Enter a semester from 1 to 12.",
+    "invalid_phone": "Enter a phone number with 7 to 15 digits.",
+    "invalid_career": "Enter the major (80 characters max)."
+  },
+  "clave": {
+    "tituloNueva": "Create your password",
+    "tituloCambiar": "Create a new password",
+    "texto": "You will use it to log in with your institutional email.",
+    "clave": "New password",
+    "repetir": "Repeat the password",
+    "ayuda": "At least {{minimo}} characters.",
+    "guardar": "Save password",
+    "guardando": "Saving...",
+    "cambiar": "Change password"
   }
 }

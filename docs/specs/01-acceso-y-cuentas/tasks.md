@@ -87,7 +87,7 @@
 ## T17. Login con contraseña
 - **Qué:** `PaginaAcceso.tsx`: correo + contraseña como paso inicial; "Entra con un código" → flujo de código; al verificar el código → `/acceso/clave`.
 - **Terminado cuando:** las pruebas cubren CA-15, el código que lleva a `/acceso/clave`, dominio inválido sin llamar a Supabase, EN y sin "Crear cuenta" ni Google.
-- [ ] Hecho
+- [x] Hecho
 
 ## T18. Pantalla Crear contraseña (`/acceso/clave`) y enlace en Perfil
 - **Terminado cuando:** las pruebas cubren CA-16 a CA-18, sin sesión → `/acceso`, error de red y EN.

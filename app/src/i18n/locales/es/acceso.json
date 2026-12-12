@@ -9,10 +9,10 @@
     "codigoEnviado": "Si tu correo está registrado, te enviamos un código de acceso a {{correo}}.",
     "codigo": "Código de acceso",
     "entrar": "Entrar",
-    "clave": "Clave",
-    "conClave": "Entrar con clave",
-    "conCodigo": "Entrar con código",
-    "claveVacia": "Escribe tu clave.",
+    "clave": "Contraseña",
+    "conClave": "Entrar con mi contraseña",
+    "conCodigo": "¿Es tu primera vez o no recuerdas tu contraseña? Entra con un código",
+    "claveVacia": "Escribe tu contraseña.",
     "entrando": "Entrando...",
     "reenviar": "Reenviar código",
     "reenviarEn": "Puedes pedir otro código en {{segundos}} s.",
@@ -24,7 +24,9 @@
       "baja": "Tu cuenta fue dada de baja. Escribe a la bodega COCOA.",
       "sin-perfil": "No pudimos abrir tu cuenta. Escribe a la bodega COCOA.",
       "inactividad": "Cerramos tu sesión después de 1 hora sin actividad. Tu carrito sigue guardado."
-    }
+    },
+    "tituloCodigo": "Entrar con un código",
+    "ayudaCodigo": "Te mandamos un código a tu correo institucional. Con él creas tu contraseña."
   },
   "perfil": {
     "titulo": "Perfil",
@@ -35,7 +37,10 @@
     "sinCodigo": "Sin código",
     "avisoBloqueo": "Tu cuenta está bloqueada hasta el {{fecha}} por {{motivo}}.",
     "avisoBloqueoSinMotivo": "Tu cuenta está bloqueada hasta el {{fecha}}.",
-    "avisoBloqueoAyuda": "Puedes entrar y ver tus reservas, pero no enviar solicitudes hasta esa fecha."
+    "avisoBloqueoAyuda": "Puedes entrar y ver tus reservas, pero no enviar solicitudes hasta esa fecha.",
+    "semestre": "Semestre",
+    "telefono": "Teléfono",
+    "carrera": "Carrera"
   },
   "estudiantes": {
     "titulo": "Estudiantes",
@@ -45,7 +50,7 @@
     "codigo": "Código Banner (opcional)",
     "alta": "Dar de alta",
     "faltaNombre": "Escribe el nombre.",
-    "creado": "Cuenta creada para {{correo}}. Ya puede entrar con su correo.",
+    "creado": "Cuenta creada para {{correo}}. La primera vez entra con un código a su correo y crea su contraseña.",
     "lista": "Cuentas",
     "vacio": "Todavía no hay estudiantes.",
     "bloquear": "Bloquear",
@@ -57,7 +62,14 @@
     },
     "quedaraHasta": "Quedará bloqueada hasta el {{fecha}}.",
     "confirmarBloqueo": "Confirmar bloqueo",
-    "cancelar": "Cancelar"
+    "cancelar": "Cancelar",
+    "semestre": "Semestre (opcional)",
+    "telefono": "Teléfono (opcional)",
+    "carrera": "Carrera (opcional)",
+    "semestreN": "Semestre {{n}}",
+    "darDeBaja": "Dar de baja",
+    "confirmarBajaPregunta": "¿Dar de baja a {{nombre}}? Ya no podrá entrar.",
+    "confirmarBaja": "Sí, dar de baja"
   },
   "cuenta": {
     "bloqueadaHasta": "Bloqueada hasta el {{fecha}}",
@@ -75,10 +87,29 @@
     "invalid_name": "Escribe el nombre (máximo 120 caracteres).",
     "invalid_code": "Usa solo letras, números y guiones (máximo 20).",
     "codigoInvalido": "El código no es válido o ya venció. Pide uno nuevo.",
-    "claveInvalida": "El correo o la clave no son correctos.",
+    "claveInvalida": "El correo o la contraseña no son correctos.",
     "muchosIntentosClave": "Hiciste muchos intentos seguidos. Espera unos minutos e inténtalo otra vez.",
     "demasiadosIntentos": "Pediste muchos códigos seguidos. Espera unos minutos e inténtalo otra vez.",
     "red": "No pudimos conectarnos. Revisa tu conexión e inténtalo otra vez.",
-    "generico": "Algo salió mal. Inténtalo otra vez."
+    "generico": "Algo salió mal. Inténtalo otra vez.",
+    "claveCorta": "Usa al menos {{minimo}} caracteres.",
+    "claveNoCoincide": "Las contraseñas no coinciden.",
+    "claveDebil": "Usa al menos 8 caracteres.",
+    "claveIgual": "La contraseña nueva tiene que ser distinta de la anterior.",
+    "reautenticar": "Por seguridad, vuelve a entrar con un código y crea la contraseña otra vez.",
+    "invalid_semester": "Escribe un semestre del 1 al 12.",
+    "invalid_phone": "Escribe un teléfono de 7 a 15 dígitos.",
+    "invalid_career": "Escribe la carrera (máximo 80 caracteres)."
+  },
+  "clave": {
+    "tituloNueva": "Crea tu contraseña",
+    "tituloCambiar": "Crea una contraseña nueva",
+    "texto": "La usarás para entrar con tu correo institucional.",
+    "clave": "Contraseña nueva",
+    "repetir": "Repite la contraseña",
+    "ayuda": "Mínimo {{minimo}} caracteres.",
+    "guardar": "Guardar contraseña",
+    "guardando": "Guardando...",
+    "cambiar": "Cambiar contraseña"
   }
 }

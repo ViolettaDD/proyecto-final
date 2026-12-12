@@ -60,3 +60,8 @@
   font: var(--texto-pequeno);
   color: var(--color-gris);
 }
+
+.subtitulo {
+  font: var(--texto-h2);
+  color: var(--color-negro);
+}
