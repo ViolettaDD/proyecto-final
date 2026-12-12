@@ -3,6 +3,7 @@ import {
   crearDependenciasHttp,
   crearManejador,
   validarAlta,
+  validarBaja,
   type Dependencias,
 } from '../../../../supabase/functions/crear-estudiante/index.ts'
 
@@ -15,6 +16,8 @@ function deps(cambios: Partial<Dependencias> = {}): Dependencias {
     crearUsuario: vi.fn().mockResolvedValue({ id: 'nuevo-1' }),
     guardarPerfil: vi.fn().mockResolvedValue(true),
     borrarUsuario: vi.fn().mockResolvedValue(undefined),
+    rolDePerfil: vi.fn().mockResolvedValue('student'),
+    darDeBaja: vi.fn().mockResolvedValue(true),
     ...cambios,
   }
 }
@@ -81,8 +84,8 @@ describe('crear-estudiante (spec 01 §5)', () => {
     expect(d.crearUsuario).not.toHaveBeenCalled()
   })
 
-  it('400 con una acción que todavía no existe (baja es después)', async () => {
-    const r = await crearManejador(deps())(pedir({ ...alta, action: 'deactivate' }))
+  it('400 con una acción que no existe', async () => {
+    const r = await crearManejador(deps())(pedir({ ...alta, action: 'borrar' }))
     expect(r.status).toBe(400)
     expect(await r.json()).toEqual({ error: 'unsupported_action' })
   })
@@ -106,6 +109,55 @@ describe('crear-estudiante (spec 01 §5)', () => {
     expect(opciones.status).toBe(204)
     expect(opciones.headers.get('access-control-allow-headers')).toMatch(/authorization/i)
     expect((await crearManejador(deps())(pedir(null, { metodo: 'GET' }))).status).toBe(405)
+  })
+})
+
+const ID = '3f2b6c1e-8a4d-4f7e-9b1a-2c3d4e5f6a7b'
+const baja = { action: 'deactivate', user_id: ID }
+
+describe('validarBaja', () => {
+  it('acepta un uuid', () => {
+    expect(validarBaja(baja)).toEqual({ ok: true, id: ID })
+  })
+  it('rechaza lo que no es uuid', () => {
+    expect(validarBaja({ action: 'deactivate', user_id: 'x' })).toEqual({ ok: false, error: 'invalid_body' })
+    expect(validarBaja({ action: 'deactivate' })).toEqual({ ok: false, error: 'invalid_body' })
+  })
+})
+
+describe('crear-estudiante: baja con ban (spec 01 §5, RN-04, CA-20)', () => {
+  it('200: da de baja a un estudiante', async () => {
+    const d = deps()
+    const r = await crearManejador(d)(pedir(baja))
+    expect(r.status).toBe(200)
+    expect(await r.json()).toEqual({ id: ID })
+    expect(d.rolDePerfil).toHaveBeenCalledWith(ID)
+    expect(d.darDeBaja).toHaveBeenCalledWith(ID)
+  })
+  it('403 si no es admin', async () => {
+    const d = deps({ quienLlama: vi.fn().mockResolvedValue({ id: 'e-1', rol: 'student' }) })
+    expect((await crearManejador(d)(pedir(baja))).status).toBe(403)
+    expect(d.darDeBaja).not.toHaveBeenCalled()
+  })
+  it('400 con un user_id inválido', async () => {
+    const r = await crearManejador(deps())(pedir({ action: 'deactivate', user_id: '1' }))
+    expect(r.status).toBe(400)
+    expect(await r.json()).toEqual({ error: 'invalid_body' })
+  })
+  it('404 si no existe o si es un admin (nunca se da de baja a un admin)', async () => {
+    for (const rol of [null, 'admin']) {
+      const d = deps({ rolDePerfil: vi.fn().mockResolvedValue(rol) })
+      const r = await crearManejador(d)(pedir(baja))
+      expect(r.status).toBe(404)
+      expect(await r.json()).toEqual({ error: 'not_found' })
+      expect(d.darDeBaja).not.toHaveBeenCalled()
+    }
+  })
+  it('500 si falla una parte (se puede reintentar)', async () => {
+    const d = deps({ darDeBaja: vi.fn().mockResolvedValue(false) })
+    expect((await crearManejador(d)(pedir(baja))).status).toBe(500)
+    const e = deps({ rolDePerfil: vi.fn().mockRejectedValue(new Error('red')) })
+    expect((await crearManejador(e)(pedir(baja))).status).toBe(500)
   })
 })
 
@@ -187,6 +239,40 @@ describe('crearDependenciasHttp (Auth Admin + REST con fetch)', () => {
     const { f, llamadas } = fetchFalso([{ status: 409, body: { message: 'duplicate' } }])
     const d = crearDependenciasHttp({ url, anon: 'A', service: 'S', fetch: f, dominios: [] })
     expect(await d.guardarPerfil({ id: 'n', email: 'e', full_name: 'f', student_code: null, creadoPor: 'a' })).toBe(false)
+    expect(llamadas).toHaveLength(1)
+  })
+
+  it('rolDePerfil: GET profiles?id=eq.<id> con la service key; sin fila → null', async () => {
+    const { f, llamadas } = fetchFalso([{ status: 200, body: [{ role: 'student' }] }, { status: 200, body: [] }])
+    const d = crearDependenciasHttp({ url, anon: 'A', service: 'SRV', fetch: f, dominios: [] })
+    expect(await d.rolDePerfil(ID)).toBe('student')
+    expect(llamadas[0]?.url).toBe(`${url}/rest/v1/profiles?id=eq.${ID}&select=role`)
+    expect(cabecera(llamadas[0]!, 'apikey')).toBe('SRV')
+    expect(await d.rolDePerfil(ID)).toBeNull()
+  })
+
+  it('rolDePerfil: error de la API → lanza (la función responde 500)', async () => {
+    const { f } = fetchFalso([{ status: 500, body: {} }])
+    const d = crearDependenciasHttp({ url, anon: 'A', service: 'S', fetch: f, dominios: [] })
+    await expect(d.rolDePerfil(ID)).rejects.toThrow()
+  })
+
+  it('darDeBaja: PATCH profiles a deactivated y PUT del usuario con ban de 100 años', async () => {
+    const { f, llamadas } = fetchFalso([{ status: 204 }, { status: 200, body: { id: ID } }])
+    const d = crearDependenciasHttp({ url, anon: 'A', service: 'SRV', fetch: f, dominios: [] })
+    expect(await d.darDeBaja(ID)).toBe(true)
+    expect(llamadas[0]?.url).toBe(`${url}/rest/v1/profiles?id=eq.${ID}`)
+    expect(llamadas[0]?.init.method).toBe('PATCH')
+    expect(JSON.parse(String(llamadas[0]?.init.body))).toEqual({ account_status: 'deactivated' })
+    expect(llamadas[1]?.url).toBe(`${url}/auth/v1/admin/users/${ID}`)
+    expect(llamadas[1]?.init.method).toBe('PUT')
+    expect(JSON.parse(String(llamadas[1]?.init.body))).toEqual({ ban_duration: '876000h' })
+  })
+
+  it('darDeBaja: si falla el perfil no banea y devuelve false', async () => {
+    const { f, llamadas } = fetchFalso([{ status: 500, body: {} }])
+    const d = crearDependenciasHttp({ url, anon: 'A', service: 'S', fetch: f, dominios: [] })
+    expect(await d.darDeBaja(ID)).toBe(false)
     expect(llamadas).toHaveLength(1)
   })
 

@@ -29,6 +29,8 @@ export interface RepositorioEstudiantes {
   darDeAlta(datos: DatosAlta): Promise<void>
   bloquear(id: string, motivo: MotivoBloqueo): Promise<void>
   desbloquear(id: string): Promise<void>
+  /** Baja con ban (RN-04): Edge Function crear-estudiante, action 'deactivate'. */
+  darDeBaja(id: string): Promise<void>
 }
 
 interface FilaPerfil {
@@ -43,6 +45,19 @@ interface FilaPerfil {
 
 // `profiles` y las RPC aún no están en database.ts (se regenera con db:types al aplicar el contrato).
 const db = supabase as unknown as SupabaseClient
+
+/** Llama a crear-estudiante y lanza su código de error ('already_exists', 'not_found'...) tal cual. */
+async function invocarFuncion(body: Record<string, unknown>): Promise<void> {
+  const { error } = await db.functions.invoke('crear-estudiante', { body })
+  if (!error) return
+  // FunctionsHttpError trae la respuesta: { error: 'already_exists' | 'invalid_domain' | ... }.
+  const respuesta = (error as { context?: unknown }).context
+  if (respuesta instanceof Response) {
+    const cuerpo = (await respuesta.json().catch(() => null)) as { error?: unknown } | null
+    throw typeof cuerpo?.error === 'string' ? cuerpo.error : error
+  }
+  throw error
+}
 
 export const repositorioSupabase: RepositorioEstudiantes = {
   async listar() {
@@ -67,15 +82,11 @@ export const repositorioSupabase: RepositorioEstudiantes = {
   },
 
   async darDeAlta(datos) {
-    const { error } = await db.functions.invoke('crear-estudiante', { body: { action: 'create', ...datos } })
-    if (!error) return
-    // FunctionsHttpError trae la respuesta: { error: 'already_exists' | 'invalid_domain' | ... }.
-    const respuesta = (error as { context?: unknown }).context
-    if (respuesta instanceof Response) {
-      const cuerpo = (await respuesta.json().catch(() => null)) as { error?: unknown } | null
-      throw typeof cuerpo?.error === 'string' ? cuerpo.error : error
-    }
-    throw error
+    await invocarFuncion({ action: 'create', ...datos })
+  },
+
+  async darDeBaja(id) {
+    await invocarFuncion({ action: 'deactivate', user_id: id })
   },
 
   async bloquear(id, motivo) {

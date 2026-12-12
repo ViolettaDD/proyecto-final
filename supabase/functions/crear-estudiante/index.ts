@@ -11,7 +11,9 @@
 // POST { action: 'create', email, full_name, student_code? }
 //  → 201 { id } · 400 { error: invalid_body | invalid_domain | invalid_name | invalid_code | unsupported_action }
 //  → 403 { error: not_admin } · 409 { error: already_exists } · 500 { error: internal }
-// La baja (action 'deactivate', con ban) es "después" (spec §13).
+// POST { action: 'deactivate', user_id }  (baja con ban, RN-04; solo estudiantes)
+//  → 200 { id } · 400 { error: invalid_body } · 403 { error: not_admin } · 404 { error: not_found } · 500 { error: internal }
+// La cuenta se crea SIN contraseña: la persona la crea al entrar con el código (RN-03, D-48).
 
 // ---------- Lógica pura (se prueba con Vitest: app/tests/unit/acceso/crearEstudiante.test.ts) ----------
 
@@ -45,6 +47,16 @@ export function validarAlta(cuerpo: unknown, dominios: readonly string[]): Resul
   return { ok: true, datos: { email, full_name: fullName, student_code: codigo === '' ? null : codigo } }
 }
 
+const PATRON_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export function validarBaja(cuerpo: unknown): { ok: true; id: string } | { ok: false; error: 'invalid_body' } {
+  const id = (cuerpo as { user_id?: unknown } | null)?.user_id
+  return typeof id === 'string' && PATRON_UUID.test(id) ? { ok: true, id: id.toLowerCase() } : { ok: false, error: 'invalid_body' }
+}
+
+/** 876000 h = 100 años: Auth no tiene "para siempre" (spec 01 §5). */
+export const BAN_BAJA = '876000h'
+
 export interface Dependencias {
   dominios: readonly string[]
   /** Usuario dueño del JWT y su rol de app_metadata (la misma fuente que is_admin()). */
@@ -54,6 +66,10 @@ export interface Dependencias {
   /** Inserta en profiles y authorized_emails. false si falló. */
   guardarPerfil(p: DatosAlta & { id: string; creadoPor: string }): Promise<boolean>
   borrarUsuario(id: string): Promise<void>
+  /** Rol en profiles; null si no hay fila. Lanza si la API falla. */
+  rolDePerfil(id: string): Promise<string | null>
+  /** account_status = 'deactivated' y ban en Auth. Se puede repetir sin daño. false si falló una parte. */
+  darDeBaja(id: string): Promise<boolean>
 }
 
 const CORS: Record<string, string> = {
@@ -82,6 +98,7 @@ export function crearManejador(d: Dependencias) {
       return responder(400, { error: 'invalid_body' })
     }
     const accion = (cuerpo as { action?: unknown } | null)?.action
+    if (accion === 'deactivate') return darDeBaja(cuerpo)
     if (accion !== 'create') return responder(400, { error: 'unsupported_action' })
 
     const v = validarAlta(cuerpo, d.dominios)
@@ -99,6 +116,19 @@ export function crearManejador(d: Dependencias) {
       return responder(500, { error: 'internal' })
     }
     return responder(201, { id: creado.id })
+  }
+
+  async function darDeBaja(cuerpo: unknown): Promise<Response> {
+    const v = validarBaja(cuerpo)
+    if (!v.ok) return responder(400, { error: v.error })
+    try {
+      // Nunca se da de baja a un admin (ni a sí mismo): se trata como inexistente.
+      if ((await d.rolDePerfil(v.id)) !== 'student') return responder(404, { error: 'not_found' })
+      if (!(await d.darDeBaja(v.id))) return responder(500, { error: 'internal' })
+      return responder(200, { id: v.id })
+    } catch {
+      return responder(500, { error: 'internal' })
+    }
   }
 }
 
@@ -175,6 +205,33 @@ export function crearDependenciasHttp(c: ConfigHttp): Dependencias {
 
     async borrarUsuario(id) {
       await c.fetch(`${base}/auth/v1/admin/users/${encodeURIComponent(id)}`, { method: 'DELETE', headers: comoServicio() })
+    },
+
+    async rolDePerfil(id) {
+      const r = await c.fetch(`${base}/rest/v1/profiles?id=eq.${encodeURIComponent(id)}&select=role`, {
+        headers: comoServicio(),
+      })
+      if (!r.ok) throw new Error(`profiles ${r.status}`)
+      const filas = (await r.json()) as Array<{ role?: unknown }>
+      const rol = filas[0]?.role
+      return typeof rol === 'string' ? rol : null
+    },
+
+    async darDeBaja(id) {
+      // Primero el perfil: is_blocked() lo frena al instante en la base aunque el ban falle.
+      const perfil = await c.fetch(`${base}/rest/v1/profiles?id=eq.${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: comoServicio({ Prefer: 'return=minimal' }),
+        body: JSON.stringify({ account_status: 'deactivated' }),
+      })
+      if (!perfil.ok) return false
+      // Ban: no recibe código, no entra con contraseña y no renueva el token (RN-04).
+      const ban = await c.fetch(`${base}/auth/v1/admin/users/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: comoServicio(),
+        body: JSON.stringify({ ban_duration: BAN_BAJA }),
+      })
+      return ban.ok
     },
   }
 }

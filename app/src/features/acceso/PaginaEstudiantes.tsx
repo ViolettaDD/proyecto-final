@@ -1,5 +1,5 @@
-// Estudiantes (admin): lista, alta, bloquear y desbloquear (spec 01 §5, §10; RN-22, RN-23, RN-37, P-38).
-// La baja con ban (RN-04) es "después".
+// Estudiantes (admin): lista, alta, bloquear, desbloquear y dar de baja (spec 01 §5, §10; RN-04, RN-22,
+// RN-23, RN-37, P-38).
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
@@ -96,6 +96,15 @@ export function PaginaEstudiantes({ repo = repositorioSupabase }: { repo?: Repos
                   setErrorAccion(null)
                   try {
                     await repo.desbloquear(e.id)
+                    await cargar()
+                  } catch (err) {
+                    setErrorAccion(t(`acceso:${claveError(err)}`))
+                  }
+                }}
+                onDarDeBaja={async () => {
+                  setErrorAccion(null)
+                  try {
+                    await repo.darDeBaja(e.id)
                     await cargar()
                   } catch (err) {
                     setErrorAccion(t(`acceso:${claveError(err)}`))
@@ -203,15 +212,18 @@ function FilaEstudiante({
   estudiante: e,
   onBloquear,
   onDesbloquear,
+  onDarDeBaja,
 }: {
   estudiante: Estudiante
   onBloquear: (motivo: MotivoBloqueo) => Promise<void>
   onDesbloquear: () => Promise<void>
+  onDarDeBaja: () => Promise<void>
 }) {
   const { t, i18n } = useTranslation('acceso')
   const idioma: Idioma = i18n.language === 'en' ? 'en' : 'es'
   const idNombre = useId()
   const [confirmando, setConfirmando] = useState(false)
+  const [confirmandoBaja, setConfirmandoBaja] = useState(false)
   const [motivo, setMotivo] = useState<MotivoBloqueo | null>(null)
   const [ocupado, setOcupado] = useState(false)
 
@@ -235,10 +247,13 @@ function FilaEstudiante({
         <EtiquetaCuenta estado={e.estado} bloqueadoHasta={e.bloqueadoHasta} />
       </div>
 
-      {e.estado === 'active' && !confirmando && (
+      {e.estado === 'active' && !confirmando && !confirmandoBaja && (
         <div className={estilos.acciones}>
           <Boton variante="peligro" onClick={() => setConfirmando(true)}>
             {t('estudiantes.bloquear')}
+          </Boton>
+          <Boton variante="texto" onClick={() => setConfirmandoBaja(true)}>
+            {t('estudiantes.darDeBaja')}
           </Boton>
         </div>
       )}
@@ -282,11 +297,29 @@ function FilaEstudiante({
         </fieldset>
       )}
 
-      {e.estado === 'blocked' && (
+      {e.estado === 'blocked' && !confirmandoBaja && (
         <div className={estilos.acciones}>
           <Boton variante="secundario" cargando={ocupado} onClick={() => void ejecutar(onDesbloquear)}>
             {t('estudiantes.desbloquear')}
           </Boton>
+          <Boton variante="texto" disabled={ocupado} onClick={() => setConfirmandoBaja(true)}>
+            {t('estudiantes.darDeBaja')}
+          </Boton>
+        </div>
+      )}
+
+      {/* RN-04: la baja banea la cuenta en Auth; no se deshace desde la página. */}
+      {e.estado !== 'deactivated' && confirmandoBaja && (
+        <div className={estilos.confirmar} role="group" aria-label={t('estudiantes.darDeBaja')}>
+          <p>{t('estudiantes.confirmarBajaPregunta', { nombre: e.nombre })}</p>
+          <div className={estilos.acciones}>
+            <Boton variante="peligro" cargando={ocupado} onClick={() => void ejecutar(onDarDeBaja)}>
+              {t('estudiantes.confirmarBaja')}
+            </Boton>
+            <Boton variante="texto" disabled={ocupado} onClick={() => setConfirmandoBaja(false)}>
+              {t('estudiantes.cancelar')}
+            </Boton>
+          </div>
         </div>
       )}
     </li>

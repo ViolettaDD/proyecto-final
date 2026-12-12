@@ -30,6 +30,7 @@ function repoFalso(lista: Estudiante[] = [ana, luis], cambios: Partial<Repositor
     darDeAlta: vi.fn<RepositorioEstudiantes['darDeAlta']>().mockResolvedValue(undefined),
     bloquear: vi.fn<RepositorioEstudiantes['bloquear']>().mockResolvedValue(undefined),
     desbloquear: vi.fn<RepositorioEstudiantes['desbloquear']>().mockResolvedValue(undefined),
+    darDeBaja: vi.fn<RepositorioEstudiantes['darDeBaja']>().mockResolvedValue(undefined),
     ...cambios,
   }
 }
@@ -163,6 +164,45 @@ describe('Estudiantes (spec 01 §5 y §10)', () => {
     await userEvent.click(within(filaAna).getByLabelText('Devolución atrasada'))
     await userEvent.click(within(filaAna).getByRole('button', { name: 'Confirmar bloqueo' }))
     expect(await screen.findByText('No tienes permiso para hacer esto.')).toBeInTheDocument()
+  })
+
+  it('CA-20: dar de baja pide confirmación con el nombre y recarga', async () => {
+    const repo = repoFalso()
+    render(<PaginaEstudiantes repo={repo} />)
+    const filaLuis = await screen.findByRole('listitem', { name: 'Luis Mora' })
+    await userEvent.click(within(filaLuis).getByRole('button', { name: 'Dar de baja' }))
+    expect(within(filaLuis).getByText('¿Dar de baja a Luis Mora? Ya no podrá entrar.')).toBeInTheDocument()
+    expect(repo.darDeBaja).not.toHaveBeenCalled()
+    await userEvent.click(within(filaLuis).getByRole('button', { name: 'Sí, dar de baja' }))
+    expect(repo.darDeBaja).toHaveBeenCalledWith('u-luis')
+    expect(repo.listar).toHaveBeenCalledTimes(2)
+  })
+
+  it('dar de baja se puede cancelar', async () => {
+    const repo = repoFalso()
+    render(<PaginaEstudiantes repo={repo} />)
+    const filaAna = await screen.findByRole('listitem', { name: 'Ana Pérez' })
+    await userEvent.click(within(filaAna).getByRole('button', { name: 'Dar de baja' }))
+    await userEvent.click(within(filaAna).getByRole('button', { name: 'Cancelar' }))
+    expect(within(filaAna).queryByText(/Ya no podrá entrar/)).not.toBeInTheDocument()
+    expect(repo.darDeBaja).not.toHaveBeenCalled()
+  })
+
+  it('una cuenta dada de baja muestra la etiqueta y ninguna acción', async () => {
+    const baja: Estudiante = { ...ana, id: 'u-baja', nombre: 'Rosa Vela', estado: 'deactivated' }
+    render(<PaginaEstudiantes repo={repoFalso([baja])} />)
+    const fila = await screen.findByRole('listitem', { name: 'Rosa Vela' })
+    expect(within(fila).getByText('Dada de baja')).toBeInTheDocument()
+    expect(within(fila).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('error al dar de baja → mensaje sin códigos técnicos', async () => {
+    const repo = repoFalso([ana], { darDeBaja: vi.fn().mockRejectedValue('not_found') })
+    render(<PaginaEstudiantes repo={repo} />)
+    const filaAna = await screen.findByRole('listitem', { name: 'Ana Pérez' })
+    await userEvent.click(within(filaAna).getByRole('button', { name: 'Dar de baja' }))
+    await userEvent.click(within(filaAna).getByRole('button', { name: 'Sí, dar de baja' }))
+    expect(await screen.findByText('No encontramos esa cuenta. Actualiza la lista.')).toBeInTheDocument()
   })
 
   it('CA-13: en inglés', async () => {

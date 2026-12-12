@@ -174,7 +174,7 @@ Instrucciones paso a paso en `docs/specs/01-acceso-y-cuentas/despliegue.md` (tar
 
 | Qué | Razón |
 |---|---|
-| Baja con ban | No está en el recorrido; el ban necesita la Edge Function ya desplegada y probada. |
+| Baja con ban | No está en el recorrido; el ban necesita la Edge Function ya desplegada y probada. **Programada el 12 dic (T19); falta desplegarla.** |
 | Cierre por inactividad | No se puede mostrar en la demo (1 h). Es lo primero después. |
 | Correos (`enviar-correo`, webhook, plantillas) | Dependen de la tabla `reservations` de C y de un dominio verificado en Resend. |
 | Recordatorios y fin de bloqueos con pg_cron | Dependen de los correos y de C; `effective_status` ya cubre el bloqueo vencido. |

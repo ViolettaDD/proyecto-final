@@ -96,7 +96,7 @@
 ## T19. Baja con ban (antes T11)
 - **Qué:** `action: 'deactivate'` en `crear-estudiante` + "Dar de baja" con confirmación en Estudiantes.
 - **Terminado cuando:** las pruebas cubren `validarBaja`, 404 a un admin, la secuencia perfil + ban, el 500 si falla una parte y la confirmación en la UI (CA-20). CA-8 se comprueba en la base alojada después de desplegar (T21).
-- [ ] Hecho
+- [x] Hecho
 
 ## T20. Semestre, teléfono y carrera en el alta (RN-40, [PROVISIONAL P-45])
 - **Qué:** migración `*_acceso_profile_extra_fields.sql`, `validarAlta` y `guardarPerfil`, formulario, lista, `AuthProvider` y Perfil.
