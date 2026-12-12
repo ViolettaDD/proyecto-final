@@ -82,7 +82,7 @@
 
 ## T16. `necesitaClave` en la sesión y en `GuardiaRol` (compartido, avisar en el grupo)
 - **Terminado cuando:** con sesión y sin `password_set`, una ruta protegida lleva a `/acceso/clave`; la sesión simulada no lo pide; las pruebas del router siguen en verde.
-- [ ] Hecho
+- [x] Hecho
 
 ## T17. Login con contraseña
 - **Qué:** `PaginaAcceso.tsx`: correo + contraseña como paso inicial; "Entra con un código" → flujo de código; al verificar el código → `/acceso/clave`.

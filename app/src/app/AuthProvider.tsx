@@ -5,6 +5,7 @@ import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { supabase, supabaseConfigurado } from '../lib/supabase'
 import { ESTADOS_CUENTA, ROLES, type EstadoCuenta, type Rol } from '../lib/estados'
 import { estadoEfectivo } from '../features/acceso/estadoCuenta'
+import { necesitaClave } from '../features/acceso/clave'
 
 /** Datos del perfil que muestran las pantallas (Perfil, avisos de bloqueo). */
 export interface PerfilSesion {
@@ -26,6 +27,8 @@ export interface Sesion {
   estadoCuenta: EstadoCuenta | null
   perfil: PerfilSesion | null
   motivoCierre: MotivoCierre | null
+  /** true si hay sesión y la persona todavía no creó su contraseña (spec 01 §4, D-48). */
+  necesitaClave: boolean
   /** true si la sesión es la simulada de desarrollo (PR-05). */
   simulada: boolean
   cerrarSesion: () => Promise<void>
@@ -41,6 +44,7 @@ const sinSesion: Sesion = {
   estadoCuenta: null,
   perfil: null,
   motivoCierre: null,
+  necesitaClave: false,
   simulada: false,
   cerrarSesion: noHacerNada,
   recargarPerfil: noHacerNada,
@@ -140,7 +144,7 @@ function sesionSimulada(): Sesion | null {
 // Fija durante toda la carga de la página: depende solo de variables de build.
 const SESION_SIMULADA = sesionSimulada()
 
-type EstadoInterno = Omit<Sesion, 'cerrarSesion' | 'recargarPerfil' | 'simulada'>
+type EstadoInterno = Omit<Sesion, 'cerrarSesion' | 'recargarPerfil' | 'simulada' | 'necesitaClave'>
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const simulada = SESION_SIMULADA
@@ -210,6 +214,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (simulada) return simulada
     return {
       ...estado,
+      // USER_UPDATED (al crear la contraseña) pasa por aplicar() y trae el user_metadata nuevo.
+      necesitaClave: estado.usuario !== null && necesitaClave(estado.usuario),
       simulada: false,
       cerrarSesion: async () => {
         setEstado((e) => ({ ...e, motivoCierre: null }))
