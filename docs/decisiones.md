@@ -26,6 +26,7 @@ Formato: ID, fecha, decisión, por qué, estado. Lo nuevo va al final.
 | DE-17 | 2026-12-01 | Nombres de categorías, equipos y kits vienen de la base y no se traducen; RN-34 aplica a los textos de interfaz. | Son datos del inventario del cliente, igual que los nombres de los equipos. Decidido por la dueña del carril B. | Firme |
 | DE-18 | 2026-12-02 | Desde 1024 px el menú va a la izquierda, con Kits y Espacios como atajos de Explorar. Reemplaza la barra arriba de DESIGN.md §6. | Mockup de escritorio en `docs/diseno/`, pedido por Ariana. | Por confirmar en el grupo |
 | DE-19 | 2026-12-02 | `jspdf` para el comprobante (se descarga solo al pedirlo) y `@electric-sql/pglite` (desarrollo) para probar el SQL real sin base local. | Gratis y sin servicios externos. | Por confirmar en el grupo |
+| DE-20 | 2026-12-15 | Catálogo completo del cliente (508 productos) cargado en la base alojada **sin** correr su `catalogo.sql` tal cual: se vacían las tablas del catálogo y las reservas de prueba con `truncate` sin `cascade`, se llenan con los mismos `insert`, se cambian las URLs de las fotos al bucket `catalogo` y se marcan por nombre los espacios y las computadoras (`supabase/seeds/02_catalogo.sql`). El script y los datos quedan solo en `docs/fuentes/` (ignorada). Procedimiento en `supabase/README.md`. | El `drop … cascade` del script del profesor borra las vistas, políticas y columnas de B y C. Los datos son del cliente y no se suben al repo. | Firme |
 
 ## Esquema de la base: pendiente de completar
 
