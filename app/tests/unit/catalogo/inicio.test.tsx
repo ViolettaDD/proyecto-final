@@ -10,6 +10,13 @@ vi.mock('../../../src/app/AuthProvider', () => ({
   useSession: () => ({ cargando: false, usuario: sesion.usuario, rol: 'student', estadoCuenta: 'active', simulada: true, cerrarSesion: async () => {} }),
 }))
 
+// Feriados fijos: sin esto la prueba depende de si hay Supabase configurado y de cuándo llega la respuesta.
+const feriadosFijos = vi.hoisted(() => new Map([['2026-12-25', { es: 'Navidad', en: 'Christmas' }]]))
+vi.mock('../../../src/features/reservas/feriados', async (original) => ({
+  ...(await original<typeof import('../../../src/features/reservas/feriados')>()),
+  useFeriados: () => feriadosFijos,
+}))
+
 const { PaginaInicio } = await import('../../../src/features/catalogo/PaginaInicio')
 
 function Ubicacion() {
