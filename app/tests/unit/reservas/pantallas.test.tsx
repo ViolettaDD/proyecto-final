@@ -155,19 +155,41 @@ describe('mis reservas', () => {
 })
 
 describe('detalle y comprobante', () => {
-  it('cancelar pide el motivo antes de confirmar', async () => {
+  // JSDOM no implementa el diálogo modal. Chromium comprueba el foco y Escape con la API nativa.
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true } },
+    close: { configurable: true, value(this: HTMLDialogElement) { this.open = false } },
+  })
+
+  it('permite volver y luego confirmar la cancelación sin escribir un motivo', async () => {
     detalle(reserva())
+    api.cancelarReserva.mockResolvedValue(undefined)
+    abrir('/reservas/5')
+    const abrirModal = await screen.findByRole('button', { name: 'Cancelar reserva' })
+    await userEvent.click(abrirModal)
+    const modal = screen.getByRole('dialog', { name: '¿Estás seguro de que deseas cancelar esta reserva?' })
+    expect(within(modal).queryByRole('textbox')).not.toBeInTheDocument()
+    await userEvent.click(within(modal).getByRole('button', { name: 'Volver' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(api.cancelarReserva).not.toHaveBeenCalled()
+    await userEvent.click(abrirModal)
+    await userEvent.click(within(modal).getByRole('button', { name: 'Cancelar reserva' }))
+    expect(api.cancelarReserva).toHaveBeenCalledExactlyOnceWith(5)
+    expect(await screen.findByText('Reserva cancelada correctamente.')).toBeInTheDocument()
+    expect(screen.getByText('Cancelada')).toBeInTheDocument()
+  })
+
+  it('muestra el error dentro del modal y permite reintentar', async () => {
+    detalle(reserva())
+    api.cancelarReserva.mockRejectedValueOnce(new Error('sin conexión')).mockResolvedValueOnce(undefined)
     abrir('/reservas/5')
     await userEvent.click(await screen.findByRole('button', { name: 'Cancelar reserva' }))
-    expect(api.cancelarReserva).not.toHaveBeenCalled()
-    api.cancelarReserva.mockResolvedValue(undefined)
-    detalle(reserva({ status: 'cancelled', cancelled_by: 'student', cancel_reason: 'Cambió el rodaje' }))
-    expect(screen.getByRole('button', { name: 'Sí, cancelar' })).toBeDisabled()
-    await userEvent.type(screen.getByLabelText(/¿Por qué deseas cancelar tu reserva\?/), '  Cambió el rodaje ')
-    await userEvent.click(screen.getByRole('button', { name: 'Sí, cancelar' }))
-    expect(api.cancelarReserva).toHaveBeenCalledWith(5, 'Cambió el rodaje')
-    expect(await screen.findByText('Cancelaste esta reserva.')).toBeInTheDocument()
-    expect(screen.getByText('Cambió el rodaje')).toBeInTheDocument()
+    const modal = screen.getByRole('dialog')
+    await userEvent.click(within(modal).getByRole('button', { name: 'Cancelar reserva' }))
+    expect(await within(modal).findByRole('alert')).toBeInTheDocument()
+    expect(screen.getByText('En espera')).toBeInTheDocument()
+    await userEvent.click(within(modal).getByRole('button', { name: 'Cancelar reserva' }))
+    expect(await screen.findByText('Reserva cancelada correctamente.')).toBeInTheDocument()
   })
   it('a menos de 1 h el botón se ve desactivado y dice por qué (RN-19)', async () => {
     detalle(reserva({ starts_at: new Date(Date.now() + 50 * 60_000).toISOString() }))

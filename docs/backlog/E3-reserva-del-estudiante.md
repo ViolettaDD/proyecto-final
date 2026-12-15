@@ -79,13 +79,13 @@ Buscar por fecha, carrito que no se borra, una sola solicitud con nota, cancelar
 
 - **Historia:** Como estudiante, quiero cancelar sin tener que escribir por qué y con menos pasos, para que cancelar sea rápido.
 - **Prioridad:** Núcleo (alcance 15). Lo pidió el cliente el 2 dic (D-41, D-44).
-- **Estado en `main`:** Pendiente. Hoy el motivo es obligatorio.
+- **Estado:** Implementada en rama. Pendiente de merge y de aplicar la migración de compatibilidad en Supabase.
 - **Reglas:** RN-19, RN-39 · D-41, D-44 · P-46.
-- **Spec:** cambia el CA-6b de la [spec 03](../specs/03-reservas/spec.md); hay que actualizarla antes de programar.
+- **Spec:** [03, CA-6b, CA-6c y §9](../specs/03-reservas/spec.md).
 - **Pantalla:** Detalle de la reserva, `/reservas/:id`.
 - **Criterios:**
   - DADO una reserva que se puede cancelar, CUANDO el estudiante toca "Cancelar" y confirma sin escribir nada, ENTONCES la reserva queda Cancelada.
-  - DADO que el estudiante sí escribe un motivo, CUANDO confirma, ENTONCES el administrador lo puede leer.
+  - DADO que una reserva anterior tiene un motivo registrado, CUANDO la consulta administrativa lee `v_admin_requests`, ENTONCES el motivo sigue disponible.
   - DADO el flujo de cancelar, CUANDO el estudiante lo usa, ENTONCES no tiene más de una confirmación [PROVISIONAL P-46].
 
 

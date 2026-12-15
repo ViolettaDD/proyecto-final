@@ -1,6 +1,7 @@
 # Spec 03 — Reservas
 
 > Estado: **En revisión**. El código se escribió antes de la aprobación, por encargo de la dueña del carril el 2 dic 2026. Falta que otra integrante apruebe esta spec en el PR. La actualización del 15 dic incluye la confirmación de cancelación y la propuesta visual de §9.
+> Se confirmó la aprobación del cambio de cancelación del 15 dic. La propuesta visual sigue en revisión.
 
 - **Carril / dueña:** C / Ariana Puerta
 - **Rama:** `feature/reservas-ariana` (nombre pedido por la dueña). Incluye `feat/acceso-demo` y `feat/catalogo-inventario`, que todavía no están en `main`.
@@ -46,7 +47,7 @@ La nota interna va en su propia tabla porque RLS filtra filas, no columnas.
 `/carrito`, `/carrito/revision`, `/reservas`, `/reservas/:id`, `/reservas/:id/enviada`, `/reservas/:id/comprobante`, `/avisos`. La búsqueda por fecha, el catálogo y el detalle son de B.
 
 ## 6. Criterios de aceptación
-Se verifican en `app/tests/unit/reservas/` (`sql.test.ts` ejecuta las migraciones en PGlite). Los criterios revisados de CA-6b quedan pendientes de implementación.
+Se verifican en `app/tests/unit/reservas/` (`sql.test.ts` ejecuta las migraciones en PGlite).
 - **CA-1.** Dada una unidad libre, cuando se envía, entonces queda una reserva `pending` con todos sus artículos y el carrito vacío.
 - **CA-2.** Dado un artículo que falla, entonces no se crea nada y el carrito se conserva.
 - **CA-3.** Dado un doble toque o un reintento con la misma clave, entonces hay una sola reserva.
@@ -80,7 +81,7 @@ Pantallas Solicitudes y Hoy (B), correos (A), edición de una solicitud ya envia
 
 ### Cancelación del estudiante
 
-El detalle de la reserva y los estados siguen [DESIGN.md §7, §8 y §10](../../../DESIGN.md). El modal y la notificación tendrán textos en español e inglés (RN-34). Una migración nueva hará opcional `p_reason` en `cancel_reservation`, manteniendo la firma compatible con clientes anteriores. La función seguirá usando `change_request_status` y guardará un valor nulo cuando se omita el motivo. Se conserva la lectura de los motivos históricos. La dueña de Supabase aplicará la migración alojada antes de desplegar el cliente que omite ese parámetro.
+El detalle de la reserva y los estados siguen [DESIGN.md §7, §8 y §10](../../../DESIGN.md). La app llama a `change_request_status` con `cancelled`. Esa función valida el plazo y la propiedad de la reserva. El modal y la notificación tienen textos en español e inglés (RN-34). La migración `20261215155000` añade una firma de `cancel_reservation` que acepta solo el identificador y permite pasar un motivo vacío en la firma anterior. Se conserva la lectura de los motivos históricos. La dueña de Supabase aplicará la migración alojada. La app usa la transición que ya existe en Supabase.
 
 ### Dirección visual y alcance por carril
 

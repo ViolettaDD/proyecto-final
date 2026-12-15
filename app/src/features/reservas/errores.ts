@@ -10,7 +10,6 @@ const CODIGOS = [
   'not_found',
   'note_too_long',
   'past_start',
-  'reason_required',
   'too_late_to_cancel',
   'unavailable',
 ] as const

@@ -299,19 +299,26 @@ describe('cancelar y vencimientos', () => {
     await expect(pasarA(ANA, id, 'cancelled')).rejects.toThrow('reservas.too_late_to_cancel')
     expect((await pasarA(ADMIN, id, 'cancelled'))[0]).toMatchObject({ cancelled_by: 'admin' })
   })
-  it('cancel_reservation guarda el motivo, lo exige y respeta el plazo y el dueño', async () => {
-    const cancelar = (quien: string, id: number, motivo: string) => como(quien, 'select * from cancel_reservation($1, $2)', [id, motivo])
+  it('cancel_reservation acepta omitir el motivo y respeta el plazo y el dueño', async () => {
+    const cancelar = (quien: string | null, id: number) => como(quien, 'select * from cancel_reservation($1)', [id])
     const id = await solicitar(ANA, [unidad(11)])
-    await expect(cancelar(ANA, id, '   ')).rejects.toThrow('reservas.reason_required')
-    await expect(cancelar(ANA, id, 'x'.repeat(281))).rejects.toThrow('reservas.note_too_long')
-    await expect(cancelar(BETO, id, 'hola')).rejects.toThrow('reservas.not_found')
+    await expect(cancelar(BETO, id)).rejects.toThrow('reservas.not_found')
     await mover(id, '59 minutes', '3 hours')
-    await expect(cancelar(ANA, id, 'Tarde')).rejects.toThrow('reservas.too_late_to_cancel')
+    await expect(cancelar(ANA, id)).rejects.toThrow('reservas.too_late_to_cancel')
     expect((await db.query<Fila>('select status, cancel_reason from reservations')).rows[0]).toEqual({ status: 'pending', cancel_reason: null })
     await mover(id, '61 minutes', '3 hours')
-    await cancelar(ANA, id, ' Cambió el rodaje ')
-    expect((await como(ADMIN, 'select status, cancel_reason from v_admin_requests'))[0]).toEqual({ status: 'cancelled', cancel_reason: 'Cambió el rodaje' })
-    await expect(como(null, `select cancel_reservation(1, 'x')`)).rejects.toThrow(/permission denied/)
+    expect((await cancelar(ANA, id))[0]).toMatchObject({ status: 'cancelled', cancel_reason: null })
+    await expect(cancelar(null, id)).rejects.toThrow(/permission denied/)
+  })
+  it('los clientes anteriores pueden enviar un motivo o dejarlo en blanco', async () => {
+    const conMotivo = await solicitar(ANA, [unidad(11)])
+    const sinMotivo = await solicitar(ANA, [unidad(12)])
+    await como(ANA, 'select * from cancel_reservation($1, $2)', [conMotivo, ' Cambió el rodaje '])
+    await como(ANA, 'select * from cancel_reservation($1, $2)', [sinMotivo, '   '])
+    expect(await como(ADMIN, 'select status, cancel_reason from v_admin_requests order by id')).toEqual([
+      { status: 'cancelled', cancel_reason: 'Cambió el rodaje' },
+      { status: 'cancelled', cancel_reason: null },
+    ])
   })
   it('mark_expired: No retirada a los 30 min y Atrasada al pasar la devolución; al devolver bloquea', async () => {
     const noRetirada = await solicitar(ANA, [unidad(11)])

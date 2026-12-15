@@ -78,12 +78,12 @@
     "solicitada": "Requested",
     "cancelar": "Cancel reservation",
     "limite": "You can cancel until: {{hora}}.",
-    "confirmar": "Cancel reservation {{codigo}}? This can't be undone.",
-    "siCancelar": "Yes, cancel",
+    "confirmar": "Are you sure you want to cancel this reservation?",
+    "volverCancelacion": "Back",
+    "cancelacionExitosa": "Reservation cancelled successfully.",
     "cancelando": "Cancelling...",
     "repetir": "Reserve again",
     "error": "We couldn't load the reservation. Check your connection and try again.",
-    "porQue": "Why do you want to cancel your reservation?",
     "motivo": "Cancellation reason"
   },
   "frases": {
@@ -123,7 +123,6 @@
     "note_too_long": "The note can have up to 280 characters.",
     "past_start": "The pickup time has passed. Choose another one.",
     "too_late_to_cancel": "It can't be cancelled anymore: there's less than 1 h until pickup. Talk to the COCOA storeroom.",
-    "unavailable": "Something stopped being available while you were reviewing. Go back to the cart to change it.",
-    "reason_required": "Tell us why you want to cancel."
+    "unavailable": "Something stopped being available while you were reviewing. Go back to the cart to change it."
   }
 }

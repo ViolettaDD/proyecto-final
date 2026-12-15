@@ -59,8 +59,8 @@ export async function enviarSolicitud(carrito: Carrito, clave: string): Promise<
   return fila.reservation_id
 }
 
-export async function cancelarReserva(id: number, motivo: string): Promise<void> {
-  const { error } = await bd.rpc('cancel_reservation', { p_reservation_id: id, p_reason: motivo })
+export async function cancelarReserva(id: number): Promise<void> {
+  const { error } = await bd.rpc('change_request_status', { p_reservation_id: id, p_status: 'cancelled' })
   if (error) throw error
 }
 

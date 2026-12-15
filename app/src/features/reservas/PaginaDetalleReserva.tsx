@@ -1,6 +1,6 @@
 // Carril C. Detalle de una reserva propia (DESIGN.md §7 y §8). La nota interna del admin no se consulta aquí:
 // está en otra tabla que la RLS no le muestra al estudiante.
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '../../app/AuthProvider'
@@ -33,21 +33,26 @@ export function PaginaDetalleReserva() {
       {carga.estado === 'cargando' && <Cargando tarjetas={2} />}
       {carga.estado === 'error' && <ErrorPantalla mensaje={t('detalle.error')} onReintentar={carga.reintentar} />}
       {carga.estado === 'listo' &&
-        (carga.datos ? <Contenido detalle={carga.datos} recargar={carga.reintentar} /> : <NoExisteReserva />)}
+        (carga.datos ? <Contenido key={carga.datos.reserva.id} detalle={carga.datos} /> : <NoExisteReserva />)}
     </div>
   )
 }
 
-function Contenido({ detalle, recargar }: { detalle: DetalleReserva; recargar: () => void }) {
+function Contenido({ detalle }: { detalle: DetalleReserva }) {
   const { t, i18n } = useTranslation('reservas')
   const idioma = idiomaDe(i18n.resolvedLanguage)
   const navegar = useNavigate()
   const { perfil, usuario } = useSession()
-  const [confirmando, setConfirmando] = useState(false)
-  const [motivo, setMotivo] = useState('')
+  const modal = useRef<HTMLDialogElement>(null)
+  const tituloModal = useId()
+  const tituloReserva = useRef<HTMLHeadingElement>(null)
+  const [cancelada, setCancelada] = useState(false)
   const [ocupado, setOcupado] = useState(false)
   const [error, setError] = useState<CodigoError | null>(null)
-  const { reserva, minutosParaCancelar, minutosDeTolerancia } = detalle
+  const { minutosParaCancelar, minutosDeTolerancia } = detalle
+  const reserva = cancelada
+    ? { ...detalle.reserva, status: 'cancelled' as const, cancelled_by: 'student' as const }
+    : detalle.reserva
   const momento = (iso: string) => `${formatearFechaCorta(new Date(iso), idioma)}, ${formatearHora(new Date(iso))}`
   const codigo = formatearCodigoReserva(reserva.code)
   // La hora avanza con la página abierta: el botón se desactiva solo al llegar al límite.
@@ -56,20 +61,26 @@ function Contenido({ detalle, recargar }: { detalle: DetalleReserva; recargar: (
     const id = window.setInterval(() => setAhora(new Date()), 15_000)
     return () => window.clearInterval(id)
   }, [])
+  useEffect(() => {
+    if (cancelada) tituloReserva.current?.focus()
+  }, [cancelada])
   const porCancelar = puedeTransicionar(reserva.status, 'cancelled')
   const cancelable = puedeCancelar(reserva, minutosParaCancelar, ahora)
   const terminada = ['declined', 'cancelled', 'not_picked_up', 'completed'].includes(reserva.status)
 
   const cancelar = async () => {
+    if (ocupado || !cancelable) return
     setOcupado(true)
     setError(null)
     try {
-      await cancelarReserva(reserva.id, motivo.trim())
-      recargar()
+      await cancelarReserva(reserva.id)
+      modal.current?.close()
+      setCancelada(true)
     } catch (e) {
       setError(codigoDeError(e))
+      setAhora(new Date())
+    } finally {
       setOcupado(false)
-      setConfirmando(false)
     }
   }
 
@@ -93,11 +104,11 @@ function Contenido({ detalle, recargar }: { detalle: DetalleReserva; recargar: (
   return (
     <>
       <header className={estilos.entre}>
-        <h1 className="numeros">{codigo}</h1>
+        <h1 className="numeros" ref={tituloReserva} tabIndex={-1}>{codigo}</h1>
         <EtiquetaEstado estado={reserva.status} />
       </header>
-      <p className={estilos.mensajeEstado} data-estado={reserva.status} role="status">
-        {t(reserva.status === 'cancelled' && reserva.cancelled_by === 'admin' ? 'frases.cancelled_admin' : `frases.${reserva.status}`, {
+      <p className={estilos.mensajeEstado} data-estado={reserva.status} data-exito={cancelada || undefined} role="status">
+        {cancelada ? t('detalle.cancelacionExitosa') : t(reserva.status === 'cancelled' && reserva.cancelled_by === 'admin' ? 'frases.cancelled_admin' : `frases.${reserva.status}`, {
           retiro: momento(reserva.starts_at),
           devolucion: momento(reserva.ends_at),
           devuelta: reserva.returned_at ? momento(reserva.returned_at) : '',
@@ -133,15 +144,20 @@ function Contenido({ detalle, recargar }: { detalle: DetalleReserva; recargar: (
             </Link>
           )}
 
-          {error && <p className={estilos.mensajeError} role="alert">{t(`errores.${error}`)}</p>}
-          {porCancelar && !(cancelable && confirmando) && (
+          {terminada && error && <p className={estilos.mensajeError} role="alert">{t(`errores.${error}`)}</p>}
+          {porCancelar && (
             <>
               <Boton
                 variante="peligro"
                 ancho
                 disabled={!cancelable}
                 motivoDesactivado={t('errores.too_late_to_cancel')}
-                onClick={() => setConfirmando(true)}
+                aria-haspopup="dialog"
+                onClick={(evento) => {
+                  setError(null)
+                  evento.currentTarget.focus()
+                  modal.current?.showModal()
+                }}
               >
                 <span className={estilos.conIcono}><IconoEquis />{t('detalle.cancelar')}</span>
               </Boton>
@@ -152,33 +168,36 @@ function Contenido({ detalle, recargar }: { detalle: DetalleReserva; recargar: (
               )}
             </>
           )}
-          {cancelable && confirmando && (
-            <div className={estilos.confirmar} role="group" aria-label={t('detalle.confirmar', { codigo })}>
-              <label className={estilos.campoNota}>
-                <span>{t('detalle.porQue')}</span>
-                <textarea rows={3} maxLength={280} required autoFocus value={motivo} onChange={(e) => setMotivo(e.target.value)} />
-                <span className="numeros">{motivo.length}/280</span>
-              </label>
-              <p>{t('detalle.confirmar', { codigo })}</p>
-              <div className={estilos.botones}>
-                <Boton
-                  variante="peligro"
-                  cargando={ocupado}
-                  textoCargando={t('detalle.cancelando')}
-                  disabled={motivo.trim() === ''}
-                  motivoDesactivado={t('errores.reason_required')}
-                  onClick={() => void cancelar()}>
-                  {t('detalle.siCancelar')}
-                </Boton>
-                <Boton variante="texto" disabled={ocupado} onClick={() => setConfirmando(false)}>{t('no')}</Boton>
-              </div>
-            </div>
-          )}
           {terminada && (
             <Boton variante="secundario" ancho cargando={ocupado} onClick={() => void repetir()}>{t('detalle.repetir')}</Boton>
           )}
         </aside>
       </div>
+      {/* [PROVISIONAL P-46] Una sola confirmación para cancelar. */}
+      <dialog
+        ref={modal}
+        className={estilos.modalCancelacion}
+        aria-labelledby={tituloModal}
+        onCancel={(evento) => { if (ocupado) evento.preventDefault() }}
+      >
+        <h2 id={tituloModal}>{t('detalle.confirmar')}</h2>
+        {error && <p className={estilos.mensajeError} role="alert">{t(`errores.${error}`)}</p>}
+        <div className={estilos.botones}>
+          <Boton variante="secundario" disabled={ocupado} onClick={() => modal.current?.close()}>
+            {t('detalle.volverCancelacion')}
+          </Boton>
+          <Boton
+            variante="peligro"
+            cargando={ocupado}
+            textoCargando={t('detalle.cancelando')}
+            disabled={!cancelable}
+            motivoDesactivado={t('errores.too_late_to_cancel')}
+            onClick={() => void cancelar()}
+          >
+            {t('detalle.cancelar')}
+          </Boton>
+        </div>
+      </dialog>
     </>
   )
 }
