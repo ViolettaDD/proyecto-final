@@ -40,3 +40,19 @@
   color: var(--msg-aviso);
   font: var(--texto-pequeno);
 }
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tactil-min);
+  font: var(--texto-h3);
+  color: var(--color-rojo);
+  text-decoration: underline;
+}
+
+.enlace:focus-visible {
+  outline: none;
+  box-shadow: var(--anillo-foco);
+  border-radius: var(--radio-m);
+}

@@ -8,7 +8,7 @@ Los administradores aprueban o rechazan, manejan el inventario y registran retir
 Prototipo para presentar al cliente el **miércoles 2 de diciembre de 2026**: primero que funcione, luego que se vea pulido.
 
 ## Fuentes de verdad (en este orden de precedencia)
-1. Lo que dijo el cliente, lo más reciente primero: la presentación del 2 de diciembre de 2026 (D-41 a D-47, [docs/visitas/2026-12-02.md](docs/visitas/2026-12-02.md)) y la visita del 11 de noviembre de 2026 (D-09 a D-40 del PRD).
+1. Lo que dijo el cliente, lo más reciente primero: el pedido de entrar con contraseña propia (D-48, después de la presentación; falta su nota en `docs/visitas/`), la presentación del 2 de diciembre de 2026 (D-41 a D-47, [docs/visitas/2026-12-02.md](docs/visitas/2026-12-02.md)) y la visita del 11 de noviembre de 2026 (D-09 a D-40 del PRD).
 2. [docs/prd/prd.md](docs/prd/prd.md): RN-xx (reglas), D-xx (decisiones), P-xx (preguntas abiertas con su "mientras tanto").
 3. [DESIGN.md](DESIGN.md): colores, textos, estados, formatos de fecha y componentes.
 4. [docs/decisiones.md](docs/decisiones.md): decisiones del equipo y todo lo [PROVISIONAL].
@@ -50,7 +50,7 @@ Lo nuevo va en su lugar: una historia en `docs/backlog/`, una spec en `docs/spec
 - Horas siempre en 24 h ("08:30", "17:00"), **nunca** AM/PM (RN-14). Bloques de 30 min (RN-13). Retiro/devolución 08:30–17:00 salvo computadoras (RN-15, RN-16).
 - Zona horaria `America/Guayaquil` en todo cálculo y formato (`app/src/lib/fechas.ts`). Formatos de DESIGN.md §8.
 - El carrito **nunca** se vacía solo; solo si el estudiante lo manda o lo vacía (RN-08).
-- Sin botón de "Crear cuenta" ni "Entrar con Google/Microsoft" (RN-02, RN-03). Acceso por enlace al correo institucional [PROVISIONAL, P-05].
+- Sin botón de "Crear cuenta" ni "Entrar con Google/Microsoft" (RN-02, RN-03). Acceso con correo institucional + contraseña propia; la contraseña se crea y se recupera con un enlace al correo (RN-03, D-48, DE-22). La guarda Supabase Auth, nunca nuestras tablas.
 - Sin fotos de internet: solo fotos reales del inventario; si no hay, ícono de la categoría.
 - Todo texto de interfaz va en i18n (`app/src/i18n/locales/{es,en}/*.json`), en los dos idiomas, nunca mezclados en una pantalla (RN-34).
 - Accesibilidad DESIGN.md §10: 48 px táctiles, foco visible, estado nunca solo con color, etiquetas en campos.

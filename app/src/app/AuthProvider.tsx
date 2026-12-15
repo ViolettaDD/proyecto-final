@@ -5,12 +5,17 @@ import type { SupabaseClient, User } from '@supabase/supabase-js'
 import { supabase, supabaseConfigurado } from '../lib/supabase'
 import { ESTADOS_CUENTA, ROLES, type EstadoCuenta, type Rol } from '../lib/estados'
 import { estadoEfectivo } from '../features/acceso/estadoCuenta'
+import { necesitaClave } from '../features/acceso/clave'
 
 /** Datos del perfil que muestran las pantallas (Perfil, avisos de bloqueo). */
 export interface PerfilSesion {
   nombre: string
   correo: string
   codigoBanner: string | null
+  /** RN-40 [PROVISIONAL P-45]: opcionales. */
+  semestre: number | null
+  telefono: string | null
+  carrera: string | null
   bloqueadoHasta: string | null
   motivoBloqueo: 'late_return' | 'damage' | null
 }
@@ -26,6 +31,8 @@ export interface Sesion {
   estadoCuenta: EstadoCuenta | null
   perfil: PerfilSesion | null
   motivoCierre: MotivoCierre | null
+  /** true si hay sesión y la persona todavía no creó su contraseña (spec 01 §4, D-48). */
+  necesitaClave: boolean
   /** true si la sesión es la simulada de desarrollo (PR-05). */
   simulada: boolean
   cerrarSesion: () => Promise<void>
@@ -41,6 +48,7 @@ const sinSesion: Sesion = {
   estadoCuenta: null,
   perfil: null,
   motivoCierre: null,
+  necesitaClave: false,
   simulada: false,
   cerrarSesion: noHacerNada,
   recargarPerfil: noHacerNada,
@@ -58,6 +66,9 @@ export interface FilaPerfil {
   email?: unknown
   full_name?: unknown
   student_code?: unknown
+  semester?: unknown
+  phone?: unknown
+  career?: unknown
   role?: unknown
   account_status?: unknown
   blocked_until?: unknown
@@ -104,6 +115,9 @@ export function resolverPerfil(
       nombre: texto(f.full_name) ?? '',
       correo: texto(f.email) ?? '',
       codigoBanner: texto(f.student_code),
+      semestre: typeof f.semester === 'number' ? f.semester : null,
+      telefono: texto(f.phone),
+      carrera: texto(f.career),
       bloqueadoHasta: estadoCuenta === 'blocked' ? bloqueadoHasta : null,
       motivoBloqueo: estadoCuenta === 'blocked' ? motivo : null,
     },
@@ -115,7 +129,7 @@ async function leerFilaPerfil(id: string): Promise<LecturaPerfil> {
   // `profiles` aún no está en database.ts (se regenera con db:types al aplicar el contrato).
   const { data, error } = await (supabase as unknown as SupabaseClient)
     .from('profiles')
-    .select('email, full_name, student_code, role, account_status, blocked_until, block_reason')
+    .select('email, full_name, student_code, semester, phone, career, role, account_status, blocked_until, block_reason')
     .eq('id', id)
     .maybeSingle()
   if (error) return { tipo: 'error' }
@@ -131,6 +145,9 @@ function sesionSimulada(): Sesion | null {
     nombre: valor === 'admin' ? 'Admin Demo' : 'Estudiante Demo',
     correo: `${valor}@demo.local`,
     codigoBanner: valor === 'admin' ? null : '00000000',
+    semestre: null,
+    telefono: null,
+    carrera: null,
     bloqueadoHasta: null,
     motivoBloqueo: null,
   }
@@ -140,7 +157,7 @@ function sesionSimulada(): Sesion | null {
 // Fija durante toda la carga de la página: depende solo de variables de build.
 const SESION_SIMULADA = sesionSimulada()
 
-type EstadoInterno = Omit<Sesion, 'cerrarSesion' | 'recargarPerfil' | 'simulada'>
+type EstadoInterno = Omit<Sesion, 'cerrarSesion' | 'recargarPerfil' | 'simulada' | 'necesitaClave'>
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const simulada = SESION_SIMULADA
@@ -210,6 +227,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (simulada) return simulada
     return {
       ...estado,
+      // USER_UPDATED (al crear la contraseña) pasa por aplicar() y trae el user_metadata nuevo.
+      necesitaClave: estado.usuario !== null && necesitaClave(estado.usuario),
       simulada: false,
       cerrarSesion: async () => {
         setEstado((e) => ({ ...e, motivoCierre: null }))

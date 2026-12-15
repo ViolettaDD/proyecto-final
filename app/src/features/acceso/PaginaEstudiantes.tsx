@@ -1,5 +1,5 @@
-// Estudiantes (admin): lista, alta, bloquear y desbloquear (spec 01 §5, §10; RN-22, RN-23, RN-37, P-38).
-// La baja con ban (RN-04) es "después".
+// Estudiantes (admin): lista, alta, bloquear, desbloquear, dar de baja y reenviar el acceso (spec 01 §5,
+// §10; RN-04, RN-22, RN-23, RN-37, P-38). [PROVISIONAL DE-23] El correo de acceso al crear y "Reenviar acceso".
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
@@ -7,6 +7,7 @@ import { Campo } from '../../components/Campo'
 import { Cargando, ErrorPantalla, Vacio } from '../../components/EstadosPantalla'
 import { useSession } from '../../app/AuthProvider'
 import { formatearFechaCorta, type Idioma } from '../../lib/fechas'
+import { validarOpcionales } from './datosAlta'
 import { DOMINIOS_INSTITUCIONALES, esCorreoInstitucional, normalizarCorreo } from './dominio'
 import { claveError } from './errores'
 import { finDeNuevoBloqueo } from './estadoCuenta'
@@ -101,6 +102,16 @@ export function PaginaEstudiantes({ repo = repositorioSupabase }: { repo?: Repos
                     setErrorAccion(t(`acceso:${claveError(err)}`))
                   }
                 }}
+                onReenviarAcceso={() => repo.reenviarAcceso(e.id)}
+                onDarDeBaja={async () => {
+                  setErrorAccion(null)
+                  try {
+                    await repo.darDeBaja(e.id)
+                    await cargar()
+                  } catch (err) {
+                    setErrorAccion(t(`acceso:${claveError(err)}`))
+                  }
+                }}
               />
             ))}
           </ul>
@@ -123,7 +134,18 @@ function FormularioAlta({
   const [correo, setCorreo] = useState('')
   const [nombre, setNombre] = useState('')
   const [codigo, setCodigo] = useState('')
-  const [errores, setErrores] = useState<{ correo?: string; nombre?: string; codigo?: string }>({})
+  // RN-40 [PROVISIONAL P-45]: opcionales.
+  const [semestre, setSemestre] = useState('')
+  const [telefono, setTelefono] = useState('')
+  const [carrera, setCarrera] = useState('')
+  const [errores, setErrores] = useState<{
+    correo?: string
+    nombre?: string
+    codigo?: string
+    semestre?: string
+    telefono?: string
+    carrera?: string
+  }>({})
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null)
   const [exito, setExito] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
@@ -139,15 +161,30 @@ function FormularioAlta({
     else if (nombre.trim().length > 120) nuevos.nombre = t('errores.invalid_name')
     // Igual que validarAlta en la Edge Function crear-estudiante.
     if (codigo.trim() !== '' && !/^[A-Za-z0-9-]{1,20}$/.test(codigo.trim())) nuevos.codigo = t('errores.invalid_code')
+    const opcionales = validarOpcionales(semestre, telefono, carrera)
+    if (!opcionales.ok) {
+      const e = opcionales.errores
+      if (e.semester) nuevos.semestre = t(`errores.${e.semester}`)
+      if (e.phone) nuevos.telefono = t(`errores.${e.phone}`)
+      if (e.career) nuevos.carrera = t(`errores.${e.career}`)
+    }
     setErrores(nuevos)
-    if (nuevos.correo || nuevos.nombre || nuevos.codigo) return
+    if (Object.values(nuevos).some(Boolean) || !opcionales.ok) return
     setEnviando(true)
     try {
-      await repo.darDeAlta({ email, full_name: nombre.trim(), student_code: codigo.trim() || null })
-      setExito(t('estudiantes.creado', { correo: email }))
+      const { correoEnviado } = await repo.darDeAlta({
+        email,
+        full_name: nombre.trim(),
+        student_code: codigo.trim() || null,
+        ...opcionales.datos,
+      })
+      setExito(t(correoEnviado ? 'estudiantes.creado' : 'estudiantes.creadoSinCorreo', { correo: email }))
       setCorreo('')
       setNombre('')
       setCodigo('')
+      setSemestre('')
+      setTelefono('')
+      setCarrera('')
       onCreado()
     } catch (err) {
       setErrorGeneral(t(claveError(err)))
@@ -182,6 +219,32 @@ function FormularioAlta({
         onChange={(e) => setCodigo(e.target.value)}
         error={errores.codigo}
       />
+      <Campo
+        etiqueta={t('estudiantes.semestre')}
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={2}
+        value={semestre}
+        onChange={(e) => setSemestre(e.target.value)}
+        error={errores.semestre}
+      />
+      <Campo
+        etiqueta={t('estudiantes.telefono')}
+        type="tel"
+        inputMode="tel"
+        autoComplete="off"
+        value={telefono}
+        onChange={(e) => setTelefono(e.target.value)}
+        error={errores.telefono}
+      />
+      <Campo
+        etiqueta={t('estudiantes.carrera')}
+        autoComplete="off"
+        maxLength={80}
+        value={carrera}
+        onChange={(e) => setCarrera(e.target.value)}
+        error={errores.carrera}
+      />
       <Boton type="submit" ancho cargando={enviando}>
         {t('estudiantes.alta')}
       </Boton>
@@ -203,17 +266,44 @@ function FilaEstudiante({
   estudiante: e,
   onBloquear,
   onDesbloquear,
+  onDarDeBaja,
+  onReenviarAcceso,
 }: {
   estudiante: Estudiante
   onBloquear: (motivo: MotivoBloqueo) => Promise<void>
   onDesbloquear: () => Promise<void>
+  onDarDeBaja: () => Promise<void>
+  /** Lanza el error tal cual: se muestra en la fila. */
+  onReenviarAcceso: () => Promise<void>
 }) {
   const { t, i18n } = useTranslation('acceso')
   const idioma: Idioma = i18n.language === 'en' ? 'en' : 'es'
   const idNombre = useId()
   const [confirmando, setConfirmando] = useState(false)
+  const [confirmandoBaja, setConfirmandoBaja] = useState(false)
   const [motivo, setMotivo] = useState<MotivoBloqueo | null>(null)
   const [ocupado, setOcupado] = useState(false)
+  const [reenviando, setReenviando] = useState(false)
+  const [avisoReenvio, setAvisoReenvio] = useState<{ ok: boolean; texto: string } | null>(null)
+
+  async function reenviar() {
+    setAvisoReenvio(null)
+    setReenviando(true)
+    try {
+      await onReenviarAcceso()
+      setAvisoReenvio({ ok: true, texto: t('estudiantes.accesoEnviado', { correo: e.correo }) })
+    } catch (err) {
+      setAvisoReenvio({ ok: false, texto: t(claveError(err)) })
+    } finally {
+      setReenviando(false)
+    }
+  }
+
+  const botonReenviar = (
+    <Boton variante="texto" cargando={reenviando} disabled={ocupado} aria-describedby={idNombre} onClick={() => void reenviar()}>
+      {t('estudiantes.reenviarAcceso')}
+    </Boton>
+  )
 
   async function ejecutar(accion: () => Promise<void>) {
     setOcupado(true)
@@ -231,14 +321,25 @@ function FilaEstudiante({
         {e.correo}
         {e.codigoBanner && <span className="numeros"> · {e.codigoBanner}</span>}
       </p>
+      {(e.carrera || e.semestre || e.telefono) && (
+        <p className={estilos.secundario}>
+          {[e.carrera, e.semestre ? t('estudiantes.semestreN', { n: e.semestre }) : null, e.telefono]
+            .filter(Boolean)
+            .join(' · ')}
+        </p>
+      )}
       <div>
         <EtiquetaCuenta estado={e.estado} bloqueadoHasta={e.bloqueadoHasta} />
       </div>
 
-      {e.estado === 'active' && !confirmando && (
+      {e.estado === 'active' && !confirmando && !confirmandoBaja && (
         <div className={estilos.acciones}>
-          <Boton variante="peligro" onClick={() => setConfirmando(true)}>
+          <Boton variante="peligro" disabled={reenviando} aria-describedby={idNombre} onClick={() => setConfirmando(true)}>
             {t('estudiantes.bloquear')}
+          </Boton>
+          {botonReenviar}
+          <Boton variante="texto" disabled={reenviando} aria-describedby={idNombre} onClick={() => setConfirmandoBaja(true)}>
+            {t('estudiantes.darDeBaja')}
           </Boton>
         </div>
       )}
@@ -282,11 +383,36 @@ function FilaEstudiante({
         </fieldset>
       )}
 
-      {e.estado === 'blocked' && (
+      {e.estado === 'blocked' && !confirmandoBaja && (
         <div className={estilos.acciones}>
-          <Boton variante="secundario" cargando={ocupado} onClick={() => void ejecutar(onDesbloquear)}>
+          <Boton variante="secundario" cargando={ocupado} disabled={reenviando} aria-describedby={idNombre} onClick={() => void ejecutar(onDesbloquear)}>
             {t('estudiantes.desbloquear')}
           </Boton>
+          {botonReenviar}
+          <Boton variante="texto" disabled={ocupado || reenviando} aria-describedby={idNombre} onClick={() => setConfirmandoBaja(true)}>
+            {t('estudiantes.darDeBaja')}
+          </Boton>
+        </div>
+      )}
+
+      {e.estado !== 'deactivated' && avisoReenvio && (
+        <p className={avisoReenvio.ok ? estilos.exito : estilos.error} role={avisoReenvio.ok ? 'status' : 'alert'}>
+          {avisoReenvio.texto}
+        </p>
+      )}
+
+      {/* RN-04: la baja banea la cuenta en Auth; no se deshace desde la página. */}
+      {e.estado !== 'deactivated' && confirmandoBaja && (
+        <div className={estilos.confirmar} role="group" aria-label={t('estudiantes.darDeBaja')}>
+          <p>{t('estudiantes.confirmarBajaPregunta', { nombre: e.nombre })}</p>
+          <div className={estilos.acciones}>
+            <Boton variante="peligro" cargando={ocupado} onClick={() => void ejecutar(onDarDeBaja)}>
+              {t('estudiantes.confirmarBaja')}
+            </Boton>
+            <Boton variante="texto" disabled={ocupado} onClick={() => setConfirmandoBaja(false)}>
+              {t('estudiantes.cancelar')}
+            </Boton>
+          </div>
         </div>
       )}
     </li>

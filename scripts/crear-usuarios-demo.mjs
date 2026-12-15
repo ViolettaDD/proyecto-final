@@ -62,7 +62,7 @@ for (const u of usuarios) {
       if (error) throw error
       console.log(`✔ ya existía, rol actualizado: ${u.correo} (${u.rol})`)
     } else {
-      // Sin contraseña: se entra con enlace mágico (shouldCreateUser: false) [PROVISIONAL P-05].
+      // Sin contraseña: la primera vez se entra con el enlace al correo y se crea la contraseña (RN-03, D-48, DE-22).
       const { error } = await supabase.auth.admin.createUser({
         email: u.correo,
         email_confirm: true,
