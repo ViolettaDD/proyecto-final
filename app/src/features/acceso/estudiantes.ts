@@ -31,11 +31,14 @@ export interface DatosAlta extends OpcionalesAlta {
 /** Lo que usa la pantalla; las pruebas inyectan uno falso. Los errores se lanzan tal cual (ver errores.ts). */
 export interface RepositorioEstudiantes {
   listar(): Promise<Estudiante[]>
-  darDeAlta(datos: DatosAlta): Promise<void>
+  /** CA-21: correoEnviado = false si la cuenta se creó pero el enlace de acceso no salió. */
+  darDeAlta(datos: DatosAlta): Promise<{ correoEnviado: boolean }>
   bloquear(id: string, motivo: MotivoBloqueo): Promise<void>
   desbloquear(id: string): Promise<void>
   /** Baja con ban (RN-04): Edge Function crear-estudiante, action 'deactivate'. */
   darDeBaja(id: string): Promise<void>
+  /** Manda otra vez el enlace de acceso (CA-22): action 'send_access'. Lanza 'too_many' si fue hace menos de 1 min. */
+  reenviarAcceso(id: string): Promise<void>
 }
 
 interface FilaPerfil {
@@ -55,9 +58,9 @@ interface FilaPerfil {
 const db = supabase as unknown as SupabaseClient
 
 /** Llama a crear-estudiante y lanza su código de error ('already_exists', 'not_found'...) tal cual. */
-async function invocarFuncion(body: Record<string, unknown>): Promise<void> {
-  const { error } = await db.functions.invoke('crear-estudiante', { body })
-  if (!error) return
+async function invocarFuncion(body: Record<string, unknown>): Promise<unknown> {
+  const { data, error } = await db.functions.invoke('crear-estudiante', { body })
+  if (!error) return data
   // FunctionsHttpError trae la respuesta: { error: 'already_exists' | 'invalid_domain' | ... }.
   const respuesta = (error as { context?: unknown }).context
   if (respuesta instanceof Response) {
@@ -93,7 +96,11 @@ export const repositorioSupabase: RepositorioEstudiantes = {
   },
 
   async darDeAlta(datos) {
-    await invocarFuncion({ action: 'create', ...datos })
+    const respuesta = (await invocarFuncion({ action: 'create', ...datos })) as { email_sent?: unknown } | null
+    return { correoEnviado: respuesta?.email_sent === true }
+  },
+  async reenviarAcceso(id) {
+    await invocarFuncion({ action: 'send_access', user_id: id })
   },
 
   async darDeBaja(id) {

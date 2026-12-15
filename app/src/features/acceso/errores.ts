@@ -17,6 +17,7 @@ const CODIGOS_PROPIOS = [
   'invalid_semester',
   'invalid_phone',
   'invalid_career',
+  'too_many',
 ] as const
 const EQUIVALENTES: Readonly<Record<string, string>> = { not_admin: 'not_allowed' }
 

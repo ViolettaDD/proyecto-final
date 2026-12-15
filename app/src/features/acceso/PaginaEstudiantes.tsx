@@ -1,5 +1,5 @@
-// Estudiantes (admin): lista, alta, bloquear, desbloquear y dar de baja (spec 01 §5, §10; RN-04, RN-22,
-// RN-23, RN-37, P-38).
+// Estudiantes (admin): lista, alta, bloquear, desbloquear, dar de baja y reenviar el acceso (spec 01 §5,
+// §10; RN-04, RN-22, RN-23, RN-37, P-38). [PROVISIONAL DE-23] El correo de acceso al crear y "Reenviar acceso".
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
@@ -102,6 +102,7 @@ export function PaginaEstudiantes({ repo = repositorioSupabase }: { repo?: Repos
                     setErrorAccion(t(`acceso:${claveError(err)}`))
                   }
                 }}
+                onReenviarAcceso={() => repo.reenviarAcceso(e.id)}
                 onDarDeBaja={async () => {
                   setErrorAccion(null)
                   try {
@@ -171,8 +172,13 @@ function FormularioAlta({
     if (Object.values(nuevos).some(Boolean) || !opcionales.ok) return
     setEnviando(true)
     try {
-      await repo.darDeAlta({ email, full_name: nombre.trim(), student_code: codigo.trim() || null, ...opcionales.datos })
-      setExito(t('estudiantes.creado', { correo: email }))
+      const { correoEnviado } = await repo.darDeAlta({
+        email,
+        full_name: nombre.trim(),
+        student_code: codigo.trim() || null,
+        ...opcionales.datos,
+      })
+      setExito(t(correoEnviado ? 'estudiantes.creado' : 'estudiantes.creadoSinCorreo', { correo: email }))
       setCorreo('')
       setNombre('')
       setCodigo('')
@@ -261,11 +267,14 @@ function FilaEstudiante({
   onBloquear,
   onDesbloquear,
   onDarDeBaja,
+  onReenviarAcceso,
 }: {
   estudiante: Estudiante
   onBloquear: (motivo: MotivoBloqueo) => Promise<void>
   onDesbloquear: () => Promise<void>
   onDarDeBaja: () => Promise<void>
+  /** Lanza el error tal cual: se muestra en la fila. */
+  onReenviarAcceso: () => Promise<void>
 }) {
   const { t, i18n } = useTranslation('acceso')
   const idioma: Idioma = i18n.language === 'en' ? 'en' : 'es'
@@ -274,6 +283,27 @@ function FilaEstudiante({
   const [confirmandoBaja, setConfirmandoBaja] = useState(false)
   const [motivo, setMotivo] = useState<MotivoBloqueo | null>(null)
   const [ocupado, setOcupado] = useState(false)
+  const [reenviando, setReenviando] = useState(false)
+  const [avisoReenvio, setAvisoReenvio] = useState<{ ok: boolean; texto: string } | null>(null)
+
+  async function reenviar() {
+    setAvisoReenvio(null)
+    setReenviando(true)
+    try {
+      await onReenviarAcceso()
+      setAvisoReenvio({ ok: true, texto: t('estudiantes.accesoEnviado', { correo: e.correo }) })
+    } catch (err) {
+      setAvisoReenvio({ ok: false, texto: t(claveError(err)) })
+    } finally {
+      setReenviando(false)
+    }
+  }
+
+  const botonReenviar = (
+    <Boton variante="texto" cargando={reenviando} disabled={ocupado} onClick={() => void reenviar()}>
+      {t('estudiantes.reenviarAcceso')}
+    </Boton>
+  )
 
   async function ejecutar(accion: () => Promise<void>) {
     setOcupado(true)
@@ -307,6 +337,7 @@ function FilaEstudiante({
           <Boton variante="peligro" onClick={() => setConfirmando(true)}>
             {t('estudiantes.bloquear')}
           </Boton>
+          {botonReenviar}
           <Boton variante="texto" onClick={() => setConfirmandoBaja(true)}>
             {t('estudiantes.darDeBaja')}
           </Boton>
@@ -357,10 +388,17 @@ function FilaEstudiante({
           <Boton variante="secundario" cargando={ocupado} onClick={() => void ejecutar(onDesbloquear)}>
             {t('estudiantes.desbloquear')}
           </Boton>
+          {botonReenviar}
           <Boton variante="texto" disabled={ocupado} onClick={() => setConfirmandoBaja(true)}>
             {t('estudiantes.darDeBaja')}
           </Boton>
         </div>
+      )}
+
+      {e.estado !== 'deactivated' && avisoReenvio && (
+        <p className={avisoReenvio.ok ? estilos.exito : estilos.error} role={avisoReenvio.ok ? 'status' : 'alert'}>
+          {avisoReenvio.texto}
+        </p>
       )}
 
       {/* RN-04: la baja banea la cuenta en Auth; no se deshace desde la página. */}

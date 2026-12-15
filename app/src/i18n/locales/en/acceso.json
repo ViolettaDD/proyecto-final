@@ -50,7 +50,8 @@
     "codigo": "Banner ID (optional)",
     "alta": "Add student",
     "faltaNombre": "Enter the name.",
-    "creado": "Account created for {{correo}}. The first time, they log in with a code sent to their email and create their password.",
+    "creado": "Account created for {{correo}}. We sent them an email with a link to create their password.",
+    "creadoSinCorreo": "Account created for {{correo}}, but we couldn't send the email. Use \"Resend access\" in their row.",
     "lista": "Accounts",
     "vacio": "There are no students yet.",
     "bloquear": "Block",
@@ -69,7 +70,9 @@
     "semestreN": "Semester {{n}}",
     "darDeBaja": "Deactivate",
     "confirmarBajaPregunta": "Deactivate {{nombre}}? They will no longer be able to log in.",
-    "confirmarBaja": "Yes, deactivate"
+    "confirmarBaja": "Yes, deactivate",
+    "reenviarAcceso": "Resend access",
+    "accesoEnviado": "We sent a link to {{correo}}."
   },
   "cuenta": {
     "bloqueadaHasta": "Blocked until {{fecha}}",
@@ -99,7 +102,8 @@
     "reautenticar": "For security, log in again with a link to your email and create the password again.",
     "invalid_semester": "Enter a semester from 1 to 12.",
     "invalid_phone": "Enter a phone number with 7 to 15 digits.",
-    "invalid_career": "Enter the major (80 characters max)."
+    "invalid_career": "Enter the major (80 characters max).",
+    "too_many": "We sent an email a moment ago. Wait a minute and try again."
   },
   "clave": {
     "tituloNueva": "Create your password",

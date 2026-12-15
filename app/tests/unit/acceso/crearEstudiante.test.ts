@@ -16,7 +16,8 @@ function deps(cambios: Partial<Dependencias> = {}): Dependencias {
     crearUsuario: vi.fn().mockResolvedValue({ id: 'nuevo-1' }),
     guardarPerfil: vi.fn().mockResolvedValue(true),
     borrarUsuario: vi.fn().mockResolvedValue(undefined),
-    rolDePerfil: vi.fn().mockResolvedValue('student'),
+    perfilDe: vi.fn().mockResolvedValue({ role: 'student', email: 'ana@usfq.edu.ec', account_status: 'active' }),
+    enviarEnlace: vi.fn().mockResolvedValue('ok'),
     darDeBaja: vi.fn().mockResolvedValue(true),
     ...cambios,
   }
@@ -69,7 +70,7 @@ describe('crear-estudiante (spec 01 §5)', () => {
     const d = deps()
     const r = await crearManejador(d)(pedir(alta))
     expect(r.status).toBe(201)
-    expect(await r.json()).toEqual({ id: 'nuevo-1' })
+    expect(await r.json()).toEqual({ id: 'nuevo-1', email_sent: true })
     expect(d.crearUsuario).toHaveBeenCalledWith('ana@usfq.edu.ec', 'Ana Pérez')
     expect(d.guardarPerfil).toHaveBeenCalledWith({
       id: 'nuevo-1',
@@ -81,6 +82,24 @@ describe('crear-estudiante (spec 01 §5)', () => {
       career: null,
       creadoPor: 'admin-1',
     })
+    // CA-21: le llega el enlace para crear su contraseña.
+    expect(d.enviarEnlace).toHaveBeenCalledWith('ana@usfq.edu.ec')
+  })
+
+  it('CA-21: si el correo no sale, la cuenta queda creada igual y se avisa con email_sent: false', async () => {
+    for (const enviarEnlace of [vi.fn().mockResolvedValue('error'), vi.fn().mockResolvedValue('too_many'), vi.fn().mockRejectedValue(new Error('red'))]) {
+      const d = deps({ enviarEnlace })
+      const r = await crearManejador(d)(pedir(alta))
+      expect(r.status).toBe(201)
+      expect(await r.json()).toEqual({ id: 'nuevo-1', email_sent: false })
+      expect(d.borrarUsuario).not.toHaveBeenCalled()
+    }
+  })
+
+  it('si falla el perfil no se manda el correo', async () => {
+    const d = deps({ guardarPerfil: vi.fn().mockResolvedValue(false) })
+    await crearManejador(d)(pedir(alta))
+    expect(d.enviarEnlace).not.toHaveBeenCalled()
   })
 
   it('403 si quien llama no es admin (o no hay token)', async () => {
@@ -147,7 +166,7 @@ describe('crear-estudiante: baja con ban (spec 01 §5, RN-04, CA-20)', () => {
     const r = await crearManejador(d)(pedir(baja))
     expect(r.status).toBe(200)
     expect(await r.json()).toEqual({ id: ID })
-    expect(d.rolDePerfil).toHaveBeenCalledWith(ID)
+    expect(d.perfilDe).toHaveBeenCalledWith(ID)
     expect(d.darDeBaja).toHaveBeenCalledWith(ID)
   })
   it('403 si no es admin', async () => {
@@ -161,8 +180,8 @@ describe('crear-estudiante: baja con ban (spec 01 §5, RN-04, CA-20)', () => {
     expect(await r.json()).toEqual({ error: 'invalid_body' })
   })
   it('404 si no existe o si es un admin (nunca se da de baja a un admin)', async () => {
-    for (const rol of [null, 'admin']) {
-      const d = deps({ rolDePerfil: vi.fn().mockResolvedValue(rol) })
+    for (const perfil of [null, { role: 'admin', email: 'jefe@usfq.edu.ec', account_status: 'active' }]) {
+      const d = deps({ perfilDe: vi.fn().mockResolvedValue(perfil) })
       const r = await crearManejador(d)(pedir(baja))
       expect(r.status).toBe(404)
       expect(await r.json()).toEqual({ error: 'not_found' })
@@ -172,8 +191,54 @@ describe('crear-estudiante: baja con ban (spec 01 §5, RN-04, CA-20)', () => {
   it('500 si falla una parte (se puede reintentar)', async () => {
     const d = deps({ darDeBaja: vi.fn().mockResolvedValue(false) })
     expect((await crearManejador(d)(pedir(baja))).status).toBe(500)
-    const e = deps({ rolDePerfil: vi.fn().mockRejectedValue(new Error('red')) })
+    const e = deps({ perfilDe: vi.fn().mockRejectedValue(new Error('red')) })
     expect((await crearManejador(e)(pedir(baja))).status).toBe(500)
+  })
+})
+
+describe('crear-estudiante: reenviar el acceso (spec 01 §5, CA-22)', () => {
+  const reenvio = { action: 'send_access', user_id: ID }
+  it('200: manda el enlace al correo del perfil (no al que mande el navegador)', async () => {
+    const d = deps()
+    const r = await crearManejador(d)(pedir({ ...reenvio, email: 'otro@usfq.edu.ec' }))
+    expect(r.status).toBe(200)
+    expect(await r.json()).toEqual({ sent: true })
+    expect(d.perfilDe).toHaveBeenCalledWith(ID)
+    expect(d.enviarEnlace).toHaveBeenCalledWith('ana@usfq.edu.ec')
+  })
+  it('también a una cuenta bloqueada (el bloqueo no impide entrar, solo reservar)', async () => {
+    const d = deps({ perfilDe: vi.fn().mockResolvedValue({ role: 'student', email: 'b@usfq.edu.ec', account_status: 'blocked' }) })
+    expect((await crearManejador(d)(pedir(reenvio))).status).toBe(200)
+  })
+  it('403 si no es admin', async () => {
+    const d = deps({ quienLlama: vi.fn().mockResolvedValue({ id: 'e-1', rol: 'student' }) })
+    expect((await crearManejador(d)(pedir(reenvio))).status).toBe(403)
+    expect(d.enviarEnlace).not.toHaveBeenCalled()
+  })
+  it('400 con un user_id inválido', async () => {
+    const r = await crearManejador(deps())(pedir({ action: 'send_access', user_id: 'x' }))
+    expect(r.status).toBe(400)
+  })
+  it('404 si no existe, si es admin o si está dada de baja', async () => {
+    for (const perfil of [
+      null,
+      { role: 'admin', email: 'jefe@usfq.edu.ec', account_status: 'active' },
+      { role: 'student', email: 'ana@usfq.edu.ec', account_status: 'deactivated' },
+    ]) {
+      const d = deps({ perfilDe: vi.fn().mockResolvedValue(perfil) })
+      const r = await crearManejador(d)(pedir(reenvio))
+      expect(r.status).toBe(404)
+      expect(d.enviarEnlace).not.toHaveBeenCalled()
+    }
+  })
+  it('429 too_many si ya se mandó hace menos de un minuto', async () => {
+    const r = await crearManejador(deps({ enviarEnlace: vi.fn().mockResolvedValue('too_many') }))(pedir(reenvio))
+    expect(r.status).toBe(429)
+    expect(await r.json()).toEqual({ error: 'too_many' })
+  })
+  it('500 si falla el envío o la lectura del perfil', async () => {
+    expect((await crearManejador(deps({ enviarEnlace: vi.fn().mockResolvedValue('error') }))(pedir(reenvio))).status).toBe(500)
+    expect((await crearManejador(deps({ perfilDe: vi.fn().mockRejectedValue(new Error('red')) }))(pedir(reenvio))).status).toBe(500)
   })
 })
 
@@ -261,19 +326,46 @@ describe('crearDependenciasHttp (Auth Admin + REST con fetch)', () => {
     expect(llamadas).toHaveLength(1)
   })
 
-  it('rolDePerfil: GET profiles?id=eq.<id> con la service key; sin fila → null', async () => {
-    const { f, llamadas } = fetchFalso([{ status: 200, body: [{ role: 'student' }] }, { status: 200, body: [] }])
+  it('perfilDe: GET profiles?id=eq.<id> con la service key; sin fila → null', async () => {
+    const fila = { role: 'student', email: 'ana@usfq.edu.ec', account_status: 'active' }
+    const { f, llamadas } = fetchFalso([{ status: 200, body: [fila] }, { status: 200, body: [] }])
     const d = crearDependenciasHttp({ url, anon: 'A', service: 'SRV', fetch: f, dominios: [] })
-    expect(await d.rolDePerfil(ID)).toBe('student')
-    expect(llamadas[0]?.url).toBe(`${url}/rest/v1/profiles?id=eq.${ID}&select=role`)
+    expect(await d.perfilDe(ID)).toEqual(fila)
+    expect(llamadas[0]?.url).toBe(`${url}/rest/v1/profiles?id=eq.${ID}&select=role,email,account_status`)
     expect(cabecera(llamadas[0]!, 'apikey')).toBe('SRV')
-    expect(await d.rolDePerfil(ID)).toBeNull()
+    expect(await d.perfilDe(ID)).toBeNull()
   })
 
-  it('rolDePerfil: error de la API → lanza (la función responde 500)', async () => {
+  it('perfilDe: error de la API → lanza (la función responde 500)', async () => {
     const { f } = fetchFalso([{ status: 500, body: {} }])
     const d = crearDependenciasHttp({ url, anon: 'A', service: 'S', fetch: f, dominios: [] })
-    await expect(d.rolDePerfil(ID)).rejects.toThrow()
+    await expect(d.perfilDe(ID)).rejects.toThrow()
+  })
+
+  it('enviarEnlace: POST /auth/v1/otp con la anon key, sin crear usuarios y de vuelta a crear la contraseña', async () => {
+    const { f, llamadas } = fetchFalso([{ status: 200, body: {} }])
+    const d = crearDependenciasHttp({ url, anon: 'ANON', service: 'SRV', fetch: f, dominios: [], sitio: 'https://app.x/' })
+    expect(await d.enviarEnlace('ana@usfq.edu.ec')).toBe('ok')
+    expect(llamadas[0]?.url).toBe(`${url}/auth/v1/otp?redirect_to=${encodeURIComponent('https://app.x/acceso/clave')}`)
+    expect(llamadas[0]?.init.method).toBe('POST')
+    expect(cabecera(llamadas[0]!, 'apikey')).toBe('ANON')
+    expect(JSON.parse(String(llamadas[0]?.init.body))).toEqual({ email: 'ana@usfq.edu.ec', create_user: false })
+  })
+
+  it('enviarEnlace: sin SITE_URL no manda redirect_to (Supabase usa su Site URL)', async () => {
+    const { f, llamadas } = fetchFalso([{ status: 200, body: {} }])
+    const d = crearDependenciasHttp({ url, anon: 'ANON', service: 'SRV', fetch: f, dominios: [] })
+    await d.enviarEnlace('ana@usfq.edu.ec')
+    expect(llamadas[0]?.url).toBe(`${url}/auth/v1/otp`)
+  })
+
+  it('enviarEnlace: 429 → too_many; otro error o sin red → error', async () => {
+    const lento = fetchFalso([{ status: 429, body: { error_code: 'over_email_send_rate_limit' } }])
+    expect(await crearDependenciasHttp({ url, anon: 'A', service: 'S', fetch: lento.f, dominios: [] }).enviarEnlace('a@usfq.edu.ec')).toBe('too_many')
+    const roto = fetchFalso([{ status: 500, body: {} }])
+    expect(await crearDependenciasHttp({ url, anon: 'A', service: 'S', fetch: roto.f, dominios: [] }).enviarEnlace('a@usfq.edu.ec')).toBe('error')
+    const sinRed = vi.fn().mockRejectedValue(new TypeError('Failed to fetch')) as unknown as typeof fetch
+    expect(await crearDependenciasHttp({ url, anon: 'A', service: 'S', fetch: sinRed, dominios: [] }).enviarEnlace('a@usfq.edu.ec')).toBe('error')
   })
 
   it('darDeBaja: primero el ban (100 años) y después el perfil, limpiando el bloqueo (check profiles_blocked_has_date)', async () => {

@@ -5,16 +5,20 @@
 // (ver docs/specs/01-acceso-y-cuentas/despliegue.md). "Verify JWT" ENCENDIDO.
 //
 // Variables (Supabase las inyecta solas): SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
-// Secreto propio (Edge Functions > Secrets): ALLOWED_DOMAINS="usfq.edu.ec,estud.usfq.edu.ec" [PROVISIONAL P-30].
+// Secretos propios (Edge Functions > Secrets): ALLOWED_DOMAINS="usfq.edu.ec,estud.usfq.edu.ec" [PROVISIONAL P-30]
+// y SITE_URL (opcional) = URL de la página, para que el enlace del correo vuelva a <SITE_URL>/acceso/clave.
 // La service_role vive SOLO aquí (nunca en app/ ni en el repo).
 //
 // POST { action: 'create', email, full_name, student_code?, semester?, phone?, career? }   (RN-40, [PROVISIONAL P-45])
-//  → 201 { id } · 400 { error: invalid_body | invalid_domain | invalid_name | invalid_code | invalid_semester
+//  → 201 { id, email_sent } · 400 { error: invalid_body | invalid_domain | invalid_name | invalid_code | invalid_semester
 //                          | invalid_phone | invalid_career | unsupported_action }
 //  → 403 { error: not_admin } · 409 { error: already_exists } · 500 { error: internal }
 // POST { action: 'deactivate', user_id }  (baja con ban, RN-04; solo estudiantes)
 //  → 200 { id } · 400 { error: invalid_body } · 403 { error: not_admin } · 404 { error: not_found } · 500 { error: internal }
-// La cuenta se crea SIN contraseña: la persona la crea al entrar con el código (RN-03, D-48).
+// POST { action: 'send_access', user_id }  (reenviar el enlace de acceso; estudiantes activos o bloqueados, DE-23)
+//  → 200 { sent: true } · 400 · 403 · 404 { error: not_found } · 429 { error: too_many } · 500 { error: internal }
+// La cuenta se crea SIN contraseña. Al crearla se le manda un enlace al correo; al abrirlo crea su
+// contraseña (RN-03, D-48). [PROVISIONAL DE-22] Es enlace porque la plantilla no se puede cambiar sin plan pago.
 
 // ---------- Lógica pura (se prueba con Vitest: app/tests/unit/acceso/crearEstudiante.test.ts) ----------
 
@@ -82,6 +86,14 @@ export function validarBaja(cuerpo: unknown): { ok: true; id: string } | { ok: f
 /** 876000 h = 100 años: Auth no tiene "para siempre" (spec 01 §5). */
 export const BAN_BAJA = '876000h'
 
+export interface Perfil {
+  role: string
+  email: string
+  account_status: string
+}
+
+export type ResultadoEnvio = 'ok' | 'too_many' | 'error'
+
 export interface Dependencias {
   dominios: readonly string[]
   /** Usuario dueño del JWT y su rol de app_metadata (la misma fuente que is_admin()). */
@@ -91,8 +103,10 @@ export interface Dependencias {
   /** Inserta en profiles y authorized_emails. false si falló. */
   guardarPerfil(p: DatosAlta & { id: string; creadoPor: string }): Promise<boolean>
   borrarUsuario(id: string): Promise<void>
-  /** Rol en profiles; null si no hay fila. Lanza si la API falla. */
-  rolDePerfil(id: string): Promise<string | null>
+  /** Rol, correo y estado en profiles; null si no hay fila. Lanza si la API falla. */
+  perfilDe(id: string): Promise<Perfil | null>
+  /** Manda el enlace de acceso (plantilla "Magic Link" de Supabase). 'too_many': ya se mandó hace menos de 60 s. */
+  enviarEnlace(email: string): Promise<ResultadoEnvio>
   /** Ban en Auth y después account_status = 'deactivated' (sin bloqueo). Se puede repetir sin daño. false si falló una parte. */
   darDeBaja(id: string): Promise<boolean>
 }
@@ -124,6 +138,7 @@ export function crearManejador(d: Dependencias) {
     }
     const accion = (cuerpo as { action?: unknown } | null)?.action
     if (accion === 'deactivate') return darDeBaja(cuerpo)
+    if (accion === 'send_access') return reenviarAcceso(cuerpo)
     if (accion !== 'create') return responder(400, { error: 'unsupported_action' })
 
     const v = validarAlta(cuerpo, d.dominios)
@@ -140,7 +155,32 @@ export function crearManejador(d: Dependencias) {
       await d.borrarUsuario(creado.id) // no dejar una cuenta a medias
       return responder(500, { error: 'internal' })
     }
-    return responder(201, { id: creado.id })
+    // CA-21: si el correo no sale, la cuenta queda igual; la página ofrece "Reenviar acceso".
+    let envio: ResultadoEnvio = 'error'
+    try {
+      envio = await d.enviarEnlace(v.datos.email)
+    } catch {
+      envio = 'error'
+    }
+    return responder(201, { id: creado.id, email_sent: envio === 'ok' })
+  }
+
+  async function reenviarAcceso(cuerpo: unknown): Promise<Response> {
+    const v = validarBaja(cuerpo)
+    if (!v.ok) return responder(400, { error: v.error })
+    try {
+      // El correo sale del perfil, nunca del cuerpo. Una cuenta dada de baja no recibe nada.
+      const perfil = await d.perfilDe(v.id)
+      if (!perfil || perfil.role !== 'student' || perfil.account_status === 'deactivated') {
+        return responder(404, { error: 'not_found' })
+      }
+      const envio = await d.enviarEnlace(perfil.email)
+      if (envio === 'too_many') return responder(429, { error: 'too_many' })
+      if (envio !== 'ok') return responder(500, { error: 'internal' })
+      return responder(200, { sent: true })
+    } catch {
+      return responder(500, { error: 'internal' })
+    }
   }
 
   async function darDeBaja(cuerpo: unknown): Promise<Response> {
@@ -148,7 +188,7 @@ export function crearManejador(d: Dependencias) {
     if (!v.ok) return responder(400, { error: v.error })
     try {
       // Nunca se da de baja a un admin (ni a sí mismo): se trata como inexistente.
-      if ((await d.rolDePerfil(v.id)) !== 'student') return responder(404, { error: 'not_found' })
+      if ((await d.perfilDe(v.id))?.role !== 'student') return responder(404, { error: 'not_found' })
       if (!(await d.darDeBaja(v.id))) return responder(500, { error: 'internal' })
       return responder(200, { id: v.id })
     } catch {
@@ -167,6 +207,8 @@ export interface ConfigHttp {
   /** SUPABASE_SERVICE_ROLE_KEY: solo aquí, nunca en el frontend. */
   service: string
   dominios: readonly string[]
+  /** SITE_URL: a dónde vuelve el enlace del correo. Sin ella, Supabase usa su "Site URL". */
+  sitio?: string
   fetch: typeof fetch
 }
 
@@ -235,18 +277,36 @@ export function crearDependenciasHttp(c: ConfigHttp): Dependencias {
       await c.fetch(`${base}/auth/v1/admin/users/${encodeURIComponent(id)}`, { method: 'DELETE', headers: comoServicio() })
     },
 
-    async rolDePerfil(id) {
-      const r = await c.fetch(`${base}/rest/v1/profiles?id=eq.${encodeURIComponent(id)}&select=role`, {
+    async perfilDe(id) {
+      const r = await c.fetch(`${base}/rest/v1/profiles?id=eq.${encodeURIComponent(id)}&select=role,email,account_status`, {
         headers: comoServicio(),
       })
       if (!r.ok) throw new Error(`profiles ${r.status}`)
-      const filas = (await r.json()) as Array<{ role?: unknown }>
-      const rol = filas[0]?.role
-      return typeof rol === 'string' ? rol : null
+      const filas = (await r.json()) as Array<{ role?: unknown; email?: unknown; account_status?: unknown }>
+      const fila = filas[0]
+      if (!fila || typeof fila.role !== 'string' || typeof fila.email !== 'string') return null
+      return { role: fila.role, email: fila.email, account_status: String(fila.account_status ?? '') }
+    },
+
+    async enviarEnlace(email) {
+      // Mismo endpoint que signInWithOtp de la página, con la anon key y sin crear usuarios.
+      const sitio = (c.sitio ?? '').trim().replace(/\/+$/, '')
+      const destino = sitio ? `?redirect_to=${encodeURIComponent(`${sitio}/acceso/clave`)}` : ''
+      try {
+        const r = await c.fetch(`${base}/auth/v1/otp${destino}`, {
+          method: 'POST',
+          headers: { apikey: c.anon, 'content-type': 'application/json' },
+          body: JSON.stringify({ email, create_user: false }),
+        })
+        if (r.ok) return 'ok'
+        return r.status === 429 ? 'too_many' : 'error'
+      } catch {
+        return 'error'
+      }
     },
 
     async darDeBaja(id) {
-      // Primero el ban: no recibe código, no entra con contraseña y no renueva el token (RN-04).
+      // Primero el ban: no recibe enlace, no entra con contraseña y no renueva el token (RN-04).
       // Si falla, el perfil no cambia, la fila sigue con su botón y el admin reintenta.
       const ban = await c.fetch(`${base}/auth/v1/admin/users/${encodeURIComponent(id)}`, {
         method: 'PUT',
@@ -288,6 +348,7 @@ if (deno) {
         anon: env('SUPABASE_ANON_KEY'),
         service: env('SUPABASE_SERVICE_ROLE_KEY'),
         dominios: leerDominios(deno.env.get('ALLOWED_DOMAINS')),
+        sitio: deno.env.get('SITE_URL'),
         fetch: (...args) => fetch(...args),
       }),
     ),

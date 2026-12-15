@@ -50,7 +50,8 @@
     "codigo": "Código Banner (opcional)",
     "alta": "Dar de alta",
     "faltaNombre": "Escribe el nombre.",
-    "creado": "Cuenta creada para {{correo}}. La primera vez entra con un código a su correo y crea su contraseña.",
+    "creado": "Cuenta creada para {{correo}}. Le enviamos un correo con un enlace para crear su contraseña.",
+    "creadoSinCorreo": "Cuenta creada para {{correo}}, pero no pudimos enviar el correo. Usa «Reenviar acceso» en su fila.",
     "lista": "Cuentas",
     "vacio": "Todavía no hay estudiantes.",
     "bloquear": "Bloquear",
@@ -69,7 +70,9 @@
     "semestreN": "Semestre {{n}}",
     "darDeBaja": "Dar de baja",
     "confirmarBajaPregunta": "¿Dar de baja a {{nombre}}? Ya no podrá entrar.",
-    "confirmarBaja": "Sí, dar de baja"
+    "confirmarBaja": "Sí, dar de baja",
+    "reenviarAcceso": "Reenviar acceso",
+    "accesoEnviado": "Enviamos un enlace a {{correo}}."
   },
   "cuenta": {
     "bloqueadaHasta": "Bloqueada hasta el {{fecha}}",
@@ -99,7 +102,8 @@
     "reautenticar": "Por seguridad, vuelve a entrar con un enlace a tu correo y crea la contraseña otra vez.",
     "invalid_semester": "Escribe un semestre del 1 al 12.",
     "invalid_phone": "Escribe un teléfono de 7 a 15 dígitos.",
-    "invalid_career": "Escribe la carrera (máximo 80 caracteres)."
+    "invalid_career": "Escribe la carrera (máximo 80 caracteres).",
+    "too_many": "Ya enviamos un correo hace poco. Espera un minuto e inténtalo otra vez."
   },
   "clave": {
     "tituloNueva": "Crea tu contraseña",

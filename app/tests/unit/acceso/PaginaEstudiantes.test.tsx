@@ -33,7 +33,8 @@ const luis: Estudiante = {
 function repoFalso(lista: Estudiante[] = [ana, luis], cambios: Partial<RepositorioEstudiantes> = {}) {
   return {
     listar: vi.fn<RepositorioEstudiantes['listar']>().mockResolvedValue(lista),
-    darDeAlta: vi.fn<RepositorioEstudiantes['darDeAlta']>().mockResolvedValue(undefined),
+    darDeAlta: vi.fn<RepositorioEstudiantes['darDeAlta']>().mockResolvedValue({ correoEnviado: true }),
+    reenviarAcceso: vi.fn<RepositorioEstudiantes['reenviarAcceso']>().mockResolvedValue(undefined),
     bloquear: vi.fn<RepositorioEstudiantes['bloquear']>().mockResolvedValue(undefined),
     desbloquear: vi.fn<RepositorioEstudiantes['desbloquear']>().mockResolvedValue(undefined),
     darDeBaja: vi.fn<RepositorioEstudiantes['darDeBaja']>().mockResolvedValue(undefined),
@@ -89,8 +90,50 @@ describe('Estudiantes (spec 01 §5 y §10)', () => {
       phone: null,
       career: null,
     })
-    expect(await screen.findByRole('status')).toHaveTextContent('Cuenta creada para nuevo@usfq.edu.ec')
+    // CA-21: el estudiante recibe un enlace para crear su contraseña.
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Cuenta creada para nuevo@usfq.edu.ec. Le enviamos un correo con un enlace para crear su contraseña.',
+    )
     expect(repo.listar).toHaveBeenCalledTimes(2)
+  })
+
+  it('CA-21: si el correo no salió, la cuenta queda creada y se ofrece "Reenviar acceso"', async () => {
+    const repo = repoFalso([ana], { darDeAlta: vi.fn().mockResolvedValue({ correoEnviado: false }) })
+    render(<PaginaEstudiantes repo={repo} />)
+    await screen.findByText('Ana Pérez')
+    await userEvent.type(screen.getByLabelText('Correo institucional'), 'nuevo@usfq.edu.ec')
+    await userEvent.type(screen.getByLabelText('Nombre completo'), 'Nuevo Estudiante')
+    await userEvent.click(screen.getByRole('button', { name: 'Dar de alta' }))
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Cuenta creada para nuevo@usfq.edu.ec, pero no pudimos enviar el correo. Usa «Reenviar acceso» en su fila.',
+    )
+  })
+
+  it('CA-22: "Reenviar acceso" en una cuenta activa manda el enlace y lo avisa en la fila', async () => {
+    const repo = repoFalso()
+    render(<PaginaEstudiantes repo={repo} />)
+    const filaAna = await screen.findByRole('listitem', { name: 'Ana Pérez' })
+    await userEvent.click(within(filaAna).getByRole('button', { name: 'Reenviar acceso' }))
+    expect(repo.reenviarAcceso).toHaveBeenCalledWith('u-ana')
+    expect(await within(filaAna).findByRole('status')).toHaveTextContent('Enviamos un enlace a ana@usfq.edu.ec.')
+  })
+
+  it('CA-22: también en una cuenta bloqueada (el bloqueo no impide entrar)', async () => {
+    const repo = repoFalso()
+    render(<PaginaEstudiantes repo={repo} />)
+    const filaLuis = await screen.findByRole('listitem', { name: 'Luis Mora' })
+    await userEvent.click(within(filaLuis).getByRole('button', { name: 'Reenviar acceso' }))
+    expect(repo.reenviarAcceso).toHaveBeenCalledWith('u-luis')
+  })
+
+  it('CA-22: si ya se mandó hace poco, pide esperar un minuto', async () => {
+    const repo = repoFalso([ana], { reenviarAcceso: vi.fn().mockRejectedValue('too_many') })
+    render(<PaginaEstudiantes repo={repo} />)
+    const filaAna = await screen.findByRole('listitem', { name: 'Ana Pérez' })
+    await userEvent.click(within(filaAna).getByRole('button', { name: 'Reenviar acceso' }))
+    expect(await within(filaAna).findByRole('alert')).toHaveTextContent(
+      'Ya enviamos un correo hace poco. Espera un minuto e inténtalo otra vez.',
+    )
   })
 
   it('CA-19: alta con semestre, teléfono y carrera [PROVISIONAL P-45]', async () => {
@@ -254,6 +297,7 @@ describe('Estudiantes (spec 01 §5 y §10)', () => {
     render(<PaginaEstudiantes repo={repoFalso()} />)
     expect(await screen.findByRole('heading', { name: 'Students', level: 1 })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add student' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Resend access' })).toHaveLength(2)
     expect(screen.getByText('Blocked until Tue, Dec 15')).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/Estudiantes|Bloquear|Dar de alta|Correo/)
   })
