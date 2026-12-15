@@ -19,7 +19,7 @@ Que el estudiante arme un carrito con varios artículos para un periodo, lo mand
 | RN-12, RN-24, RN-25 | Unidad concreta o cantidad. Mantenimiento, dañada y extraviada no se pueden pedir ni aprobar. |
 | RN-13, RN-15, RN-16 | Cada artículo pasa por `is_schedule_allowed` (B). |
 | RN-19, P-26 | El estudiante cancela hasta 60 min antes; lo valida `change_request_status`. |
-| RN-39, D-41, D-44, P-46 | Un solo modal y sin campo de motivo [PROVISIONAL P-46]. RN-39 dice que el estudiante *puede* escribir un motivo; quitar el campo lo pidió la dueña del carril el 15 dic y hay que confirmarlo con el cliente. |
+| RN-39, D-41, D-44, P-46 | Sin campo de motivo: el cliente confirmó el 2 dic que no hace falta (D-41, aclarado el 15 dic). Un solo modal de confirmación [PROVISIONAL P-46]. |
 | RN-20, RN-35 | `mark_expired()` con pg_cron cada 5 min. |
 | RN-22 | Al registrar una devolución atrasada se llama a `block_student` (A). |
 | P-18 | Un kit ocupa el kit y todas sus piezas, y al revés. |
@@ -46,7 +46,7 @@ La nota interna va en su propia tabla porque RLS filtra filas, no columnas.
 `/carrito`, `/carrito/revision`, `/reservas`, `/reservas/:id`, `/reservas/:id/enviada`, `/reservas/:id/comprobante`, `/avisos`. La búsqueda por fecha, el catálogo y el detalle son de B.
 
 ## 6. Criterios de aceptación
-Se verifican en `app/tests/unit/reservas/` (`sql.test.ts` ejecuta las migraciones en PGlite).
+Cada uno tiene prueba en `app/tests/unit/reservas/` (`sql.test.ts` corre las migraciones reales en PGlite; CA-6b y CA-6c, en `pantallas.test.tsx`).
 - **CA-1.** Dada una unidad libre, cuando se envía, entonces queda una reserva `pending` con todos sus artículos y el carrito vacío.
 - **CA-2.** Dado un artículo que falla, entonces no se crea nada y el carrito se conserva.
 - **CA-3.** Dado un doble toque o un reintento con la misma clave, entonces hay una sola reserva.

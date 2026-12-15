@@ -85,3 +85,5 @@ Esta sección explica qué cambió para la versión 0.4 del PRD (entrega del 2 d
 31. P-28 sigue abierta. El 2 de diciembre le mostramos lo que ya funcionaba, pero en nuestras notas no quedó una respuesta a qué tiene que funcionar sí o sí. Tampoco quedaron respuestas a las demás preguntas abiertas.
 
 32. Secciones 8, 9 y 10. Las épicas E1 a E4 suman lo nuevo y enlazan al backlog; la sección 9 dice que el 2 de diciembre le mostramos al cliente lo que ya funcionaba; la sección 10 dice cómo usamos la IA para esta versión.
+
+35. Cancelar sin motivo (RN-39, D-41). El 2 de diciembre anotamos "hacer opcional el motivo". El 15 de diciembre el equipo aclaró que en esa sesión el cliente confirmó que no hace falta pedirlo, así que RN-39 ahora dice que no se pide motivo y el campo se quita de la pantalla. El "mientras tanto" de P-46 cambia igual.
