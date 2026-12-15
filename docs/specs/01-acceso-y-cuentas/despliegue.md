@@ -1,15 +1,16 @@
-# Despliegue del carril A sin CLI (demo del 2 dic 2026; actualizado el 12 dic, §7 a §10)
+# Despliegue del carril A sin CLI (demo del 2 dic 2026; actualizado el 12 dic, §7 a §10, y el 15 dic)
 
 > Todo se hace desde el panel de Supabase (supabase.com/dashboard → el proyecto) y el de Render. El agente **no** aplica nada.
 > **Quién:** la **dueña del proyecto Supabase**. Emilse puede hacerlo si la invitan al proyecto (Organization → Team) con un rol que permita SQL Editor, Edge Functions y Authentication. Si el panel no deja guardar algo, lo hace la dueña.
 > **Antes de empezar:** avisar en el grupo (AGENTS.md, regla anti-choque 5).
+> **15 dic (DE-22, DE-23):** el correo trae un **enlace**, no un código: la plantilla "Magic Link" se deja como viene (no se puede editar sin plan pago o SMTP propio). Lo que cambia para desplegar: Redirect URLs con `/acceso/clave` (§3), el secreto `SITE_URL` de `crear-estudiante` (§9) y el ensayo (§10).
 
 ## 0. Lista corta
 | # | Dónde | Qué | Quién | Tiempo |
 |---|---|---|---|---|
 | 1 | SQL Editor | Enums + contrato de A | Dueña | 5 min |
 | 2 | Terminal local | Usuarios demo + backfill | Quien tenga `scripts/.env.local` | 5 min |
-| 3 | Authentication | Registro apagado, plantilla con código, SMTP, URLs | Dueña | 15 min |
+| 3 | Authentication | Registro apagado, SMTP si se puede, URLs | Dueña | 15 min |
 | 4 | Edge Functions | `crear-estudiante` + secreto | Dueña o Emilse | 5 min |
 | 5 | Render | Variable de dominios + redeploy | Quien administre Render | 5 min |
 | 6 | Navegador | Ensayo del recorrido | Emilse | 10 min |
@@ -38,14 +39,8 @@ Todo tiene que salir `true`.
    - "Allow new users to sign up" **apagado** (RN-02).
    - Email **encendido**.
    - Google, Azure y los demás proveedores **apagados** (RN-03).
-   - "Email OTP Expiration" en `3600` s. "Email OTP Length" se deja como esté (hoy 8): la app acepta códigos de 6 a 10 dígitos.
-2. **Emails → Templates → "Magic Link"**: el código tiene que estar en el correo. Asunto: `Tu código para USFQ Reserva COCOA`. Cuerpo:
-   ```html
-   <h2>USFQ Reserva COCOA</h2>
-   <p>Tu código para entrar es:</p>
-   <p style="font-size:28px;font-weight:700;letter-spacing:6px">{{ .Token }}</p>
-   <p>Vence en 1 hora. Si no lo pediste, ignora este correo.</p>
-   ```
+   - "Email OTP Expiration" en `3600` s: es lo que dura el enlace.
+2. **Emails → Templates → "Magic Link"**: **se deja como viene** (15 dic, DE-22). En el plan gratis no se puede editar sin SMTP propio, así que el correo trae un enlace y la página está hecha para eso. Si algún día hay SMTP propio y se puede editar, ver DT-A8 para volver al código.
 3. **Emails → SMTP Settings** (sin esto solo llegan correos a miembros del equipo, unos 2 por hora) [PROVISIONAL PR-03]:
    - Enable custom SMTP.
    - Host `smtp.gmail.com`, puerto `587`, usuario = la cuenta Gmail del equipo.
@@ -55,12 +50,12 @@ Todo tiene que salir `true`.
 4. **Rate Limits**: subir "Rate limit for sending emails" (por ejemplo, `30` por hora) para el ensayo y la demo.
 5. **URL Configuration**:
    - Site URL = la URL de Render.
-   - Redirect URLs: agregar `http://localhost:5173/**` y la URL de Render con `/**`.
+   - Redirect URLs: agregar `http://localhost:5173/**` y la URL de Render con `/**`. Con eso entra `/acceso/clave`, a donde vuelve el enlace. Si se prefiere exacto: `http://localhost:5173/acceso/clave` y `<URL de Render>/acceso/clave`. **Sin esto**, el enlace lleva a la Site URL y "olvidé mi contraseña" no llega a la pantalla de crear una nueva.
 
-**Si el SMTP no queda a tiempo:** se usa el respaldo, que imprime el código sin mandar correo. **El orden es obligatorio**, porque cada pedido nuevo reemplaza el código anterior:
-1. En `/acceso`, escribir el correo y tocar **"Enviar código"**.
-2. Correr `node scripts/codigo-acceso-demo.mjs <correo>`.
-3. Pegar el código y tocar "Entrar". No volver a tocar "Enviar código" ni "Reenviar".
+**Si el correo no llega** (sin SMTP propio solo llega a miembros del equipo): se usa el respaldo, que imprime el enlace sin mandar correo:
+1. Correr `node scripts/enlace-acceso-demo.mjs <correo> [URL de la página]` (por defecto `http://localhost:5173`).
+2. Abrir el enlace impreso en el navegador donde se quiere entrar. Lleva a "Crea tu contraseña".
+3. Sirve una sola vez; si se pide otro (por la página o el script), el anterior deja de servir.
 
 ## 4. Edge Function `crear-estudiante`
 1. **Edge Functions → Deploy a new function → Via Editor.**
@@ -79,9 +74,9 @@ Todo tiene que salir `true`.
 ## 6. Ensayo del recorrido de la demo (spec §13)
 | ✔ | Paso | Resultado esperado |
 |---|---|---|
-| ☐ | `/acceso` con `demo.admin@usfq.edu.ec` → "Enviar código" → código del correo (o, **después** de "Enviar código", el del script) → "Entrar" | Entra a `/admin/hoy` |
+| ☐ | `/acceso` con `demo.admin@usfq.edu.ec` y su contraseña (la primera vez: "Entra con un enlace a tu correo", o el enlace del script) → "Entrar" | Entra a `/admin/hoy` |
 | ☐ | Menú → Estudiantes → dar de alta `demo.estudiante3@usfq.edu.ec`, nombre y código Banner | "Cuenta creada para …" y aparece como "Activa" |
-| ☐ | "Cerrar sesión" (arriba en Estudiantes) → entrar con `demo.estudiante3@…` y su código | Entra a `/` |
+| ☐ | "Cerrar sesión" (arriba en Estudiantes) → abrir el enlace que le llegó a `demo.estudiante3@…` (o el del script) → crear la contraseña | Entra a `/` |
 | ☐ | Menú → Perfil | Nombre, correo, código Banner y "Activa" |
 | ☐ | (Otra ventana, como admin) Bloquear al estudiante → "Daño en un equipo" → Confirmar | "Bloqueada hasta el mié 16 dic" |
 | ☐ | (Estudiante) recargar Perfil | Aviso "Tu cuenta está bloqueada hasta el mié 16 dic por un daño en un equipo." |
@@ -99,11 +94,11 @@ Después del ensayo, el admin desbloquea al estudiante para que la demo empiece 
 > Orden: 7 → 8 → 9 → 10. Hasta que esté el paso 8, el alta con semestre, teléfono o carrera falla (la columna no existe).
 
 ## 7. Authentication → Sign In / Providers → Email
-1. **Email** sigue **encendido**: el mismo proveedor sirve para el código y para la contraseña.
+1. **Email** sigue **encendido**: el mismo proveedor sirve para el enlace y para la contraseña.
 2. **"Minimum password length"** = `8` [PROVISIONAL DE-21]. Tiene que ser el mismo valor que `LARGO_MIN_CLAVE` en `app/src/features/acceso/clave.ts`.
 3. **"Password requirements"**: dejar "No required characters" (la página solo exige el largo).
-4. **"Secure password change"**: **apagado**. Encendido, Supabase pide reautenticar a quien entró hace más de 24 h; la página muestra "vuelve a entrar con un código", pero apagado se evita ese paso extra. Quien cambia la contraseña ya está dentro con su sesión.
-5. "Allow new users to sign up" sigue **apagado** (RN-02). La plantilla "Magic Link" sigue con `{{ .Token }}` (§3): el código se usa la primera vez y para recuperar la contraseña.
+4. **"Secure password change"**: **apagado**. Encendido, Supabase pide reautenticar a quien entró hace más de 24 h; la página muestra "vuelve a entrar con un enlace a tu correo", pero apagado se evita ese paso extra. Quien cambia la contraseña ya está dentro con su sesión.
+5. "Allow new users to sign up" sigue **apagado** (RN-02). La plantilla "Magic Link" queda como viene (§3): el enlace se usa la primera vez y para recuperar la contraseña.
 
 **Verificación:** en Authentication → Users, un usuario que ya creó su contraseña muestra `password_set: true` en "User Metadata".
 
@@ -119,25 +114,28 @@ Después del ensayo, el admin desbloquea al estudiante para que la demo empiece 
 
 ## 9. Edge Function `crear-estudiante` (volver a desplegar)
 1. Edge Functions → `crear-estudiante` → **Code** → reemplazar todo por el `supabase/functions/crear-estudiante/index.ts` actual → **Deploy**.
-2. "Enforce JWT verification" sigue **encendido**. Los secretos no cambian.
+2. "Enforce JWT verification" sigue **encendido**.
+3. **(15 dic) Edge Functions → Secrets → Add new secret:** `SITE_URL` = la URL de Render, sin `/` al final. Con ella, el correo que sale al crear la cuenta y con "Reenviar acceso" vuelve a `<SITE_URL>/acceso/clave`. Sin ella, vuelve a la Site URL de Authentication.
 
-**Verificación:** como admin, dar de baja a un estudiante de prueba (§10). En Logs se ve un `200`, y en Authentication → Users ese usuario aparece como **Banned**.
+**Verificación:** como admin, dar de alta un correo de un miembro del equipo: en Logs se ve un `201` y le llega el enlace. Dar de baja a un estudiante de prueba (§10): en Logs se ve un `200`, y en Authentication → Users ese usuario aparece como **Banned**.
 
 ## 10. Ensayo del recorrido nuevo
 | ✔ | Paso | Resultado esperado |
 |---|---|---|
-| ☐ | Admin → Estudiantes → alta de `demo.estudiante4@usfq.edu.ec` con nombre, semestre `5`, teléfono `099 123 4567` y carrera `Cine` | "Cuenta creada para …"; la fila muestra "Cine · Semestre 5 · 099 123 4567" |
+| ☐ | Admin → Estudiantes → alta de un correo de un miembro del equipo (sin SMTP propio solo a esos les llega) con nombre, semestre `5`, teléfono `099 123 4567` y carrera `Cine` | "Cuenta creada para …. Le enviamos un correo con un enlace…"; la fila muestra "Cine · Semestre 5 · 099 123 4567"; llega el correo |
+| ☐ | "Reenviar acceso" en esa fila, y otra vez enseguida | "Enviamos un enlace a …"; la segunda vez "Ya enviamos un correo hace poco…" |
 | ☐ | Alta con semestre `13` | "Escribe un semestre del 1 al 12." y no se crea nada |
-| ☐ | Cerrar sesión → `/acceso` → "¿Es tu primera vez…? Entra con un código" → correo → "Enviar código" → código → "Entrar" | Pantalla "Crea tu contraseña" |
+| ☐ | Cerrar sesión → abrir el enlace del correo (o `/acceso` → "¿Es tu primera vez…? Entra con un enlace a tu correo" → "Enviar enlace" y abrir el nuevo) | Pantalla "Crea tu contraseña" |
+| ☐ | Abrir otra vez el mismo enlace | `/acceso` con "Ese enlace ya no sirve…" y el pedido de otro abierto |
 | ☐ | Escribir `1234567` en los dos campos | "Usa al menos 8 caracteres." |
 | ☐ | Escribir una contraseña de 8 o más caracteres, igual en los dos campos → "Guardar contraseña" | Entra a `/` |
 | ☐ | Intentar abrir `/reservas` antes de crear la contraseña (otra cuenta nueva) | Lleva a "Crea tu contraseña" |
 | ☐ | Perfil | Nombre, correo, código, semestre, carrera, teléfono y el enlace "Cambiar contraseña" |
 | ☐ | Cerrar sesión → `/acceso` con correo y la contraseña nueva | Entra a `/` |
 | ☐ | `/acceso` con una contraseña mala, y con `nadie@usfq.edu.ec` | El mismo "El correo o la contraseña no son correctos." |
-| ☐ | "Entra con un código" con la cuenta que ya tiene contraseña | Pantalla "Crea una contraseña nueva"; después de guardarla, la anterior ya no sirve |
+| ☐ | "Entra con un enlace a tu correo" con la cuenta que ya tiene contraseña y abrir el enlace | Pantalla "Crea una contraseña nueva"; después de guardarla, la anterior ya no sirve |
 | ☐ | Admin → "Dar de baja" a `demo.estudiante4@…` → "Sí, dar de baja" | La fila dice "Dada de baja" y no tiene botones |
-| ☐ | `/acceso` con esa cuenta (contraseña o código) | Mensaje de siempre; no entra |
+| ☐ | `/acceso` con esa cuenta (contraseña o enlace) | Mensaje de siempre; no entra |
 | ☐ | Si esa cuenta tenía la sesión abierta en otra ventana: recargar | Se cierra con "Tu cuenta fue dada de baja. Escribe a la bodega COCOA." (CA-8) |
 
 La baja **no** se deshace desde la página: para el ensayo, usar una cuenta de prueba.

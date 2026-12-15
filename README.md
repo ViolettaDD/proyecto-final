@@ -77,7 +77,7 @@ Para seguir una funcionalidad de punta a punta: **PRD → historia → spec → 
 
 Para ver las pantallas sin iniciar sesión, pon `VITE_SESION_SIMULADA=student` (estudiante) o `VITE_SESION_SIMULADA=admin` (administrador) en `app/.env.local` y reinicia `npm run dev`. Para volver al inicio de sesión real, deja esa línea vacía o bórrala y reinicia. La sesión simulada solo funciona con `npm run dev`, nunca en el build. Con ella, lo que se guarda en la base (por ejemplo, cambiar el estado de una unidad) falla, porque no hay una cuenta real.
 
-Para entrar con una cuenta real, el administrador tiene que haber dado de alta tu correo; después pides el código en `/acceso`. Si el correo con el código no llega, quien presenta puede sacarlo con `node scripts/codigo-acceso-demo.mjs <correo>` desde la raíz (necesita `scripts/.env.local`; ver la [spec 01](docs/specs/01-acceso-y-cuentas/spec.md), §4).
+Para entrar con una cuenta real, el administrador tiene que haber dado de alta tu correo: al hacerlo te llega un enlace para crear tu contraseña (también puedes pedirlo en `/acceso`). Después entras con tu correo y tu contraseña. Si el correo con el enlace no llega, quien presenta puede sacarlo con `node scripts/enlace-acceso-demo.mjs <correo>` desde la raíz (necesita `scripts/.env.local`; ver la [spec 01](docs/specs/01-acceso-y-cuentas/spec.md), §4).
 
 ### Comprobaciones (desde `app/`)
 

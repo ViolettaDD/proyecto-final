@@ -57,7 +57,7 @@ Qué está hecho de cada punto, con sus historias y criterios, está en el [back
 
 Lo que va a tener:
 
-1. Inicio de sesión institucional: solo con el correo de la USFQ y una contraseña que crea el propio estudiante, sin opción de registrarse. La primera vez y cuando la olvida, entra con un código que le llega al correo institucional (D-48, P-05).
+1. Inicio de sesión institucional: solo con el correo de la USFQ y una contraseña que crea el propio estudiante, sin opción de registrarse. La primera vez y cuando la olvida, entra con un enlace que le llega al correo institucional (D-48, P-05).
 2. Manejo de cuentas: el administrador crea, da de baja, bloquea y desbloquea estudiantes.
 3. Ficha del estudiante: el administrador ve si un estudiante está bloqueado y, al darlo de alta, registra su correo, nombre, semestre, teléfono y carrera (RN-40, P-45). Las materias y la puntuación quedan pendientes (P-40).
 4. Búsqueda por fecha: el estudiante elige primero la fecha y la hora, y solo después ve lo que está libre, como en Airbnb (qué cuenta como libre está en RN-25 y P-31).
@@ -97,7 +97,7 @@ Las numeramos para poder citarlas después en las historias de usuario y en el c
 
 - RN-01. Solo se puede entrar con correos del dominio de la USFQ (el dominio exacto está pendiente, P-30). Gmail, Outlook personal o cualquier otro se rechaza.
 - RN-02. En el inicio de sesión no hay botón de "crear cuenta". Solo entran los correos que el administrador registró antes.
-- RN-03. Cada estudiante crea su propia contraseña: la primera vez entra con un código que le llega al correo institucional y la página le pide crearla; si la olvida, pide otro código y crea una nueva. El administrador nunca ve ni pone contraseñas. La contraseña la guarda Supabase Auth, nunca nuestras tablas (D-48). Si TI de la USFQ conecta el login de la U, esto cambia (P-05).
+- RN-03. Cada estudiante crea su propia contraseña: la primera vez abre un enlace que le llega al correo institucional y la página le pide crearla; si la olvida, pide otro enlace y crea una nueva. El administrador nunca ve ni pone contraseñas. La contraseña la guarda Supabase Auth, nunca nuestras tablas (D-48). Si TI de la USFQ conecta el login de la U, esto cambia (P-05).
 - RN-04. Un estudiante dado de baja ya no puede entrar.
 - RN-40. Al dar de alta a un estudiante, el administrador registra su correo, su nombre, su semestre, su teléfono y su carrera (D-42). Qué datos son obligatorios está en P-45.
 
@@ -238,7 +238,7 @@ Del 2 de diciembre de 2026 (le mostramos el inicio de sesión, la búsqueda de p
 - D-45. El administrador puede modificar, agregar y quitar elementos de los carritos y de las reservas de los estudiantes.
 - D-46. Hay que implementar los reportes.
 - D-47. El administrador necesita entrar directo al inventario para añadir o eliminar productos desde la página, en vez de hacerlo en la base de datos.
-- D-48. Se entra con el correo institucional y una contraseña propia. El estudiante la crea la primera vez, después de entrar con un código que le llega al correo, y la recupera de la misma forma. La pidió el cliente después de la presentación del 2 de diciembre; falta anotar la fecha y la reunión en `docs/visitas/`. Reemplaza D-20.
+- D-48. Se entra con el correo institucional y una contraseña propia. El estudiante la crea la primera vez, después de entrar con un enlace que le llega al correo, y la recupera de la misma forma (el 12 de diciembre era un código; el 15 pasó a enlace por una limitación técnica, DE-22). La pidió el cliente después de la presentación del 2 de diciembre; falta anotar la fecha y la reunión en `docs/visitas/`. Reemplaza D-20.
 
 
 ## 7. Supuestos y preguntas abiertas
@@ -249,7 +249,7 @@ Para cada duda ponemos la pregunta y lo que vamos a hacer mientras no nos respon
 - P-02. ¿Qué entregamos en diciembre, un prototipo o algo listo para usar? Mientras tanto: un prototipo que funcione y que le presentamos al cliente. Qué entra depende de P-28. El cliente elige una propuesta y se implementa después.
 - P-03. ¿Qué permisos tiene la bodega COCOA? ¿Es un perfil aparte o solo el lugar? Mientras tanto: la bodega usa una cuenta de administrador y no hacemos un tercer rol.
 - P-04. ¿Los profesores tienen cuenta propia? Ya está resuelta: no son usuarios, y las computadoras y su espacio los reservan los estudiantes sin restricción (RN-17).
-- P-05. ¿Puede conseguir que TI de la USFQ nos dé acceso para conectar el inicio de sesión de la U? ¿Con qué sistema? Si no llega a tiempo, ¿le parece que en la presentación se entre con un enlace que llega al correo institucional? Mientras tanto: le pedimos el acceso a TI. Hoy la plataforma actual ofrece "Login with Microsoft", pero eso no prueba que la U use Microsoft para todo, así que no lo damos por hecho. Mientras no llegue, se entra con el correo institucional y una contraseña propia, que se crea y se recupera con un código al correo (D-48, RN-03), solo para correos que el administrador ya registró.
+- P-05. ¿Puede conseguir que TI de la USFQ nos dé acceso para conectar el inicio de sesión de la U? ¿Con qué sistema? Si no llega a tiempo, ¿le parece que en la presentación se entre con un enlace que llega al correo institucional? Mientras tanto: le pedimos el acceso a TI. Hoy la plataforma actual ofrece "Login with Microsoft", pero eso no prueba que la U use Microsoft para todo, así que no lo damos por hecho. Mientras no llegue, se entra con el correo institucional y una contraseña propia, que se crea y se recupera con un enlace al correo (D-48, RN-03), solo para correos que el administrador ya registró.
 - P-06. ¿Lo de "25 ítems" es el máximo o solo un ejemplo? Mientras tanto: es un ejemplo, no hay tope, y lo probamos con 25.
 - P-07. ¿La hora del carrito cuenta desde el último cambio o desde que se pone la primera cosa? ¿El carrito aparta las cosas mientras tanto? Mientras tanto: cuenta desde el último cambio y no aparta nada (va con RN-10).
 - P-08. ¿"24H" quiere decir formato de 24 horas o que se puede pedir a cualquier hora? Mientras tanto: las dos cosas.
@@ -321,7 +321,7 @@ Las historias de cada épica, con su prioridad, su estado, su spec y sus criteri
 - Lo que nos tiene que dar el cliente: el Excel de productos llega en la semana 15 (pedimos que lo adelante, P-29). El enlace de la plataforma actual ya lo tenemos y lo revisamos.
 - Tecnología: Supabase, desde cero y sin nada heredado. Podemos usar IA para desarrollar.
 - Costo: alrededor de 150 dólares al mes (falta confirmar, P-01), contra los 3.000 al año que cuesta hoy.
-- Acceso: solo con el correo de la USFQ y una contraseña propia que se crea con un código al correo (D-48). Conectar el login de la U depende de TI (P-05).
+- Acceso: solo con el correo de la USFQ y una contraseña propia que se crea con un enlace al correo (D-48). Conectar el login de la U depende de TI (P-05).
 - Celular primero, para estudiantes y administradores. En español, con opción de inglés.
 - Marca: colores, logos y estilo de la USFQ y del COCOA. Los valores exactos dependen del manual de marca (P-42). Todo lo visual está en el [DESIGN.md](../../DESIGN.md) y en el [brand board](../diseno/brand-board.html).
 

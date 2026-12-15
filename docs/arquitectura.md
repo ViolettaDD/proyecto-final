@@ -13,7 +13,7 @@ Navegador (React SPA en Render)
         ▼
 Supabase alojado
   Postgres + RLS     ── tablas por carril; funciones SQL (RPC) como contrato entre carriles
-  Auth               ── código de acceso al correo (6–10 dígitos), shouldCreateUser:false [PROVISIONAL P-05]
+  Auth               ── correo + contraseña propia; enlace al correo para crearla o recuperarla, shouldCreateUser:false [PROVISIONAL P-05, DE-22]
   Storage            ── fotos reales del inventario (carril B)
   Edge Functions     ── crear-estudiante, enviar-correo (carril A; service_role solo aquí)
   pg_cron            ── recordatorios y fin de bloqueos (A); vencimientos de reservas (C)
@@ -100,7 +100,7 @@ Funciones expuestas:
 | `block_student(p_user_id uuid, p_reason text, p_reservation_id bigint default null)` | usuario, motivo, reserva | `profiles` (14 días, RN-22/23; solo admin) | C al registrar devolución tarde; admin al marcar daño |
 | `unblock_student(p_user_id uuid)` | usuario | `profiles` (admin, P-38) | Pantalla Estudiantes |
 
-Edge Functions (`supabase/functions/`): `crear-estudiante` (admin da de alta un correo; implementada), `enviar-correo` (después; la dispara un webhook de base sobre `reservations`, `{ type, table, record, old_record }`). `enviar-enlace-acceso` se descartó: el login llama `signInWithOtp({ shouldCreateUser: false })` directo. pg_cron: recordatorios (PR-09) y fin de bloqueos vencidos (después).
+Edge Functions (`supabase/functions/`): `crear-estudiante` (admin da de alta un correo y le manda el enlace de acceso, da de baja y reenvía el acceso; implementada), `enviar-correo` (después; la dispara un webhook de base sobre `reservations`, `{ type, table, record, old_record }`). `enviar-enlace-acceso` se descartó: el login llama `signInWithOtp({ shouldCreateUser: false })` directo. pg_cron: recordatorios (PR-09) y fin de bloqueos vencidos (después).
 
 ### Carril B. Catálogo e inventario
 Spec: [docs/specs/02-catalogo-e-inventario/spec.md](specs/02-catalogo-e-inventario/spec.md). Migraciones `20261201120000`–`20261201120300` (`*_catalogo_*`) y semilla `supabase/seeds/02_catalogo.sql`.
