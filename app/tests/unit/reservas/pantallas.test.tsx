@@ -2,7 +2,7 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LineaCarrito } from '../../../src/features/reservas/detalleCarrito'
 import type { Carrito, ItemCarrito, SolicitudConArticulos } from '../../../src/features/reservas/tipos'
 
@@ -155,10 +155,94 @@ describe('mis reservas', () => {
 })
 
 describe('detalle y comprobante', () => {
-  // JSDOM no implementa el diálogo modal. Chromium comprueba el foco y Escape con la API nativa.
-  Object.defineProperties(HTMLDialogElement.prototype, {
-    showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true } },
-    close: { configurable: true, value(this: HTMLDialogElement) { this.open = false } },
+  // JSDOM no implementa el diálogo modal: se simula abrir y cerrar (close dispara el evento 'close', como el nativo).
+  const original = Object.getOwnPropertyDescriptors(HTMLDialogElement.prototype)
+  beforeAll(() => {
+    Object.defineProperties(HTMLDialogElement.prototype, {
+      showModal: { configurable: true, value(this: HTMLDialogElement) { this.open = true } },
+      close: {
+        configurable: true,
+        value(this: HTMLDialogElement) {
+          if (!this.open) return
+          this.open = false
+          this.dispatchEvent(new Event('close'))
+        },
+      },
+    })
+  })
+  afterAll(() => {
+    for (const nombre of ['showModal', 'close'] as const) {
+      const previo = original[nombre]
+      if (previo) Object.defineProperty(HTMLDialogElement.prototype, nombre, previo)
+      else delete (HTMLDialogElement.prototype as Partial<HTMLDialogElement>)[nombre]
+    }
+  })
+  // Escape en el navegador: dispara 'cancel' y, si nadie lo impide, cierra el diálogo.
+  const pulsarEscape = (modal: HTMLElement) => {
+    const evento = new Event('cancel', { cancelable: true })
+    act(() => {
+      modal.dispatchEvent(evento)
+      if (!evento.defaultPrevented) (modal as HTMLDialogElement).close()
+    })
+    return evento
+  }
+
+  it('Volver y Escape cierran el modal y devuelven el foco al botón que lo abrió (CA-6b)', async () => {
+    detalle(reserva())
+    abrir('/reservas/5')
+    const abrirModal = await screen.findByRole('button', { name: 'Cancelar reserva' })
+    await userEvent.click(abrirModal)
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Volver' }))
+    expect(abrirModal).toHaveFocus()
+    await userEvent.click(abrirModal)
+    pulsarEscape(screen.getByRole('dialog'))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(abrirModal).toHaveFocus()
+    expect(api.cancelarReserva).not.toHaveBeenCalled()
+  })
+
+  it('mientras cancela bloquea el doble envío y Escape (CA-6c)', async () => {
+    detalle(reserva())
+    let terminar = () => {}
+    api.cancelarReserva.mockImplementation(() => new Promise<void>((r) => { terminar = r }))
+    abrir('/reservas/5')
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancelar reserva' }))
+    const modal = screen.getByRole('dialog')
+    const confirmar = within(modal).getByRole('button', { name: 'Cancelar reserva' })
+    await userEvent.click(confirmar)
+    await userEvent.click(confirmar)
+    expect(api.cancelarReserva).toHaveBeenCalledTimes(1)
+    expect(within(modal).getByRole('button', { name: /Cancelando/ })).toHaveAttribute('aria-busy', 'true')
+    expect(pulsarEscape(modal).defaultPrevented).toBe(true)
+    await act(async () => terminar())
+    expect(await screen.findByText('Reserva cancelada correctamente.')).toBeInTheDocument()
+  })
+
+  it('si la reserva ya cambió, cierra el modal, avisa fuera y no deja reintentar (CA-6c)', async () => {
+    detalle(reserva())
+    api.cancelarReserva.mockRejectedValue(new Error('reservas.invalid_transition'))
+    abrir('/reservas/5')
+    const abrirModal = await screen.findByRole('button', { name: 'Cancelar reserva' })
+    await userEvent.click(abrirModal)
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancelar reserva' }))
+    const aviso = await screen.findByRole('alert')
+    expect(aviso).toHaveTextContent('La reserva ya cambió de estado')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(aviso).toHaveFocus()
+    expect(abrirModal).toBeDisabled()
+  })
+
+  it('si se cierra el modal mientras falla, el error se ve fuera', async () => {
+    detalle(reserva())
+    let fallar = (_: Error) => {}
+    api.cancelarReserva.mockImplementation(() => new Promise<void>((_, rechazar) => { fallar = rechazar }))
+    abrir('/reservas/5')
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancelar reserva' }))
+    const modal = screen.getByRole('dialog') as HTMLDialogElement
+    await userEvent.click(within(modal).getByRole('button', { name: 'Cancelar reserva' }))
+    act(() => modal.close())
+    await act(async () => fallar(new Error('sin conexión')))
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos completar la acción')
   })
 
   it('permite volver y luego confirmar la cancelación sin escribir un motivo', async () => {
@@ -186,7 +270,7 @@ describe('detalle y comprobante', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Cancelar reserva' }))
     const modal = screen.getByRole('dialog')
     await userEvent.click(within(modal).getByRole('button', { name: 'Cancelar reserva' }))
-    expect(await within(modal).findByRole('alert')).toBeInTheDocument()
+    expect(await within(modal).findByRole('alert')).toHaveFocus()
     expect(screen.getByText('En espera')).toBeInTheDocument()
     await userEvent.click(within(modal).getByRole('button', { name: 'Cancelar reserva' }))
     expect(await screen.findByText('Reserva cancelada correctamente.')).toBeInTheDocument()

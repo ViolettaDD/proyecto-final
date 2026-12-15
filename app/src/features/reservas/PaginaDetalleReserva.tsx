@@ -46,8 +46,14 @@ function Contenido({ detalle }: { detalle: DetalleReserva }) {
   const modal = useRef<HTMLDialogElement>(null)
   const tituloModal = useId()
   const tituloReserva = useRef<HTMLHeadingElement>(null)
+  const botonAbrir = useRef<HTMLButtonElement>(null)
+  const avisoModal = useRef<HTMLParagraphElement>(null)
+  const avisoFuera = useRef<HTMLParagraphElement>(null)
   const [cancelada, setCancelada] = useState(false)
   const [ocupado, setOcupado] = useState(false)
+  const [modalAbierto, setModalAbierto] = useState(false)
+  // Si la reserva ya cambió o no existe, reintentar daría el mismo error: se deja de ofrecer.
+  const [sinReintento, setSinReintento] = useState(false)
   const [error, setError] = useState<CodigoError | null>(null)
   const { minutosParaCancelar, minutosDeTolerancia } = detalle
   const reserva = cancelada
@@ -64,8 +70,13 @@ function Contenido({ detalle }: { detalle: DetalleReserva }) {
   useEffect(() => {
     if (cancelada) tituloReserva.current?.focus()
   }, [cancelada])
+  // Tras un error, el foco va al aviso: dentro del modal si sigue abierto, si no al de la página.
+  useEffect(() => {
+    if (!error || ocupado) return
+    ;(modalAbierto ? avisoModal : avisoFuera).current?.focus()
+  }, [error, ocupado, modalAbierto])
   const porCancelar = puedeTransicionar(reserva.status, 'cancelled')
-  const cancelable = puedeCancelar(reserva, minutosParaCancelar, ahora)
+  const cancelable = puedeCancelar(reserva, minutosParaCancelar, ahora) && !sinReintento
   const terminada = ['declined', 'cancelled', 'not_picked_up', 'completed'].includes(reserva.status)
 
   const cancelar = async () => {
@@ -77,8 +88,14 @@ function Contenido({ detalle }: { detalle: DetalleReserva }) {
       modal.current?.close()
       setCancelada(true)
     } catch (e) {
-      setError(codigoDeError(e))
+      const codigo = codigoDeError(e)
+      setError(codigo)
       setAhora(new Date())
+      // Solo un fallo de conexión se reintenta en el modal; los demás se avisan en la página.
+      if (codigo !== 'generico') {
+        setSinReintento(true)
+        modal.current?.close()
+      }
     } finally {
       setOcupado(false)
     }
@@ -144,18 +161,21 @@ function Contenido({ detalle }: { detalle: DetalleReserva }) {
             </Link>
           )}
 
-          {terminada && error && <p className={estilos.mensajeError} role="alert">{t(`errores.${error}`)}</p>}
+          {error && !modalAbierto && (
+            <p className={estilos.mensajeError} role="alert" ref={avisoFuera} tabIndex={-1}>{t(`errores.${error}`)}</p>
+          )}
           {porCancelar && (
             <>
               <Boton
                 variante="peligro"
                 ancho
                 disabled={!cancelable}
-                motivoDesactivado={t('errores.too_late_to_cancel')}
+                motivoDesactivado={sinReintento ? undefined : t('errores.too_late_to_cancel')}
                 aria-haspopup="dialog"
                 onClick={(evento) => {
+                  botonAbrir.current = evento.currentTarget
                   setError(null)
-                  evento.currentTarget.focus()
+                  setModalAbierto(true)
                   modal.current?.showModal()
                 }}
               >
@@ -179,9 +199,16 @@ function Contenido({ detalle }: { detalle: DetalleReserva }) {
         className={estilos.modalCancelacion}
         aria-labelledby={tituloModal}
         onCancel={(evento) => { if (ocupado) evento.preventDefault() }}
+        onClose={() => {
+          setModalAbierto(false)
+          // Al cancelar con éxito el foco va al título; si no, vuelve al botón que abrió el modal.
+          if (botonAbrir.current && !botonAbrir.current.disabled) botonAbrir.current.focus()
+        }}
       >
         <h2 id={tituloModal}>{t('detalle.confirmar')}</h2>
-        {error && <p className={estilos.mensajeError} role="alert">{t(`errores.${error}`)}</p>}
+        {error && modalAbierto && (
+          <p className={estilos.mensajeError} role="alert" ref={avisoModal} tabIndex={-1}>{t(`errores.${error}`)}</p>
+        )}
         <div className={estilos.botones}>
           <Boton variante="secundario" disabled={ocupado} onClick={() => modal.current?.close()}>
             {t('detalle.volverCancelacion')}
