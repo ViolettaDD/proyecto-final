@@ -112,5 +112,88 @@
     "vacio": "We couldn't find equipment matching that search.",
     "verTodo": "See all",
     "error": "We couldn't load the inventory. Check your connection and try again."
+  },
+  "admin": {
+    "pestanas": {
+      "por_revisar": "To review",
+      "aprobadas": "Approved",
+      "historial": "History"
+    },
+    "pestanaConNumero": "{{nombre}} ({{count}})",
+    "etiquetaPestanas": "Filter requests",
+    "articulos_one": "{{count}} item",
+    "articulos_other": "{{count}} items",
+    "chocaCon": "Conflicts with {{codigo}}",
+    "aprobar": "Approve",
+    "aprobando": "Approving...",
+    "aprobada": "Request approved.",
+    "vacio": {
+      "por_revisar": "No requests to review.",
+      "aprobadas": "No approved requests.",
+      "historial": "No history yet."
+    },
+    "errorCarga": "We couldn't load the requests. Check your connection and try again.",
+    "retiroA": "Pickup {{hora}}",
+    "devolucionA": "Return {{hora}}",
+    "hoy": {
+      "atrasadas": "Overdue",
+      "retiros": "Today's pickups",
+      "devoluciones": "Today's returns",
+      "grupo": "{{nombre}} ({{count}})",
+      "vacio": "No pickups or returns today.",
+      "errorCarga": "We couldn't load today's list. Check your connection and try again."
+    },
+    "frases": {
+      "pending": "Review and approve or decline.",
+      "approved": "Ready to hand over.",
+      "declined": "Declined.",
+      "cancelled_student": "Cancelled by the student.",
+      "cancelled_admin": "Cancelled by staff.",
+      "not_picked_up": "Released: 30 min passed without pickup.",
+      "in_progress_hoy": "Due back today at {{hora}}.",
+      "in_progress": "Due back on {{dia}} at {{hora}}.",
+      "overdue": "Overdue by {{duracion}}. Registering the return blocks the account for 14 days.",
+      "completed": "Returned at {{hora}}.",
+      "completed_sinHora": "Returned."
+    },
+    "detalle": {
+      "titulo": "Request {{codigo}}",
+      "estudiante": "Student",
+      "fechaUso": "Usage dates",
+      "articulos": "Items ({{count}})",
+      "unidad": "Unit: {{unidad}}",
+      "cantidad": "Quantity: {{count}}",
+      "notaEstudiante": "Student's note",
+      "notaInterna": "Internal note",
+      "soloAdmins": "Staff only",
+      "ayudaNota": "Saved with the next action.",
+      "contador": "{{n}}/280",
+      "noExiste": "We couldn't find this request.",
+      "verSolicitudes": "See requests",
+      "conflicto": "Conflicts with {{codigo}}, sent earlier. The earlier one has priority.",
+      "verConflicto": "See {{codigo}}",
+      "hecho": "Done. The request is now {{estado}}."
+    },
+    "acciones": {
+      "aprobar": "Approve",
+      "rechazar": "Decline",
+      "retiro": "Register pickup",
+      "cancelar": "Cancel booking",
+      "devolucion": "Register return",
+      "guardando": "Saving..."
+    },
+    "confirmar": {
+      "rechazar": "Decline request {{codigo}}?",
+      "cancelar": "Cancel booking {{codigo}}?",
+      "devolucion": "This return is late. The account will be blocked for 14 days.",
+      "siRechazar": "Yes, decline",
+      "siCancelar": "Yes, cancel",
+      "siDevolucion": "Register and block",
+      "volver": "Go back"
+    },
+    "errores": {
+      "conflict": "Can't approve: it conflicts with {{codigo}}, which is already approved.",
+      "conflictSinCodigo": "Can't approve: a unit is unavailable (maintenance or out of service)."
+    }
   }
 }

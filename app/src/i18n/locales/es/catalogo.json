@@ -112,5 +112,88 @@
     "vacio": "No encontramos equipos con esa búsqueda.",
     "verTodo": "Ver todo",
     "error": "No pudimos cargar el inventario. Revisa tu conexión e inténtalo otra vez."
+  },
+  "admin": {
+    "pestanas": {
+      "por_revisar": "Por revisar",
+      "aprobadas": "Aprobadas",
+      "historial": "Historial"
+    },
+    "pestanaConNumero": "{{nombre}} ({{count}})",
+    "etiquetaPestanas": "Filtrar solicitudes",
+    "articulos_one": "{{count}} artículo",
+    "articulos_other": "{{count}} artículos",
+    "chocaCon": "Choca con {{codigo}}",
+    "aprobar": "Aprobar",
+    "aprobando": "Aprobando...",
+    "aprobada": "Solicitud aprobada.",
+    "vacio": {
+      "por_revisar": "No hay solicitudes por revisar.",
+      "aprobadas": "No hay solicitudes aprobadas.",
+      "historial": "Todavía no hay historial."
+    },
+    "errorCarga": "No pudimos cargar las solicitudes. Revisa tu conexión e inténtalo otra vez.",
+    "retiroA": "Retiro {{hora}}",
+    "devolucionA": "Devolución {{hora}}",
+    "hoy": {
+      "atrasadas": "Atrasadas",
+      "retiros": "Retiros de hoy",
+      "devoluciones": "Devoluciones de hoy",
+      "grupo": "{{nombre}} ({{count}})",
+      "vacio": "Hoy no hay retiros ni devoluciones.",
+      "errorCarga": "No pudimos cargar lo de hoy. Revisa tu conexión e inténtalo otra vez."
+    },
+    "frases": {
+      "pending": "Revisa y aprueba o rechaza.",
+      "approved": "Lista para entregar.",
+      "declined": "Rechazada.",
+      "cancelled_student": "Cancelada por el estudiante.",
+      "cancelled_admin": "Cancelada por administración.",
+      "not_picked_up": "Liberada: pasaron 30 min sin retiro.",
+      "in_progress_hoy": "Debe volver hoy a las {{hora}}.",
+      "in_progress": "Debe volver el {{dia}} a las {{hora}}.",
+      "overdue": "Atrasada {{duracion}}. Al registrar la devolución se bloquea la cuenta 14 días.",
+      "completed": "Devuelto a las {{hora}}.",
+      "completed_sinHora": "Devuelto."
+    },
+    "detalle": {
+      "titulo": "Solicitud {{codigo}}",
+      "estudiante": "Estudiante",
+      "fechaUso": "Fecha de uso",
+      "articulos": "Artículos ({{count}})",
+      "unidad": "Unidad: {{unidad}}",
+      "cantidad": "Cantidad: {{count}}",
+      "notaEstudiante": "Nota del estudiante",
+      "notaInterna": "Nota interna",
+      "soloAdmins": "Solo administradores",
+      "ayudaNota": "Se guarda junto con la próxima acción.",
+      "contador": "{{n}}/280",
+      "noExiste": "No encontramos esta solicitud.",
+      "verSolicitudes": "Ver solicitudes",
+      "conflicto": "Choca con {{codigo}}, enviada antes. Tiene prioridad la anterior.",
+      "verConflicto": "Ver {{codigo}}",
+      "hecho": "Listo. La solicitud quedó {{estado}}."
+    },
+    "acciones": {
+      "aprobar": "Aprobar",
+      "rechazar": "Rechazar",
+      "retiro": "Registrar retiro",
+      "cancelar": "Cancelar reserva",
+      "devolucion": "Registrar devolución",
+      "guardando": "Guardando..."
+    },
+    "confirmar": {
+      "rechazar": "¿Rechazar la solicitud {{codigo}}?",
+      "cancelar": "¿Cancelar la reserva {{codigo}}?",
+      "devolucion": "La devolución está atrasada. Se bloqueará la cuenta 14 días.",
+      "siRechazar": "Sí, rechazar",
+      "siCancelar": "Sí, cancelar",
+      "siDevolucion": "Registrar y bloquear",
+      "volver": "Volver"
+    },
+    "errores": {
+      "conflict": "No se puede aprobar: choca con {{codigo}}, que ya está aprobada.",
+      "conflictSinCodigo": "No se puede aprobar: una unidad no está disponible (mantenimiento o fuera de servicio)."
+    }
   }
 }

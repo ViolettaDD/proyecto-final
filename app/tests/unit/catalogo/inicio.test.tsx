@@ -10,6 +10,13 @@ vi.mock('../../../src/app/AuthProvider', () => ({
   useSession: () => ({ cargando: false, usuario: sesion.usuario, rol: 'student', estadoCuenta: 'active', simulada: true, cerrarSesion: async () => {} }),
 }))
 
+// Feriados fijos: sin esto la prueba depende de si hay Supabase configurado y de cuándo llega la respuesta.
+const feriadosFijos = vi.hoisted(() => new Map([['2026-12-25', { es: 'Navidad', en: 'Christmas' }]]))
+vi.mock('../../../src/features/reservas/feriados', async (original) => ({
+  ...(await original<typeof import('../../../src/features/reservas/feriados')>()),
+  useFeriados: () => feriadosFijos,
+}))
+
 const { PaginaInicio } = await import('../../../src/features/catalogo/PaginaInicio')
 
 function Ubicacion() {
@@ -86,7 +93,8 @@ describe('Inicio del estudiante (CA-1 a CA-5)', () => {
   it('calendario: se elige retiro y luego devolución, también en otro mes y sin tope de 30 días', async () => {
     const usuario = userEvent.setup()
     montar()
-    await usuario.click(screen.getByRole('button', { name: /Selecciona la fecha/ }))
+        await usuario.click(screen.getByRole('button', { name: /Selecciona la fecha/ }))
+    await screen.findByRole('button', { name: /feriado: Navidad/ }) // espera los feriados: al llegar, el selector se reinicia
     await usuario.click(screen.getByRole('button', { name: 'jueves 10 de diciembre de 2026' }))
     expect(screen.getByText('Elige el día de devolución')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'miércoles 9 de diciembre de 2026' })).toBeDisabled() // antes del retiro
