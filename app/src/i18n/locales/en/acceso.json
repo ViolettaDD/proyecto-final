@@ -110,6 +110,7 @@
     "ayuda": "At least {{minimo}} characters.",
     "guardar": "Save password",
     "guardando": "Saving...",
-    "cambiar": "Change password"
+    "cambiar": "Change password",
+    "otraCuenta": "Use another account"
   }
 }

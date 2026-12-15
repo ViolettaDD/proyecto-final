@@ -9,7 +9,9 @@ import { PaginaClave, type ClienteAuthClave } from '../../../src/features/acceso
 
 let sesion: Partial<Sesion> = {}
 vi.mock('../../../src/app/AuthProvider', () => ({ useSession: () => sesion }))
+const cerrarSesion = vi.fn(async () => {})
 const conSesion = (necesitaClave: boolean): Partial<Sesion> => ({
+  cerrarSesion,
   cargando: false,
   usuario: { id: 'u1' } as User,
   rol: 'student',
@@ -44,6 +46,13 @@ afterEach(async () => {
 })
 
 describe('Crear contraseña (spec 01 §4, CA-16 a CA-18)', () => {
+  it('primera vez: "Usar otra cuenta" cierra la sesión (no hay menú para salir)', async () => {
+    sesion = conSesion(true)
+    render(arbol(authFalso()))
+    await userEvent.click(screen.getByRole('button', { name: 'Usar otra cuenta' }))
+    expect(cerrarSesion).toHaveBeenCalledOnce()
+  })
+
   it('sin sesión → /acceso', () => {
     sesion = { cargando: false, usuario: null, rol: null, necesitaClave: false }
     render(arbol(authFalso()))

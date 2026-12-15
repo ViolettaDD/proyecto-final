@@ -110,6 +110,7 @@
     "ayuda": "Mínimo {{minimo}} caracteres.",
     "guardar": "Guardar contraseña",
     "guardando": "Guardando...",
-    "cambiar": "Cambiar contraseña"
+    "cambiar": "Cambiar contraseña",
+    "otraCuenta": "Usar otra cuenta"
   }
 }

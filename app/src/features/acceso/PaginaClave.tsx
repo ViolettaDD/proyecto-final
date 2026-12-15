@@ -27,7 +27,7 @@ const CLAVE_ERROR: Record<ErrorClaveNueva, string> = {
 
 export function PaginaClave({ auth = supabase.auth }: { auth?: ClienteAuthClave }) {
   const { t } = useTranslation('acceso')
-  const { cargando: cargandoSesion, usuario, rol, necesitaClave } = useSession()
+  const { cargando: cargandoSesion, usuario, rol, necesitaClave, cerrarSesion } = useSession()
   const ubicacion = useLocation()
   const [clave, setClave] = useState('')
   const [repetida, setRepetida] = useState('')
@@ -99,6 +99,12 @@ export function PaginaClave({ auth = supabase.auth }: { auth?: ClienteAuthClave 
           <p className={estilos.error} role="alert">
             {errorGeneral}
           </p>
+        )}
+        {/* Sin contraseña no hay menú: esta es la única forma de salir o cambiar de cuenta. */}
+        {necesitaClave && (
+          <Boton variante="texto" ancho disabled={guardando} onClick={() => void cerrarSesion()}>
+            {t('clave.otraCuenta')}
+          </Boton>
         )}
       </form>
     </section>
