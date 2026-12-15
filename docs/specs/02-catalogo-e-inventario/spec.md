@@ -93,9 +93,9 @@ Contratos completos en [docs/arquitectura.md](../../arquitectura.md#carril-b-cat
 | demás tablas del catálogo | sin cambio | — | — | — |
 
 **Semilla** `supabase/seeds/02_catalogo.sql` (idempotente):
-- Agrega, por `slug`, tres espacios de ejemplo del PRD (D-04): "Estudio de TV", "Estudio Podcast" y "Sala H104". Son kits con `kind = 'space'`, publicados, sin piezas (por eso salen libres en `v_kits`) y con `capacity = null` [PROVISIONAL: capacidad por confirmar con el cliente].
+- No trae datos: el catálogo completo del cliente se carga con el procedimiento de `supabase/README.md` (DE-20). La semilla solo marca, por nombre, los 4 espacios reales como `kind = 'space'`: "Estudio de TV", "Estudio Podcast", "H104" y "Sala de sonido". No tienen capacidad [PROVISIONAL: capacidad por confirmar con el cliente].
 - Los "KIT GODOX foto estudio" son kits de luces y no se marcan como espacios.
-- No agrega computadoras. Solo marca `after_hours_allowed` en los equipos "Editora…" o "computadora…" (P-34), y hoy no hay ninguno. RN-16 queda cubierta en `is_schedule_allowed` (SQL) y en las pruebas unitarias de `horario.ts` (`tests/unit/catalogo/utilidades.test.ts`).
+- Marca `after_hours_allowed` en las computadoras, que en el catálogo del cliente se llaman "Editora…" (P-34). RN-16 queda cubierta en `is_schedule_allowed` (SQL) y en las pruebas unitarias de `horario.ts` (`tests/unit/catalogo/utilidades.test.ts`).
 
 ## 6. Pantallas (DESIGN.md)
 | Pantalla | Sección de DESIGN.md | Ruta | Rol |
@@ -144,7 +144,7 @@ Cada pantalla tiene sus estados cargando, vacío, error y éxito (`EstadosPantal
 
 ## 9. Preguntas antes de aprobar
 - Ninguna abierta. Lo que respondió la dueña del carril el 1 dic 2026:
-  - Se agregan tres espacios de ejemplo con la capacidad por confirmar.
+  - Los espacios son los 4 reales del catálogo del cliente, marcados por nombre, con la capacidad por confirmar (DE-20; antes eran tres de ejemplo).
   - El estudiante ve solo lo publicado (`published_on_web`), con máximo 2 fotos y la principal primero.
   - Los "KIT GODOX foto estudio" no son espacios.
   - `assets.status` pasa al enum `unit_status`, y la política de admin es híbrida.

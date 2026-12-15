@@ -106,7 +106,7 @@ Edge Functions (`supabase/functions/`): `crear-estudiante` (admin da de alta un 
 Spec: [docs/specs/02-catalogo-e-inventario/spec.md](specs/02-catalogo-e-inventario/spec.md). Migraciones `20261201120000`–`20261201120300` (`*_catalogo_*`) y semilla `supabase/seeds/02_catalogo.sql`.
 
 Tablas propias: las que ya existen, `categories`, `products`, `assets` (unidades numeradas, RN-12), `stock_items` (sin número, por cantidad), `kits`, `kit_items` y `product_images` (máx. 2 fotos visibles, RN-26).
-- **Espacios:** no hay tabla nueva. Un espacio es un kit con `kits.kind = 'space'` (`'kit' | 'space'`, default `'kit'`) y `kits.capacity integer null`. Para C, **un espacio se reserva como un kit** (`reservation_items.kit_id`). Semilla: "Estudio de TV", "Estudio Podcast" y "Sala H104", sin piezas y con la capacidad por confirmar [PROVISIONAL].
+- **Espacios:** no hay tabla nueva. Un espacio es un kit con `kits.kind = 'space'` (`'kit' | 'space'`, default `'kit'`) y `kits.capacity integer null`. Para C, **un espacio se reserva como un kit** (`reservation_items.kit_id`). Espacios reales del catálogo del cliente, marcados por nombre en la semilla: "Estudio de TV", "Estudio Podcast", "H104" y "Sala de sonido", con la capacidad por confirmar [PROVISIONAL] (DE-20).
 - **Computadoras (RN-16):** `products.after_hours_allowed boolean not null default false`. Hoy ninguna en la base.
 - **Estado de unidad:** `assets.status` es el enum `public.unit_status` (`available | occupied | maintenance | damaged | lost`), default `available`.
 - **Visibilidad para el estudiante:** solo lo `published_on_web`, y nunca unidades `damaged` o `lost` (RN-24, RN-38).

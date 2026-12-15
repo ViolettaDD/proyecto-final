@@ -27,6 +27,27 @@ Esquema, semillas y Edge Functions del proyecto **alojado**. No usamos base loca
 | `20261130000000_catalogo_baseline_esquema_existente.sql` | **Borrador, NO aplicar**: las tablas ya existen. Marcar como aplicada con `npx supabase migration repair --status applied 20261130000000` y completar con las consultas de `docs/specs/00-modelo-datos/README.md`. |
 | `20261130000100_base_shared_enums.sql` | Pendiente de aplicar por la dueña del proyecto. Idempotente. |
 
+## Cargar el catálogo completo
+
+El catálogo completo del cliente (el `catalogo.sql` del profesor, con fotos) vive solo en `docs/fuentes/`, que está en `.gitignore`: son datos del cliente y **nunca se suben** (DE-20).
+
+**No se corre tal cual.** Ese script empieza con `drop table … cascade` y vuelve a crear las tablas. El `cascade` borra todo lo que depende de ellas: las vistas `v_catalogo` y `v_kits`, las políticas de RLS, las columnas que agregó B (`kits.kind`, `kits.capacity`, `products.after_hours_allowed`, `assets.status` como `unit_status`) y lo que C cuelga del catálogo. La app deja de funcionar.
+
+Procedimiento seguro (lo hace la dueña del proyecto, avisando en el grupo, en una sola transacción):
+1. Confirmar que las migraciones de B y C están aplicadas (por ejemplo, que existen `kits.kind` y `reservation_items`). Si no, no seguir.
+2. **Vaciar** sin borrar tablas: un solo `truncate … restart identity`, **sin** `cascade`, nombrando cada tabla. Hay que nombrar todas las que apuntan al catálogo, o el `truncate` falla:
+   - del catálogo (B): `categories`, `products`, `assets`, `stock_items`, `kits`, `kit_items` y `product_images`;
+   - de reservas (C): `reservations`, `reservation_items`, `reservation_events`, `reservation_admin_notes` y `carts`. Solo deben tener datos de prueba (apuntan a ids del catálogo viejo). Avisar a la dueña de C antes de vaciarlas.
+
+   Nunca `drop`.
+3. **Llenar** con los mismos `insert` del script del profesor, sin sus `create table` ni `drop`. `assets.status` no viene en los datos y toma su valor por defecto, `available`.
+4. **Secuencias:** como los `insert` traen el `id`, después de llenar hay que adelantar la secuencia de cada tabla con `id` automático: `select setval(pg_get_serial_sequence('public.<tabla>', 'id'), coalesce((select max(id) from public.<tabla>), 0) + 1, false);`. Si no, la próxima alta desde la página choca con un `id` repetido.
+5. **Fotos:** subir las fotos al bucket `catalogo` de Storage y cambiar en las URLs de `product_images` la dirección de ejemplo por la del proyecto.
+6. Correr [seeds/02_catalogo.sql](seeds/02_catalogo.sql), que marca los espacios y las computadoras.
+7. Revisar los conteos (productos, unidades, kits, espacios y computadoras) antes del `commit`, y que los 4 espacios estén publicados (`published_on_web`); si no, no salen en Explorar.
+
+Los datos que quedan por completar después de la carga están en la [deuda técnica](../docs/deuda-tecnica.md) (carril B).
+
 ## Comandos para la dueña del proyecto (con CLI enlazada)
 
 ```bash
