@@ -86,7 +86,8 @@ describe('Inicio del estudiante (CA-1 a CA-5)', () => {
   it('calendario: se elige retiro y luego devolución, también en otro mes y sin tope de 30 días', async () => {
     const usuario = userEvent.setup()
     montar()
-    await usuario.click(screen.getByRole('button', { name: /Selecciona la fecha/ }))
+        await usuario.click(screen.getByRole('button', { name: /Selecciona la fecha/ }))
+    await screen.findByRole('button', { name: /feriado: Navidad/ }) // espera los feriados: al llegar, el selector se reinicia
     await usuario.click(screen.getByRole('button', { name: 'jueves 10 de diciembre de 2026' }))
     expect(screen.getByText('Elige el día de devolución')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'miércoles 9 de diciembre de 2026' })).toBeDisabled() // antes del retiro

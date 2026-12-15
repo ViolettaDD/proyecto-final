@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
@@ -29,10 +29,18 @@ const montar = () =>
   )
 
 describe('Solicitudes del administrador (spec 02b CA-1 a CA-3)', () => {
-  beforeEach(() => {
+    beforeEach(() => {
+    // Reloj fijo: los datos de prueba son del 9 dic; sin esto, después de esa fecha salen como vencidos.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-01T15:00:00Z'))
     api.listarSolicitudes.mockReset().mockResolvedValue(datos())
     api.cambiarEstado.mockReset().mockResolvedValue(undefined)
   })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+  
 
   it('pestañas con su número; Por revisar primero, la más antigua arriba', async () => {
     montar()
