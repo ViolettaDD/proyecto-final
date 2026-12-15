@@ -24,7 +24,7 @@ Esquema, semillas y Edge Functions del proyecto **alojado**. No usamos base loca
 
 | Migración | Estado |
 |---|---|
-| `20261130000000_catalogo_baseline_esquema_existente.sql` | **Borrador, NO aplicar**: las tablas ya existen. Marcar como aplicada con `npx supabase migration repair --status applied 20261130000000` y completar con las consultas de `specs/00-modelo-datos/README.md`. |
+| `20261130000000_catalogo_baseline_esquema_existente.sql` | **Borrador, NO aplicar**: las tablas ya existen. Marcar como aplicada con `npx supabase migration repair --status applied 20261130000000` y completar con las consultas de `docs/specs/00-modelo-datos/README.md`. |
 | `20261130000100_base_shared_enums.sql` | Pendiente de aplicar por la dueña del proyecto. Idempotente. |
 
 ## Comandos para la dueña del proyecto (con CLI enlazada)

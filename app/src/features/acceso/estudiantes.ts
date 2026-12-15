@@ -1,4 +1,4 @@
-// Datos de la pantalla Estudiantes (admin). Contrato: specs/01-acceso-y-cuentas/contrato.md.
+// Datos de la pantalla Estudiantes (admin). Contrato: docs/specs/01-acceso-y-cuentas/contrato.md.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { EstadoCuenta } from '../../lib/estados'
 import { supabase } from '../../lib/supabase'

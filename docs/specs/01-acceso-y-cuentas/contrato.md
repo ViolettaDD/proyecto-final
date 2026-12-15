@@ -2,7 +2,7 @@
 
 > Estado: **Borrador**. SQL **sin aplicar**: [borradores/01_acceso_contrato.sql](borradores/01_acceso_contrato.sql).
 > Convención (DE-14): todo en inglés y valores de los enums compartidos (`user_role`, `account_status`).
-> **Cambio respecto a [docs/arquitectura.md](../../docs/arquitectura.md):** `can_request(p_profile_id)` se reemplaza por **`is_blocked(p_user_id)`**, con la lógica invertida.
+> **Cambio respecto a [docs/arquitectura.md](../../arquitectura.md):** `can_request(p_profile_id)` se reemplaza por **`is_blocked(p_user_id)`**, con la lógica invertida.
 
 ## 1. Tablas
 

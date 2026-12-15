@@ -48,3 +48,40 @@ Le pedimos a Claude que revisara el PRD como si fuera alguien muy escéptico y l
 17. Agregamos la sección de cómo usamos la IA y las preguntas P-42 (manual de marca) y P-43 (modo oscuro).
 
 18. Pasamos nuestro layout de pantallas al brand board y al DESIGN.md. Con eso el estado "Pendiente" pasó a llamarse "En espera", como en las pantallas, y los estados de las unidades se muestran como Disponible (#16803D), Ocupado (#C41B1E) y Mantenimiento (#757575). Al revisar el contraste vimos que el texto blanco sobre el rojo del logo (#ED1C24) da 4.38:1, así que los botones usan #C41B1E. El corazón de favoritos y la campana no estaban en el PRD, así que agregamos P-44.
+
+
+## Avance 2 y visita del 2 dic
+
+Esta sección explica qué cambió para la versión 0.4 del PRD (entrega del 2 dic). Sale de dos fuentes: el feedback del profesor sobre el avance 2 y nuestras notas de la presentación al cliente del 2 de diciembre ([visitas/2026-12-02.md](../visitas/2026-12-02.md)). No agregamos nada que el cliente no haya dicho: lo que no entendimos quedó como pregunta.
+
+### Lo que dijo el profesor y qué hicimos
+
+19. El contenido le pareció de muy buen nivel: el PRD v0.3 es honesto con las fuentes (citamos las notas tal cual cuando no las entendemos, como en D-36, señalamos la contradicción del presupuesto de 150 frente a 1,50 y convertimos cada duda en una pregunta con su supuesto), el alcance de 30 puntos está priorizado y P-28 le lleva esa decisión al cliente, el brand board está completo y el DESIGN.md lo traduce bien, incluido el cambio de #ED1C24 a #C41B1E por contraste. No cambiamos nada de eso.
+
+20. El problema estaba en el repositorio: la versión final vivía en la carpeta `avance1/` y en la raíz quedaba el PRD v0.2 sin la sección de IA. Hoy no hay carpeta `avance1/` ni copias viejas (lo revisamos con `git ls-files` el 2 dic). El PRD vive solo en [docs/prd/prd.md](prd.md) y tiene la sección 10, "Cómo usamos la IA".
+
+21. El DESIGN.md y el brand board no estaban donde los pide la entrega. Hoy el [DESIGN.md](../../DESIGN.md) está en la raíz, que es donde lo lee el agente, y el [brand board](../diseno/brand-board.html) y las pantallas están en `docs/diseno/`.
+
+22. El README tenía "[Nombre Apellido]" en lugar de nuestros nombres. Ya tiene los nombres de las tres integrantes, y ahora también cómo ejecutar la página, la URL pública (todavía no hay) y los enlaces a todo lo que pide la entrega.
+
+23. Además ordenamos el repositorio con la estructura que pide la entrega: las specs pasaron de la raíz del repositorio a [docs/specs/](../specs/), y agregamos el [backlog](../backlog/README.md) (historias por épica con su estado y criterios DADO / CUANDO / ENTONCES), la [deuda técnica](../deuda-tecnica.md) y las [notas de visitas](../visitas/). Así se puede seguir el camino PRD → historia → spec → pantalla.
+
+### Lo que cambió en el PRD por la presentación del 2 dic
+
+24. Versión y fuentes (encabezado). Pasamos a la versión 0.4 y sumamos nuestras notas del 2 de diciembre a las fuentes. Cuando dos fuentes chocan, ahora manda lo más reciente del cliente: primero el 2 de diciembre y después el 11 de noviembre. En la sección 6 agregamos las decisiones D-41 a D-47.
+
+25. Cancelar (alcance 15, RN-39 nueva, D-41, D-44, P-46 nueva). El cliente pidió que el motivo al cancelar sea opcional y que cancelar sea más simple. Hoy la página pide un motivo obligatorio, que agregamos nosotras (spec 03, CA-6b). Agregamos RN-39 y, como no dijo qué paso sobra, la pregunta P-46. Mientras tanto: sin motivo obligatorio y con una sola confirmación.
+
+26. Datos del estudiante al darlo de alta (alcance 3, RN-40 nueva, D-42, P-45 nueva, P-16). La nota dice "Agregar en alto: correo, nombre, semestre, telefono y carrera". La citamos tal cual en D-42; "en alto" quiere decir "en el alta" (lo confirmó el equipo, que tomó la nota), así que son los datos del formulario de alta. Qué datos son obligatorios lo preguntamos en P-45. Con esto P-16 queda resuelta en parte: el semestre lo registra el administrador; de las materias no se habló.
+
+27. Kits (alcance 8, D-43, P-18). El cliente pidió que el administrador pueda modificar, agregar y eliminar los elementos de los kits. Lo sumamos al alcance 8 y P-18 queda resuelta en parte: falta saber si un kit se reserva entero o por partes.
+
+28. El administrador cambia carritos y reservas (alcance 13, RN-21, D-45). Ya estaba en RN-21 y D-29; el cliente lo volvió a pedir y aclaró que es agregar, cambiar o quitar elementos. Lo escribimos así en RN-21 y en el alcance 13.
+
+29. Reportes (alcance 26, sección 3, D-46, P-47 nueva). El cliente pidió implementar los reportes. Estaban en "si nos da el tiempo"; los pasamos a "después" y lo preguntamos en P-47. Qué tiene cada reporte sigue en P-23.
+
+30. Inventario desde la página (alcance 18, D-47). El cliente pidió entrar directo al inventario para añadir o eliminar productos desde la página, en vez de hacerlo en la base de datos. El alcance 18 ya lo decía; agregamos "desde la página, sin entrar a la base de datos".
+
+31. P-28 sigue abierta. El 2 de diciembre le mostramos lo que ya funcionaba, pero en nuestras notas no quedó una respuesta a qué tiene que funcionar sí o sí. Tampoco quedaron respuestas a las demás preguntas abiertas.
+
+32. Secciones 8, 9 y 10. Las épicas E1 a E4 suman lo nuevo y enlazan al backlog; la sección 9 dice que el 2 de diciembre le mostramos al cliente lo que ya funcionaba; la sección 10 dice cómo usamos la IA para esta versión.

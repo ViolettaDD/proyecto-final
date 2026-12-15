@@ -5,6 +5,7 @@
 
 - **Carril / dueña:** A / Emilse Simbaña
 - **Rama:** `feat/acceso-spec` (spec); implementación en `feat/acceso-<tarea>`.
+- **Historias del backlog:** [E1](../../backlog/E1-acceso-y-cuentas.md): H-E1-01 a H-E1-06 (H-E1-07 todavía no tiene spec), [H-E4-06](../../backlog/E4-trabajo-del-administrador.md#h-e4-06-bloqueo-automático-por-atraso-o-daño) (bloqueo), [H-E5-01](../../backlog/E5-avisos-y-experiencia.md#h-e5-01-correos-de-cada-paso) y [H-E5-02](../../backlog/E5-avisos-y-experiencia.md#h-e5-02-recordatorios) (correos), [H-E5-04](../../backlog/E5-avisos-y-experiencia.md#h-e5-04-español-e-inglés) (idioma). Trazabilidad en el [backlog](../../backlog/README.md).
 
 ## 1. Objetivo
 Que solo los estudiantes y administradores que el administrador dio de alta entren con su correo institucional, que la sesión no se reinicie sola, que el administrador maneje cuentas (alta, baja, bloqueo con fecha) y que salgan los correos de RN-27 a RN-32. Sin registro propio ni Google (RN-02, RN-03).
@@ -131,7 +132,7 @@ Cargando, vacío y error siguen DESIGN.md §7. Los textos van en `locales/{es,en
 - `crear-estudiante` con "Verify JWT" encendido y el chequeo de admin dentro.
 
 ## 12. Despliegue sin CLI (lo hace la **dueña del proyecto**, o tú si te invita con rol Developer o superior)
-Instrucciones paso a paso en `specs/01-acceso-y-cuentas/despliegue.md` (tarea T9):
+Instrucciones paso a paso en `docs/specs/01-acceso-y-cuentas/despliegue.md` (tarea T9):
 1. **SQL Editor:** enums compartidos → `01_acceso_contrato.sql` → `02_backfill_usuarios_existentes.sql`.
 2. **Authentication:** registro apagado, plantilla "Magic Link" con `{{ .Token }}`, SMTP propio y límites, Site URL y Redirect URLs.
 3. **Edge Functions > Deploy a new function > Via Editor:** nombre `crear-estudiante`, pegar `supabase/functions/crear-estudiante/index.ts`, Verify JWT encendido. **Secrets:** `ALLOWED_DOMAINS`.

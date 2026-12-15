@@ -8,7 +8,7 @@
 
 **Tech Stack:** React 19, react-router 8, supabase-js 2, i18next, Vitest + Testing Library.
 
-**Spec:** [specs/02-catalogo-e-inventario/spec-solicitudes-hoy.md](../../../specs/02-catalogo-e-inventario/spec-solicitudes-hoy.md)
+**Spec:** [specs/02-catalogo-e-inventario/spec-solicitudes-hoy.md](../../specs/02-catalogo-e-inventario/spec-solicitudes-hoy.md)
 
 ## Global Constraints
 - Solo se tocan `app/src/features/catalogo/`, `locales/{es,en}/catalogo.json`, `tests/unit/catalogo/` y los docs del carril B. Nada de `features/acceso`, `features/reservas`, `app/src/app/`, migraciones ni `database.ts`.

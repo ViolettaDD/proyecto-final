@@ -53,7 +53,7 @@ const esEstadoCuenta = (v: unknown): v is EstadoCuenta =>
   typeof v === 'string' && (ESTADOS_CUENTA as readonly string[]).includes(v)
 const texto = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null)
 
-/** Fila de `profiles` (carril A, specs/01-acceso-y-cuentas/contrato.md). */
+/** Fila de `profiles` (carril A, docs/specs/01-acceso-y-cuentas/contrato.md). */
 export interface FilaPerfil {
   email?: unknown
   full_name?: unknown

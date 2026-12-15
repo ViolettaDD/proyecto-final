@@ -4,6 +4,7 @@
 
 - **Carril / dueña:** B / Violetta Delle-Donne (también dueña del proyecto Supabase alojado)
 - **Ramas:** `feat/catalogo-spec` (esta spec) → `feat/catalogo-explorar-por-fecha` (base + pantallas del estudiante) → `feat/catalogo-inventario` (inventario admin)
+- **Historias del backlog:** [E2](../../backlog/E2-catalogo-e-inventario.md): H-E2-01 a H-E2-05, H-E2-07 y H-E2-10 (H-E2-06, H-E2-08 y H-E2-09 están fuera de alcance, §8); segunda tarea: [H-E4-01](../../backlog/E4-trabajo-del-administrador.md#h-e4-01-aprobar-o-rechazar-solicitudes), [H-E4-04](../../backlog/E4-trabajo-del-administrador.md#h-e4-04-registrar-retiros-y-devoluciones) y [H-E4-05](../../backlog/E4-trabajo-del-administrador.md#h-e4-05-panel-del-día) (pantallas Solicitudes y Hoy); [H-E5-04](../../backlog/E5-avisos-y-experiencia.md#h-e5-04-español-e-inglés) y [H-E5-05](../../backlog/E5-avisos-y-experiencia.md#h-e5-05-que-funcione-bien-en-el-celular). Trazabilidad en el [backlog](../../backlog/README.md).
 
 ## 1. Objetivo
 Que el estudiante elija primero la fecha, vea qué equipos, kits y espacios hay, abra un artículo, elija una unidad (o una cantidad) y lo mande al carrito. Que el administrador vea su inventario con contadores y cambie el estado de cada unidad. Es el tramo de punta a punta que se presenta el 2 de diciembre. Alcance del PRD: 4, 5, 6, 7, 8 (solo mostrar), 18 (solo contador y estado de unidades), 19 y 21 (horario fijo provisional).
@@ -65,7 +66,7 @@ Que el estudiante elija primero la fecha, vea qué equipos, kits y espacios hay,
 - **CA-21 (360 px).** A 360 px no hay scroll horizontal. Todo lo táctil mide al menos 48 px, el foco es visible y las fotos tienen `alt` con el nombre ("Cámara Sony FX6, unidad 1" en los cuadros).
 
 ## 5. Datos: tablas, funciones y RLS
-Contratos completos en [docs/arquitectura.md](../../docs/arquitectura.md#carril-b-catálogo-e-inventario).
+Contratos completos en [docs/arquitectura.md](../../arquitectura.md#carril-b-catálogo-e-inventario).
 
 **Cambios de esquema (migraciones nuevas, en orden):**
 1. `…_catalogo_assets_update_admin_only.sql`: se borra la política "usuarios autenticados editan" y se crea `assets_update_admin`, que deja hacer UPDATE si `coalesce(public.is_admin(), false) or coalesce(app_metadata.role = 'admin', false)` [PROVISIONAL PR-04]. **Ojo:** dependemos de `is_admin()`, que el carril A aplicó directo en la base alojada **sin migración en el repo**. En una base nueva esta migración falla hasta que A suba la suya. La rama de `app_metadata` se quita cuando eso pase.

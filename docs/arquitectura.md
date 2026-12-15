@@ -1,6 +1,6 @@
 # Arquitectura (BORRADOR)
 
-> Estado: **borrador del 30 nov 2026**. Los contratos de cada carril los confirma su dueña en su spec (`specs/0N-*/spec.md`). Cuando una spec cambie un contrato, se actualiza aquí en el mismo PR.
+> Estado: **borrador del 30 nov 2026**. Los contratos de cada carril los confirma su dueña en su spec (`docs/specs/0N-*/spec.md`). Cuando una spec cambie un contrato, se actualiza aquí en el mismo PR.
 
 ## Capas
 
@@ -36,8 +36,8 @@ Reglas de capa:
 AGENTS.md  CLAUDE.md  render.yaml  .env.example
 .claude/        settings.json, skills/, agents/, scripts/hooks/
 .github/        workflows/ci.yml, pull_request_template.md
-docs/           prd/, diseno/, esquema-inicial/, arquitectura.md, decisiones.md, reparto.md
-specs/          _plantilla/, 00-modelo-datos/, 01-acceso-y-cuentas/, 02-catalogo-e-inventario/, 03-reservas/
+docs/           prd/, backlog/, diseno/, visitas/, esquema-inicial/, arquitectura.md, decisiones.md, reparto.md, deuda-tecnica.md (fuentes/ está ignorada)
+docs/specs/     _plantilla/, 00-modelo-datos/, 01-acceso-y-cuentas/, 02-catalogo-e-inventario/, 03-reservas/
 scripts/        crear-usuarios-demo.mjs (Node, service_role desde scripts/.env.local)
 supabase/       config.jsonc, migrations/, seeds/, functions/
 app/
@@ -82,7 +82,7 @@ Espejo en TypeScript: `app/src/lib/estados.ts` (con transiciones como datos). Si
 ## Contratos por carril (BORRADOR)
 
 ### Carril A. Acceso, cuentas y correos
-> Spec aprobada el 1 dic: [specs/01-acceso-y-cuentas](../specs/01-acceso-y-cuentas/spec.md). Detalle y SQL en su [contrato.md](../specs/01-acceso-y-cuentas/contrato.md).
+> Spec aprobada el 1 dic: [docs/specs/01-acceso-y-cuentas](specs/01-acceso-y-cuentas/spec.md). Detalle y SQL en su [contrato.md](specs/01-acceso-y-cuentas/contrato.md).
 
 Tablas propias:
 | Tabla | Columnas clave | RLS |
@@ -103,7 +103,7 @@ Funciones expuestas:
 Edge Functions (`supabase/functions/`): `crear-estudiante` (admin da de alta un correo; implementada), `enviar-correo` (después; la dispara un webhook de base sobre `reservations`, `{ type, table, record, old_record }`). `enviar-enlace-acceso` se descartó: el login llama `signInWithOtp({ shouldCreateUser: false })` directo. pg_cron: recordatorios (PR-09) y fin de bloqueos vencidos (después).
 
 ### Carril B. Catálogo e inventario
-Spec: [specs/02-catalogo-e-inventario/spec.md](../specs/02-catalogo-e-inventario/spec.md). Migraciones `20261201120000`–`20261201120300` (`*_catalogo_*`) y semilla `supabase/seeds/02_catalogo.sql`.
+Spec: [docs/specs/02-catalogo-e-inventario/spec.md](specs/02-catalogo-e-inventario/spec.md). Migraciones `20261201120000`–`20261201120300` (`*_catalogo_*`) y semilla `supabase/seeds/02_catalogo.sql`.
 
 Tablas propias: las que ya existen, `categories`, `products`, `assets` (unidades numeradas, RN-12), `stock_items` (sin número, por cantidad), `kits`, `kit_items` y `product_images` (máx. 2 fotos visibles, RN-26).
 - **Espacios:** no hay tabla nueva. Un espacio es un kit con `kits.kind = 'space'` (`'kit' | 'space'`, default `'kit'`) y `kits.capacity integer null`. Para C, **un espacio se reserva como un kit** (`reservation_items.kit_id`). Semilla: "Estudio de TV", "Estudio Podcast" y "Sala H104", sin piezas y con la capacidad por confirmar [PROVISIONAL].
@@ -135,7 +135,7 @@ Funciones/vistas expuestas (todas `security invoker`, con execute y select para 
 Pantallas admin de la 2.ª tarea (en `features/catalogo/`): **Solicitudes** y **Hoy**, que **consumen** `v_admin_requests`, `v_today_reservations` y `change_request_status` de C.
 
 ### Carril C. Reservas
-Spec: [specs/03-reservas/spec.md](../specs/03-reservas/spec.md). Migraciones `20261202090000`–`20261202090300` (`*_reservas_*`), **sin aplicar** en la base alojada.
+Spec: [docs/specs/03-reservas/spec.md](specs/03-reservas/spec.md). Migraciones `20261202090000`–`20261202090300` (`*_reservas_*`), **sin aplicar** en la base alojada.
 
 Tablas: `reservations`, `reservation_items`, `reservation_admin_notes` (nota interna, solo admin), `reservation_events`, `carts`, `reservation_settings` (`preparation_minutes`, `cancel_min_minutes`, `pickup_tolerance_minutes`). El cliente no escribe en ellas, salvo `carts` y, el admin, `reservation_settings`.
 

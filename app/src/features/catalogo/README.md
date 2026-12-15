@@ -1,6 +1,6 @@
 # features/catalogo — Catálogo e inventario (carril B)
 
-**Dueña:** ver [docs/reparto.md](../../../../docs/reparto.md). **Spec:** [specs/02-catalogo-e-inventario](../../../../specs/02-catalogo-e-inventario/) (sin spec aprobada no se programa).
+**Dueña:** ver [docs/reparto.md](../../../../docs/reparto.md). **Spec:** [docs/specs/02-catalogo-e-inventario](../../../../docs/specs/02-catalogo-e-inventario/) (sin spec aprobada no se programa).
 
 ## Qué es de este carril (solo la dueña lo edita)
 - Todo dentro de `app/src/features/catalogo/`.

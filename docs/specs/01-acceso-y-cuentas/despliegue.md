@@ -17,7 +17,7 @@
 ## 1. SQL Editor (Supabase → SQL Editor → New query)
 Pegar **cada archivo completo** en una consulta nueva y apretar **Run**, en este orden:
 1. `supabase/migrations/20261130000100_base_shared_enums.sql`. Se puede correr de nuevo sin problema; si ya estaba, no cambia nada.
-2. `specs/01-acceso-y-cuentas/borradores/01_acceso_contrato.sql`. Si dice "Falta aplicar primero … enums", volver al paso 1.
+2. `docs/specs/01-acceso-y-cuentas/borradores/01_acceso_contrato.sql`. Si dice "Falta aplicar primero … enums", volver al paso 1.
 
 **Verificación** (nueva consulta):
 ```sql
@@ -31,7 +31,7 @@ Todo tiene que salir `true`.
 
 ## 2. Usuarios demo y backfill
 1. En la computadora de quien tenga `scripts/.env.local` (con `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`; nunca se sube al repo): `node scripts/crear-usuarios-demo.mjs`. Crea `demo.admin@usfq.edu.ec` con `app_metadata.role = admin` y dos estudiantes.
-2. En el SQL Editor: pegar y correr `specs/01-acceso-y-cuentas/borradores/02_backfill_usuarios_existentes.sql`. La tabla del final tiene que mostrar el mismo valor en `espejo` y en `rol_jwt`.
+2. En el SQL Editor: pegar y correr `docs/specs/01-acceso-y-cuentas/borradores/02_backfill_usuarios_existentes.sql`. La tabla del final tiene que mostrar el mismo valor en `espejo` y en `rol_jwt`.
 
 ## 3. Authentication
 1. **Sign In / Providers**:

@@ -1,8 +1,8 @@
-// Edge Function crear-estudiante (carril A, specs/01-acceso-y-cuentas/spec.md §5).
+// Edge Function crear-estudiante (carril A, docs/specs/01-acceso-y-cuentas/spec.md §5).
 // Un administrador da de alta un correo institucional (RN-02, D-03). Es la ÚNICA forma de crear cuentas.
 //
 // Un solo archivo para pegarlo en Supabase > Edge Functions > Deploy a new function > Via Editor
-// (ver specs/01-acceso-y-cuentas/despliegue.md). "Verify JWT" ENCENDIDO.
+// (ver docs/specs/01-acceso-y-cuentas/despliegue.md). "Verify JWT" ENCENDIDO.
 //
 // Variables (Supabase las inyecta solas): SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
 // Secreto propio (Edge Functions > Secrets): ALLOWED_DOMAINS="usfq.edu.ec,estud.usfq.edu.ec" [PROVISIONAL P-30].

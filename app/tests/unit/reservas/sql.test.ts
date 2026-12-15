@@ -71,7 +71,7 @@ beforeAll(async () => {
   `)
   const migraciones = readdirSync(resolve(raiz, 'supabase/migrations')).filter((f) => f.endsWith('.sql')).sort()
   for (const f of migraciones.filter((m) => m < '20261201')) await db.exec(leer(`supabase/migrations/${f}`))
-  await db.exec(leer('specs/01-acceso-y-cuentas/borradores/01_acceso_contrato.sql'))
+  await db.exec(leer('docs/specs/01-acceso-y-cuentas/borradores/01_acceso_contrato.sql'))
   for (const f of migraciones.filter((m) => m >= '20261201')) await db.exec(leer(`supabase/migrations/${f}`))
   await db.exec(`
     insert into auth.users (id) values ('${ANA}'), ('${BETO}'), ('${ADMIN}');

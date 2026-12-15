@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import i18n from '../../../src/i18n'
@@ -114,7 +114,7 @@ describe('Inventario del administrador (CA-16 a CA-19)', () => {
     expect(within(u1).getByLabelText('Estado')).toHaveValue('damaged')
     terminar()
     expect(await within(u1).findByText('Dañado', { selector: '[data-estado]' })).toBeInTheDocument()
-    expect(within(u1).getByLabelText('Estado')).toHaveFocus() // el foco vuelve al select
+        await waitFor(() => expect(within(u1).getByLabelText('Estado')).toHaveFocus()) // el foco vuelve al select
   })
 
   it('un cambio sin confirmación muestra el valor elegido mientras guarda', async () => {
