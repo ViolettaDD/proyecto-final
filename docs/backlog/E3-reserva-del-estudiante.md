@@ -79,9 +79,9 @@ Buscar por fecha, carrito que no se borra, una sola solicitud con nota, cancelar
 
 - **Historia:** Como estudiante, quiero cancelar sin tener que escribir por qué y con menos pasos, para que cancelar sea rápido.
 - **Prioridad:** Núcleo (alcance 15). Lo pidió el cliente el 2 dic (D-41, D-44).
-- **Estado:** Implementada en rama. Pendiente de merge y de aplicar la migración de compatibilidad en Supabase.
+- **Estado en `main`:** Pendiente. Está hecha en la rama `fix/reservas-cancelacion`; falta unir su PR.
 - **Reglas:** RN-19, RN-39 · D-41, D-44 · P-46.
-- **Spec:** [03, CA-6b, CA-6c y §9](../specs/03-reservas/spec.md).
+- **Spec:** [03, CA-6b y CA-6c](../specs/03-reservas/spec.md).
 - **Pantalla:** Detalle de la reserva, `/reservas/:id`.
 - **Criterios:**
   - DADO una reserva que se puede cancelar, CUANDO el estudiante toca "Cancelar" y confirma sin escribir nada, ENTONCES la reserva queda Cancelada.
