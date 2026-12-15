@@ -71,7 +71,7 @@
 > Rama `feat/acceso-contrasenas`. Spec §4, §5, §10 y CA-15 a CA-20. T10 (inactividad) sigue pendiente.
 
 ## T14. Documentos: D-48, RN-03 y la spec
-- **Qué:** PRD (D-48, RN-03, alcance 1, P-05, §5), `revision.md` (punto 33), spec 01, backlog E1, `deuda-tecnica.md` (sin DT-A2), `decisiones.md` (DE-20), `AGENTS.md` (regla de acceso).
+- **Qué:** PRD (D-48, RN-03, alcance 1, P-05, §5), `revision.md` (punto 33), spec 01, backlog E1, `deuda-tecnica.md` (sin DT-A2), `decisiones.md` (DE-21), `AGENTS.md` (regla de acceso).
 - **Terminado cuando:** `grep "no guardamos contraseñas"` no encuentra nada vigente y cada historia enlaza a su CA.
 - [x] Hecho
 

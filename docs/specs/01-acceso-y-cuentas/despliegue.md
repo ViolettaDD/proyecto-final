@@ -100,7 +100,7 @@ Después del ensayo, el admin desbloquea al estudiante para que la demo empiece 
 
 ## 7. Authentication → Sign In / Providers → Email
 1. **Email** sigue **encendido**: el mismo proveedor sirve para el código y para la contraseña.
-2. **"Minimum password length"** = `8` [PROVISIONAL DE-20]. Tiene que ser el mismo valor que `LARGO_MIN_CLAVE` en `app/src/features/acceso/clave.ts`.
+2. **"Minimum password length"** = `8` [PROVISIONAL DE-21]. Tiene que ser el mismo valor que `LARGO_MIN_CLAVE` en `app/src/features/acceso/clave.ts`.
 3. **"Password requirements"**: dejar "No required characters" (la página solo exige el largo).
 4. **"Secure password change"**: **apagado**. Encendido, Supabase pide reautenticar a quien entró hace más de 24 h; la página muestra "vuelve a entrar con un código", pero apagado se evita ese paso extra. Quien cambia la contraseña ya está dentro con su sesión.
 5. "Allow new users to sign up" sigue **apagado** (RN-02). La plantilla "Magic Link" sigue con `{{ .Token }}` (§3): el código se usa la primera vez y para recuperar la contraseña.

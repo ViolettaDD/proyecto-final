@@ -1,7 +1,7 @@
 // Contraseña propia (spec 01 §4, RN-03, D-48). La guarda Supabase Auth, nunca nuestras tablas.
 import type { User } from '@supabase/supabase-js'
 
-/** [PROVISIONAL DE-20] Igual al ajuste "Minimum password length" de Auth > Providers > Email. */
+/** [PROVISIONAL DE-21] Igual al ajuste "Minimum password length" de Auth > Providers > Email. */
 export const LARGO_MIN_CLAVE = 8
 
 export type ErrorClaveNueva = 'corta' | 'noCoincide'

@@ -41,7 +41,7 @@ Que solo los estudiantes y administradores que el administrador dio de alta entr
 **Desde el 12 dic** la pantalla principal de `/acceso` es **correo + contraseña** (`signInWithPassword`). El código al correo (abajo) sirve solo para **la primera vez** y para **"Olvidé mi contraseña"**:
 1. `/acceso`: correo + contraseña → "Entrar". Antes de llamar a Supabase se valida el dominio ("Usa tu correo de la USFQ.") y que la contraseña no esté vacía. Si el correo no existe, si la contraseña está mal o si la cuenta está dada de baja (ban), el mensaje es **el mismo**: "El correo o la contraseña no son correctos." (no se revela quién tiene cuenta). Debajo: "¿Es tu primera vez o no recuerdas tu contraseña? Entra con un código".
 2. Ese botón lleva al flujo de código de abajo, sin cambios.
-3. Al verificar el código, la página va a **`/acceso/clave`**, "Crea tu contraseña" (o "Crea una contraseña nueva" si ya tenía): dos campos, "Contraseña nueva" y "Repite la contraseña" (`autocomplete="new-password"`), con mínimo **8 caracteres** *[DE-20]*, igual al ajuste "Minimum password length" de Auth. Se llama `updateUser({ password, data: { password_set: true } })` y se va a `INICIO_POR_ROL[rol]` o a la ruta de la que venía.
+3. Al verificar el código, la página va a **`/acceso/clave`**, "Crea tu contraseña" (o "Crea una contraseña nueva" si ya tenía): dos campos, "Contraseña nueva" y "Repite la contraseña" (`autocomplete="new-password"`), con mínimo **8 caracteres** *[DE-21]*, igual al ajuste "Minimum password length" de Auth. Se llama `updateUser({ password, data: { password_set: true } })` y se va a `INICIO_POR_ROL[rol]` o a la ruta de la que venía.
 4. **Marca `password_set`.** Las cuentas se crean sin contraseña. Mientras `user_metadata.password_set !== true`, `GuardiaRol` lleva a `/acceso/clave` desde cualquier ruta protegida (`useSession().necesitaClave`). La marca es solo de pantalla, no de seguridad: la persona puede escribir su propio `user_metadata`, pero lo único que logra es saltarse su propio paso. La seguridad sigue en RLS, `is_admin()` e `is_blocked()`.
 5. **Cambiar la contraseña** desde Perfil: enlace "Cambiar contraseña" → `/acceso/clave`. El admin no tiene Perfil (Q-1): usa "Olvidé mi contraseña".
 6. Errores de `updateUser`: `weak_password` → "Usa al menos 8 caracteres."; `same_password` → "La contraseña nueva tiene que ser distinta de la anterior."; `reauthentication_needed` → "Por seguridad, vuelve a entrar con un código y crea la contraseña otra vez."; red → el mensaje de red con "Reintentar".
@@ -185,7 +185,7 @@ Instrucciones paso a paso en `docs/specs/01-acceso-y-cuentas/despliegue.md` (tar
 |---|---|---|
 | P-05 | Correo + contraseña propia (D-48); código de acceso al correo (6 a 10 dígitos, hoy 8) para crearla y recuperarla, solo para cuentas dadas de alta | `features/acceso/PaginaAcceso.tsx`, `PaginaClave.tsx` |
 | P-45 | Correo y nombre obligatorios; código Banner, semestre, teléfono y carrera opcionales | `crear-estudiante`, `PaginaEstudiantes.tsx`, migración `*_acceso_profile_extra_fields.sql` |
-| DE-20 | Contraseña de mínimo 8 caracteres | `features/acceso/clave.ts`, Auth > Providers > Email |
+| DE-21 | Contraseña de mínimo 8 caracteres | `features/acceso/clave.ts`, Auth > Providers > Email |
 | P-30 | Dominios `usfq.edu.ec`, `estud.usfq.edu.ec` por variable y secreto | `features/acceso/dominio.ts`, `crear-estudiante` |
 | P-24 | El bloqueado entra; no envía solicitudes | `is_blocked()` |
 | P-36, P-38 | Sin margen; 14 días automáticos; el admin desbloquea | `block_student()` |

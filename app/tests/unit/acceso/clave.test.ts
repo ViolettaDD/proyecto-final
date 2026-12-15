@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { LARGO_MIN_CLAVE, necesitaClave, validarClaveNueva } from '../../../src/features/acceso/clave'
 import { claveErrorNuevaClave } from '../../../src/features/acceso/errores'
 
-describe('validarClaveNueva (spec 01 §4, CA-18, DE-20)', () => {
+describe('validarClaveNueva (spec 01 §4, CA-18, DE-21)', () => {
   it('el mínimo es 8', () => {
     expect(LARGO_MIN_CLAVE).toBe(8)
   })
