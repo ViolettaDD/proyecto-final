@@ -1,6 +1,6 @@
 # Spec 03 — Reservas
 
-> Estado: **En revisión**. El código se escribió antes de la aprobación, por encargo de la dueña del carril el 2 dic 2026. Falta que otra integrante apruebe esta spec en el PR.
+> Estado: **En revisión**. El código se escribió antes de la aprobación, por encargo de la dueña del carril el 2 dic 2026. Falta que otra integrante apruebe esta spec en el PR. La actualización del 15 dic (cancelación con una sola confirmación, CA-6b y CA-6c) también espera esa aprobación.
 
 - **Carril / dueña:** C / Ariana Puerta
 - **Rama:** `feature/reservas-ariana` (nombre pedido por la dueña). Incluye `feat/acceso-demo` y `feat/catalogo-inventario`, que todavía no están en `main`.
@@ -19,6 +19,7 @@ Que el estudiante arme un carrito con varios artículos para un periodo, lo mand
 | RN-12, RN-24, RN-25 | Unidad concreta o cantidad. Mantenimiento, dañada y extraviada no se pueden pedir ni aprobar. |
 | RN-13, RN-15, RN-16 | Cada artículo pasa por `is_schedule_allowed` (B). |
 | RN-19, P-26 | El estudiante cancela hasta 60 min antes; lo valida `change_request_status`. |
+| RN-39, D-41, D-44, P-46 | Sin campo de motivo: el cliente confirmó el 2 dic que no hace falta (D-41, aclarado el 15 dic). Un solo modal de confirmación [PROVISIONAL P-46]. |
 | RN-20, RN-35 | `mark_expired()` con pg_cron cada 5 min. |
 | RN-22 | Al registrar una devolución atrasada se llama a `block_student` (A). |
 | P-18 | Un kit ocupa el kit y todas sus piezas, y al revés. |
@@ -45,14 +46,15 @@ La nota interna va en su propia tabla porque RLS filtra filas, no columnas.
 `/carrito`, `/carrito/revision`, `/reservas`, `/reservas/:id`, `/reservas/:id/enviada`, `/reservas/:id/comprobante`, `/avisos`. La búsqueda por fecha, el catálogo y el detalle son de B.
 
 ## 6. Criterios de aceptación
-Cada uno tiene prueba en `app/tests/unit/reservas/` (`sql.test.ts` corre las migraciones reales en PGlite).
+Cada uno tiene prueba en `app/tests/unit/reservas/` (`sql.test.ts` corre las migraciones reales en PGlite; CA-6b y CA-6c, en `pantallas.test.tsx`).
 - **CA-1.** Dada una unidad libre, cuando se envía, entonces queda una reserva `pending` con todos sus artículos y el carrito vacío.
 - **CA-2.** Dado un artículo que falla, entonces no se crea nada y el carrito se conserva.
 - **CA-3.** Dado un doble toque o un reintento con la misma clave, entonces hay una sola reserva.
 - **CA-4.** Dadas dos solicitudes para la misma unidad, entonces conviven; aprobada una, la otra da `reservas.conflict` y sigue `pending`.
 - **CA-5.** Dado un kit aprobado, entonces sus piezas salen ocupadas, y al revés.
 - **CA-6.** Dado que faltan menos de 60 min, entonces el estudiante no puede cancelar y el admin sí.
-- **CA-6b.** El botón Cancelar se ve siempre en En espera y Aprobada, y se desactiva al faltar menos de 60 min. Antes de confirmar hay que escribir el motivo, que el admin lee en `cancel_reason`. Pedido por Ariana el 2 dic; no está en el PRD.
+- **CA-6b.** El botón de cancelación aparece en En espera y Aprobada y se desactiva cuando faltan menos de 60 minutos. Si la reserva se puede cancelar, al pulsarlo se abre un único modal con el mensaje «¿Estás seguro de que deseas cancelar esta reserva?» y los botones «Volver» y «Cancelar reserva» [PROVISIONAL P-46]. El modal pide únicamente la confirmación. «Volver» y Escape lo cierran y devuelven el foco al botón que lo abrió.
+- **CA-6c.** Al confirmar, la app envía el identificador de la reserva. La operación valida la sesión, el propietario, el plazo y la transición. Mientras está pendiente, la interfaz bloquea el doble envío. Al guardar, actualiza el detalle a Cancelada y muestra una notificación de éxito accesible. Si falla, muestra el error y permite reintentar cuando corresponde.
 - **CA-7.** Dada una reserva ajena, entonces responde igual que si no existiera.
 - **CA-8.** Dada una cuenta bloqueada, entonces no puede enviar.
 - **CA-9.** Dada una reserva sin aprobar, entonces no hay comprobante, ni por enlace directo.
@@ -73,3 +75,6 @@ Cada uno tiene prueba en `app/tests/unit/reservas/` (`sql.test.ts` corre las mig
 
 ## 8. Fuera de alcance
 Pantallas Solicitudes y Hoy (B), correos (A), edición de una solicitud ya enviada por el admin (RN-21) y chatbot (P-17).
+
+## 9. Nota de implementación (15 dic)
+La app cancela con `change_request_status(p_status: 'cancelled')`, que ya valida la sesión, el dueño, el plazo de 60 min y la transición. No hace falta ninguna migración: `cancel_reservation` queda en la base como estaba y la app ya no la llama. Los motivos guardados antes se siguen mostrando en el detalle y en `v_admin_requests`. El modal y el aviso de éxito tienen textos en español e inglés (RN-34).

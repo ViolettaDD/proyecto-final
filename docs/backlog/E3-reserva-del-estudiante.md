@@ -79,13 +79,13 @@ Buscar por fecha, carrito que no se borra, una sola solicitud con nota, cancelar
 
 - **Historia:** Como estudiante, quiero cancelar sin tener que escribir por qué y con menos pasos, para que cancelar sea rápido.
 - **Prioridad:** Núcleo (alcance 15). Lo pidió el cliente el 2 dic (D-41, D-44).
-- **Estado en `main`:** Pendiente. Hoy el motivo es obligatorio.
+- **Estado en `main`:** Pendiente. Está hecha en la rama `fix/reservas-cancelacion`; falta unir su PR.
 - **Reglas:** RN-19, RN-39 · D-41, D-44 · P-46.
-- **Spec:** cambia el CA-6b de la [spec 03](../specs/03-reservas/spec.md); hay que actualizarla antes de programar.
+- **Spec:** [03, CA-6b y CA-6c](../specs/03-reservas/spec.md).
 - **Pantalla:** Detalle de la reserva, `/reservas/:id`.
 - **Criterios:**
   - DADO una reserva que se puede cancelar, CUANDO el estudiante toca "Cancelar" y confirma sin escribir nada, ENTONCES la reserva queda Cancelada.
-  - DADO que el estudiante sí escribe un motivo, CUANDO confirma, ENTONCES el administrador lo puede leer.
+  - DADO una reserva que se canceló antes con motivo, CUANDO el estudiante abre su detalle, ENTONCES el motivo se sigue viendo, y `v_admin_requests` lo sigue trayendo para el administrador (mostrarlo en Solicitudes es de B). El campo se quitó porque el cliente confirmó el 2 dic que no hace falta (D-41).
   - DADO el flujo de cancelar, CUANDO el estudiante lo usa, ENTONCES no tiene más de una confirmación [PROVISIONAL P-46].
 
 

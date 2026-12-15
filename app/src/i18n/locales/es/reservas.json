@@ -78,12 +78,12 @@
     "solicitada": "Solicitada",
     "cancelar": "Cancelar reserva",
     "limite": "Puedes cancelar hasta: {{hora}}.",
-    "confirmar": "¿Cancelar la reserva {{codigo}}? No se puede deshacer.",
-    "siCancelar": "Sí, cancelar",
+    "confirmar": "¿Estás seguro de que deseas cancelar esta reserva?",
+    "volverCancelacion": "Volver",
+    "cancelacionExitosa": "Reserva cancelada correctamente.",
     "cancelando": "Cancelando...",
     "repetir": "Reservar de nuevo",
     "error": "No pudimos cargar la reserva. Revisa tu conexión e inténtalo otra vez.",
-    "porQue": "¿Por qué deseas cancelar tu reserva?",
     "motivo": "Motivo de la cancelación"
   },
   "frases": {
@@ -123,7 +123,6 @@
     "note_too_long": "La nota puede tener hasta 280 caracteres.",
     "past_start": "La hora de retiro ya pasó. Elige otra.",
     "too_late_to_cancel": "Ya no se puede cancelar: falta menos de 1 h para el retiro. Habla con la bodega COCOA.",
-    "unavailable": "Algo dejó de estar disponible mientras revisabas. Vuelve al carrito para cambiarlo.",
-    "reason_required": "Cuéntanos por qué quieres cancelar."
+    "unavailable": "Algo dejó de estar disponible mientras revisabas. Vuelve al carrito para cambiarlo."
   }
 }

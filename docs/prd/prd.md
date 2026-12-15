@@ -126,7 +126,7 @@ Las numeramos para poder citarlas después en las historias de usuario y en el c
 - RN-19. El estudiante puede cancelar hasta 1 hora antes de que empiece la reserva.
 - RN-20. Si el estudiante no llega a retirar dentro de los 30 minutos de tolerancia, la reserva se libera sola.
 - RN-21. El administrador puede cambiar cualquier carrito o solicitud, aunque ya esté pendiente o aprobada: agregar, cambiar o quitar artículos (D-45).
-- RN-39. Al cancelar, el estudiante puede escribir un motivo, pero no es obligatorio (D-41). Cancelar tiene que ser simple (D-44, P-46).
+- RN-39. Al cancelar no se pide motivo (D-41). Cancelar tiene que ser simple: una sola confirmación (D-44, P-46).
 
 ### Bloqueos e inventario
 
@@ -231,7 +231,7 @@ Del 11 de noviembre de 2026:
 
 Del 2 de diciembre de 2026 (le mostramos el inicio de sesión, la búsqueda de productos y kits, la reserva y lo que hace el administrador):
 
-- D-41. Dar un motivo al cancelar una reserva es opcional.
+- D-41. Al cancelar una reserva no se pide motivo. En la nota del 2 dic quedó como "opcional"; el 15 dic el equipo aclaró que en esa sesión el cliente confirmó que no hace falta pedirlo.
 - D-42. La nota dice tal cual: "Agregar en alto: correo, nombre, semestre, telefono y carrera." Quiere decir "agregar en el alta": son los datos que se piden al dar de alta a un estudiante (lo confirmó el equipo, que tomó la nota). Qué datos son obligatorios está en P-45.
 - D-43. El administrador puede modificar, agregar y eliminar los elementos de los kits.
 - D-44. Hay que simplificar el flujo para cancelar reservas.
@@ -290,7 +290,7 @@ Para cada duda ponemos la pregunta y lo que vamos a hacer mientras no nos respon
 - P-43. ¿Quieren modo oscuro? Nadie lo mencionó. Mientras tanto: no lo hacemos en el MVP.
 - P-44. En nuestro layout pusimos un corazón para guardar favoritos y una campana de avisos. ¿Le sirven al cliente? Mientras tanto: los favoritos quedan fuera del MVP, y la campana solo muestra los mismos avisos que llegan por correo, más el de "en espera de aprobación" (RN-27).
 - P-45. Al dar de alta a un estudiante se registran correo, nombre, semestre, teléfono y carrera (D-42, RN-40). ¿Cuáles son obligatorios, y se sigue pidiendo el código Banner? Mientras tanto: son datos del formulario de alta; el correo y el nombre son obligatorios, como hoy, y el resto es opcional.
-- P-46. ¿Qué parte de cancelar le pareció larga o difícil? El cliente pidió simplificar el flujo (D-44), pero no dijo qué paso sobra. Mientras tanto: el motivo deja de ser obligatorio (RN-39) y queda una sola confirmación.
+- P-46. ¿Qué parte de cancelar le pareció larga o difícil? El cliente pidió simplificar el flujo (D-44), pero no dijo qué paso sobra. Mientras tanto: no se pide motivo (RN-39, D-41) y queda una sola confirmación.
 - P-47. ¿Los reportes tienen que estar antes que otras cosas que faltan? El cliente pidió implementarlos (D-46), y en la sección 3 estaban en "si nos da el tiempo". Mientras tanto: pasan a "después". Qué tiene cada reporte sigue en P-23.
 
 
@@ -298,7 +298,7 @@ Para cada duda ponemos la pregunta y lo que vamos a hacer mientras no nos respon
 
 1. E1, Acceso y cuentas: entrar con la cuenta de la USFQ, cuentas que crea el administrador (con los datos de RN-40), bajas, bloqueos y la ficha del estudiante.
 2. E2, Catálogo e inventario: equipos, unidades numeradas, kits, espacios, fotos, estados, horarios por artículo, contador, agregar y quitar equipos y piezas de kits desde la página, y carga desde Excel.
-3. E3, Reserva del estudiante: buscar por fecha, carrito que no se borra, una sola solicitud con nota, cancelar (simple y sin motivo obligatorio) e historial.
+3. E3, Reserva del estudiante: buscar por fecha, carrito que no se borra, una sola solicitud con nota, cancelar (simple y sin motivo) e historial.
 4. E4, Trabajo del administrador: aprobar y ver conflictos, editar carritos y solicitudes (agregar, cambiar o quitar artículos), notas internas, retiros y devoluciones, bloqueos, panel del día y reportes en Excel.
 5. E5, Avisos y experiencia: correos y recordatorios, español e inglés, diseño para celular, identidad de la USFQ y el COCOA, y el chatbot si alcanza.
 

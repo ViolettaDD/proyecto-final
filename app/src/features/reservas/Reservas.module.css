@@ -168,6 +168,26 @@
   color: var(--msg-aviso);
 }
 
+.modalCancelacion {
+  width: calc(100% - 2 * var(--esp-4));
+  max-width: 28rem;
+  padding: var(--esp-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-l);
+  background: var(--color-blanco);
+  color: var(--color-texto);
+  box-shadow: var(--sombra-2);
+}
+
+.modalCancelacion[open] {
+  display: grid;
+  gap: var(--esp-4);
+}
+
+.modalCancelacion::backdrop {
+  background: color-mix(in srgb, var(--color-negro) 48%, transparent);
+}
+
 .info,
 .mensajeError,
 .mensajeEstado {
@@ -193,7 +213,8 @@
   font: var(--texto-cuerpo);
 }
 
-.mensajeEstado[data-estado='approved'] {
+.mensajeEstado[data-estado='approved'],
+.mensajeEstado[data-exito='true'] {
   background: var(--msg-exito-fondo);
   color: var(--msg-exito);
 }

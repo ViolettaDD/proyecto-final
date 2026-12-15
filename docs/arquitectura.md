@@ -145,8 +145,8 @@ Tablas: `reservations`, `reservation_items`, `reservation_admin_notes` (nota int
 | `check_cart(p_items, p_starts_at, p_ends_at)` | `[{kind, id, quantity}]` | `table(item_index, reason)`; sin filas = todo libre | C |
 | `holidays`, `touches_holiday(p_starts_at, p_ends_at)` | — | tabla `day, name_es, name_en` (lectura pública, escribe el admin) y `boolean` | B (calendario, con `useFeriados`), C |
 | `create_request(p_items, p_starts_at, p_ends_at, p_student_note default null, p_request_key default null)` | igual, y clave contra el doble envío | `table(reservation_id, code)` | C |
-| `change_request_status(p_reservation_id, p_status, p_admin_note default null)` | reserva, estado nuevo y nota interna | `reservations` | **B (Solicitudes, Hoy)**, C (cancelar) |
-| `cancel_reservation(p_reservation_id, p_reason)` | reserva y motivo (obligatorio, máx. 280) | `reservations` con `cancel_reason` | C (botón del estudiante) |
+| `change_request_status(p_reservation_id, p_status, p_admin_note default null)` | reserva, estado nuevo y nota interna | `reservations` | **B (Solicitudes, Hoy)**, C (cancelar, sin motivo) |
+| `cancel_reservation(p_reservation_id, p_reason)` | reserva y motivo (obligatorio, máx. 280) | `reservations` con `cancel_reason` | Nadie: desde el 15 dic el estudiante cancela con `change_request_status` y sin motivo (RN-39). Queda en la base sin uso; los motivos viejos se leen en `v_admin_requests`. |
 | `v_admin_requests` | — | reserva (incluye `cancel_reason`) + `full_name`, `email`, `admin_note`, `has_conflict`, `conflicts_with`, `conflicts_with_code`, `items_count`, `items` | **B** |
 | `v_today_reservations` | — | lo anterior + `picks_up_today`, `returns_today` | **B** |
 | `v_reservation_items` | — | artículos con nombre, unidad y foto | B, C |
