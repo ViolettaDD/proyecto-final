@@ -232,6 +232,27 @@ describe('detalle y comprobante', () => {
     expect(abrirModal).toBeDisabled()
   })
 
+  it('tras un fallo de conexión, Volver devuelve el foco al botón (CA-6b)', async () => {
+    detalle(reserva())
+    api.cancelarReserva.mockRejectedValue(new Error('sin conexión'))
+    abrir('/reservas/5')
+    const abrirModal = await screen.findByRole('button', { name: 'Cancelar reserva' })
+    await userEvent.click(abrirModal)
+    const modal = screen.getByRole('dialog')
+    await userEvent.click(within(modal).getByRole('button', { name: 'Cancelar reserva' }))
+    await within(modal).findByRole('alert')
+    await userEvent.click(within(modal).getByRole('button', { name: 'Volver' }))
+    expect(abrirModal).toHaveFocus()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('una reserva cancelada antes con motivo lo sigue mostrando', async () => {
+    detalle(reserva({ status: 'cancelled', cancelled_by: 'student', cancel_reason: 'Cambió el rodaje' }))
+    abrir('/reservas/5')
+    expect(await screen.findByText('Cambió el rodaje')).toBeInTheDocument()
+    expect(screen.getByText('Motivo de la cancelación')).toBeInTheDocument()
+  })
+
   it('si se cierra el modal mientras falla, el error se ve fuera', async () => {
     detalle(reserva())
     let fallar: (error: Error) => void = () => {}

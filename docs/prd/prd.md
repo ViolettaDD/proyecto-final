@@ -232,7 +232,7 @@ Del 11 de noviembre de 2026:
 
 Del 2 de diciembre de 2026 (le mostramos el inicio de sesión, la búsqueda de productos y kits, la reserva y lo que hace el administrador):
 
-- D-41. Dar un motivo al cancelar una reserva es opcional. Aclaración del equipo (15 dic): en esa sesión el cliente confirmó que no hace falta pedir un motivo al cancelar, así que el campo se quita.
+- D-41. Al cancelar una reserva no se pide motivo. En la nota del 2 dic quedó como "opcional"; el 15 dic el equipo aclaró que en esa sesión el cliente confirmó que no hace falta pedirlo.
 - D-42. La nota dice tal cual: "Agregar en alto: correo, nombre, semestre, telefono y carrera." Quiere decir "agregar en el alta": son los datos que se piden al dar de alta a un estudiante (lo confirmó el equipo, que tomó la nota). Qué datos son obligatorios está en P-45.
 - D-43. El administrador puede modificar, agregar y eliminar los elementos de los kits.
 - D-44. Hay que simplificar el flujo para cancelar reservas.

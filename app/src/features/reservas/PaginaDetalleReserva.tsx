@@ -201,6 +201,8 @@ function Contenido({ detalle }: { detalle: DetalleReserva }) {
         onCancel={(evento) => { if (ocupado) evento.preventDefault() }}
         onClose={() => {
           setModalAbierto(false)
+          // Un fallo de conexión ya mostrado en el modal se descarta al cerrarlo; los demás errores siguen en la página.
+          setError((previo) => (previo === 'generico' && !ocupado ? null : previo))
           // Al cancelar con éxito el foco va al título; si no, vuelve al botón que abrió el modal.
           if (botonAbrir.current && !botonAbrir.current.disabled) botonAbrir.current.focus()
         }}

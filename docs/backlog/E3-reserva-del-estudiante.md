@@ -85,7 +85,7 @@ Buscar por fecha, carrito que no se borra, una sola solicitud con nota, cancelar
 - **Pantalla:** Detalle de la reserva, `/reservas/:id`.
 - **Criterios:**
   - DADO una reserva que se puede cancelar, CUANDO el estudiante toca "Cancelar" y confirma sin escribir nada, ENTONCES la reserva queda Cancelada.
-  - DADO una reserva que se canceló antes con motivo, CUANDO el estudiante o el administrador la abren, ENTONCES el motivo se sigue viendo (el campo se quitó porque el cliente confirmó el 2 dic que no hace falta, D-41).
+  - DADO una reserva que se canceló antes con motivo, CUANDO el estudiante abre su detalle, ENTONCES el motivo se sigue viendo, y `v_admin_requests` lo sigue trayendo para el administrador (mostrarlo en Solicitudes es de B). El campo se quitó porque el cliente confirmó el 2 dic que no hace falta (D-41).
   - DADO el flujo de cancelar, CUANDO el estudiante lo usa, ENTONCES no tiene más de una confirmación [PROVISIONAL P-46].
 
 
