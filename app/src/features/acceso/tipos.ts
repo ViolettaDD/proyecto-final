@@ -32,5 +32,6 @@ export type CodigoErrorAcceso =
   | 'already_exists'
   | 'invalid_domain'
   | 'not_admin'
+  | 'too_many'
 
 export type { DatosAlta, Estudiante, MotivoBloqueo } from './estudiantes'

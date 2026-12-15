@@ -50,7 +50,7 @@ Todo tiene que salir `true`.
 4. **Rate Limits**: subir "Rate limit for sending emails" (por ejemplo, `30` por hora) para el ensayo y la demo.
 5. **URL Configuration**:
    - Site URL = la URL de Render.
-   - Redirect URLs: agregar `http://localhost:5173/**` y la URL de Render con `/**`. Con eso entra `/acceso/clave`, a donde vuelve el enlace. Si se prefiere exacto: `http://localhost:5173/acceso/clave` y `<URL de Render>/acceso/clave`. **Sin esto**, el enlace lleva a la Site URL y "olvidé mi contraseña" no llega a la pantalla de crear una nueva.
+   - Redirect URLs: agregar `http://localhost:5173/**` y la URL de Render con `/**`. Con eso entra `/acceso/clave`, a donde vuelve el enlace. **Sin esto**, el enlace lleva a la Site URL y "olvidé mi contraseña" no llega a la pantalla de crear una nueva.
 
 **Si el correo no llega** (sin SMTP propio solo llega a miembros del equipo): se usa el respaldo, que imprime el enlace sin mandar correo:
 1. Correr `node scripts/enlace-acceso-demo.mjs <correo> [URL de la página]` (por defecto `http://localhost:5173`).
@@ -123,7 +123,7 @@ Después del ensayo, el admin desbloquea al estudiante para que la demo empiece 
 | ✔ | Paso | Resultado esperado |
 |---|---|---|
 | ☐ | Admin → Estudiantes → alta de un correo de un miembro del equipo (sin SMTP propio solo a esos les llega) con nombre, semestre `5`, teléfono `099 123 4567` y carrera `Cine` | "Cuenta creada para …. Le enviamos un correo con un enlace…"; la fila muestra "Cine · Semestre 5 · 099 123 4567"; llega el correo |
-| ☐ | "Reenviar acceso" en esa fila, y otra vez enseguida | "Enviamos un enlace a …"; la segunda vez "Ya enviamos un correo hace poco…" |
+| ☐ | "Reenviar acceso" en esa fila, y otra vez enseguida | "Enviamos un enlace a …"; la segunda vez "Se mandaron varios correos seguidos…" |
 | ☐ | Alta con semestre `13` | "Escribe un semestre del 1 al 12." y no se crea nada |
 | ☐ | Cerrar sesión → abrir el enlace del correo (o `/acceso` → "¿Es tu primera vez…? Entra con un enlace a tu correo" → "Enviar enlace" y abrir el nuevo) | Pantalla "Crea tu contraseña" |
 | ☐ | Abrir otra vez el mismo enlace | `/acceso` con "Ese enlace ya no sirve…" y el pedido de otro abierto |

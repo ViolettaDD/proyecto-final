@@ -185,7 +185,10 @@ describe('Login con enlace al correo: primera vez y "olvidé mi contraseña" (sp
       await usuario.click(screen.getByRole('button', { name: TEXTO_CON_ENLACE }))
       await usuario.type(screen.getByLabelText('Correo institucional'), 'ana@usfq.edu.ec')
       await usuario.click(screen.getByRole('button', { name: 'Enviar enlace' }))
+      // Espera a que el envío termine y empiece la cuenta de 60 s antes de adelantar el reloj.
+      await screen.findByRole('status')
       for (let i = 0; i < 60; i++) await act(() => vi.advanceTimersByTime(1000))
+      expect(screen.getByRole('button', { name: 'Reenviar enlace' })).toBeEnabled()
       await usuario.click(screen.getByRole('button', { name: 'Reenviar enlace' }))
       expect(auth.signInWithOtp).toHaveBeenCalledTimes(2)
       expect(auth.signInWithOtp).toHaveBeenLastCalledWith(expect.objectContaining({ email: 'ana@usfq.edu.ec' }))
@@ -202,10 +205,13 @@ describe('Login con enlace al correo: primera vez y "olvidé mi contraseña" (sp
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
-  it('CA-23: si el enlace ya no sirve, lo dice y abre directo el pedido de otro', () => {
+  it('CA-23: si el enlace ya no sirve, lo dice y abre directo el pedido de otro', async () => {
     pintar(authFalso(), '/acceso?motivo=enlace')
     expect(screen.getByText(/Ese enlace ya no sirve: venció, ya se usó o tu correo lo abrió para revisarlo/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Enviar enlace' })).toBeInTheDocument()
+    // Si prefiere su contraseña, el aviso del enlace ya no aplica.
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar con mi contraseña' }))
+    expect(screen.queryByText(/Ese enlace ya no sirve/)).not.toBeInTheDocument()
   })
 
   it('desde la URL no se puede falsear "baja"', () => {

@@ -103,7 +103,7 @@
     "invalid_semester": "Escribe un semestre del 1 al 12.",
     "invalid_phone": "Escribe un teléfono de 7 a 15 dígitos.",
     "invalid_career": "Escribe la carrera (máximo 80 caracteres).",
-    "too_many": "Ya enviamos un correo hace poco. Espera un minuto e inténtalo otra vez."
+    "too_many": "Se mandaron varios correos seguidos. Espera unos minutos e inténtalo otra vez."
   },
   "clave": {
     "tituloNueva": "Crea tu contraseña",

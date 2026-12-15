@@ -159,7 +159,7 @@ export function PaginaAcceso({ auth = supabase.auth }: { auth?: ClienteAuthAcces
       </p>
       <h1 id="titulo-acceso">{t('login.titulo')}</h1>
 
-      {motivo && <p className={estilos.aviso}>{t(`login.motivo.${motivo}`)}</p>}
+      {motivo && (motivo !== 'enlace' || paso === 'correo') && <p className={estilos.aviso}>{t(`login.motivo.${motivo}`)}</p>}
 
       <form className={estilos.formulario} onSubmit={alEnviar} noValidate>
         {paso === 'clave' && (

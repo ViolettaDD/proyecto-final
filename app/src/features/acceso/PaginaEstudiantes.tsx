@@ -300,7 +300,7 @@ function FilaEstudiante({
   }
 
   const botonReenviar = (
-    <Boton variante="texto" cargando={reenviando} disabled={ocupado} onClick={() => void reenviar()}>
+    <Boton variante="texto" cargando={reenviando} disabled={ocupado} aria-describedby={idNombre} onClick={() => void reenviar()}>
       {t('estudiantes.reenviarAcceso')}
     </Boton>
   )
@@ -334,11 +334,11 @@ function FilaEstudiante({
 
       {e.estado === 'active' && !confirmando && !confirmandoBaja && (
         <div className={estilos.acciones}>
-          <Boton variante="peligro" onClick={() => setConfirmando(true)}>
+          <Boton variante="peligro" disabled={reenviando} aria-describedby={idNombre} onClick={() => setConfirmando(true)}>
             {t('estudiantes.bloquear')}
           </Boton>
           {botonReenviar}
-          <Boton variante="texto" onClick={() => setConfirmandoBaja(true)}>
+          <Boton variante="texto" disabled={reenviando} aria-describedby={idNombre} onClick={() => setConfirmandoBaja(true)}>
             {t('estudiantes.darDeBaja')}
           </Boton>
         </div>
@@ -385,11 +385,11 @@ function FilaEstudiante({
 
       {e.estado === 'blocked' && !confirmandoBaja && (
         <div className={estilos.acciones}>
-          <Boton variante="secundario" cargando={ocupado} onClick={() => void ejecutar(onDesbloquear)}>
+          <Boton variante="secundario" cargando={ocupado} disabled={reenviando} aria-describedby={idNombre} onClick={() => void ejecutar(onDesbloquear)}>
             {t('estudiantes.desbloquear')}
           </Boton>
           {botonReenviar}
-          <Boton variante="texto" disabled={ocupado} onClick={() => setConfirmandoBaja(true)}>
+          <Boton variante="texto" disabled={ocupado || reenviando} aria-describedby={idNombre} onClick={() => setConfirmandoBaja(true)}>
             {t('estudiantes.darDeBaja')}
           </Boton>
         </div>

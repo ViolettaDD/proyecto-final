@@ -105,7 +105,10 @@ export interface Dependencias {
   borrarUsuario(id: string): Promise<void>
   /** Rol, correo y estado en profiles; null si no hay fila. Lanza si la API falla. */
   perfilDe(id: string): Promise<Perfil | null>
-  /** Manda el enlace de acceso (plantilla "Magic Link" de Supabase). 'too_many': ya se mandó hace menos de 60 s. */
+  /**
+   * Manda el enlace de acceso (plantilla "Magic Link" de Supabase). 'too_many': Supabase respondió 429, por el
+   * límite por correo (60 s), el del proyecto (pocos por hora sin SMTP propio, DT-A3) o el de IP.
+   */
   enviarEnlace(email: string): Promise<ResultadoEnvio>
   /** Ban en Auth y después account_status = 'deactivated' (sin bloqueo). Se puede repetir sin daño. false si falló una parte. */
   darDeBaja(id: string): Promise<boolean>

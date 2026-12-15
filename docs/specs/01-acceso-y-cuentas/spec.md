@@ -85,8 +85,8 @@ Se quitan el campo del código, `verifyOtp` y `codigo.ts`; quedan en el historia
   - En la UI: "Dar de baja" en las filas Activa y Bloqueada, con confirmación: "¿Dar de baja a {nombre}? Ya no podrá entrar." Una fila "Dada de baja" no tiene acciones. Reactivar no está en la UI.
 - **Reenviar acceso** *[PROVISIONAL DE-23]*, en la misma función: `{ action: 'send_access', user_id }`.
   - Solo a perfiles `student` que no estén dados de baja (un bloqueado sí: el bloqueo no impide entrar, P-24); si no: `404 not_found`. El correo sale del perfil, nunca del cuerpo.
-  - Respuestas: `200 { sent: true }`, `429 too_many` (Supabase no manda otro al mismo correo antes de 60 s), `500 internal`.
-  - En la UI: botón de texto "Reenviar acceso" en las filas Activa y Bloqueada. Avisa en la fila "Enviamos un enlace a {correo}." o "Ya enviamos un correo hace poco. Espera un minuto e inténtalo otra vez.".
+  - Respuestas: `200 { sent: true }`, `429 too_many` (Supabase frenó el envío: otro al mismo correo antes de 60 s, o el límite de correos del proyecto o por IP, DT-A3), `500 internal`.
+  - En la UI: botón de texto "Reenviar acceso" en las filas Activa y Bloqueada. Avisa en la fila "Enviamos un enlace a {correo}." o "Se mandaron varios correos seguidos. Espera unos minutos e inténtalo otra vez.".
 - **Bloquear y desbloquear:** RPC `block_student(user_id, 'damage' | 'late_return')` y `unblock_student(user_id)` del contrato; no necesitan service_role. En la UI, "Bloquear" pide el motivo y muestra la fecha final antes de confirmar: "Quedará bloqueada hasta el mié 15 dic.".
 - Cambiar el rol de alguien (convertir a admin) **no** está en la UI: se hace con `scripts/crear-usuarios-demo.mjs` o desde el panel.
 
@@ -121,7 +121,7 @@ Se quitan el campo del código, `verifyOtp` y `codigo.ts`; quedan en el historia
 - **CA-19 (más datos).** Dado el admin en "Dar de alta", cuando guarda solo correo y nombre, entonces se guarda; con semestre, teléfono y carrera válidos, entonces se ven en la lista y en el Perfil del estudiante. Con semestre 13: "Escribe un semestre del 1 al 12.".
 - **CA-20 (baja).** Dado un estudiante activo, cuando el admin toca "Dar de baja" y confirma, entonces la lista dice "Dada de baja" y la fila no tiene acciones (y vale CA-8).
 - **CA-21 (correo al crear).** Dado el admin que da de alta un correo, entonces al estudiante le llega el enlace para crear su contraseña y la página dice "Le enviamos un correo con un enlace…". Si el correo no sale, la cuenta queda creada y la página dice que use «Reenviar acceso».
-- **CA-22 (reenviar acceso).** Dado un estudiante activo o bloqueado, cuando el admin toca "Reenviar acceso", entonces le llega otro enlace y la fila dice "Enviamos un enlace a {correo}."; si lo toca otra vez antes de un minuto: "Ya enviamos un correo hace poco…". Una fila "Dada de baja" no tiene el botón.
+- **CA-22 (reenviar acceso).** Dado un estudiante activo o bloqueado, cuando el admin toca "Reenviar acceso", entonces le llega otro enlace y la fila dice "Enviamos un enlace a {correo}."; si lo toca otra vez antes de un minuto: "Se mandaron varios correos seguidos…". Una fila "Dada de baja" no tiene el botón.
 - **CA-23 (enlace gastado).** Dado un enlace vencido, ya usado o abierto por el antivirus del correo, cuando el estudiante lo abre, entonces llega a `/acceso` con "Ese enlace ya no sirve…" y el pedido de otro enlace abierto.
 
 ## 8. Datos y RLS
@@ -158,7 +158,7 @@ Cargando, vacío y error siguen DESIGN.md §7. Los textos van en `locales/{es,en
 ## 11. Seguridad
 - Nada de service_role en `app/` ni en el repo. Vive solo en las Edge Functions (Supabase la inyecta como `SUPABASE_SERVICE_ROLE_KEY`) y en `scripts/.env.local`.
 - Los secretos de las funciones (`ALLOWED_DOMAINS`, `WEBHOOK_SECRET`, `RESEND_API_KEY`) se ponen **solo** en el panel: Edge Functions > Secrets.
-- En Authentication: "Allow new users to sign up" **apagado**; proveedores Google, Microsoft y demás apagados; Site URL = la URL de Render y Redirect URLs con `http://localhost:5173/acceso/clave` y `<URL de Render>/acceso/clave` (§4.1).
+- En Authentication: "Allow new users to sign up" **apagado**; proveedores Google, Microsoft y demás apagados; Site URL = la URL de Render y Redirect URLs con `http://localhost:5173/**` y `<URL de Render>/**`, que incluyen `/acceso/clave` (§4.1, despliegue.md §3).
 - `crear-estudiante` con "Verify JWT" encendido y el chequeo de admin dentro.
 
 ## 12. Despliegue sin CLI (lo hace la **dueña del proyecto**, o tú si te invita con rol Developer o superior)

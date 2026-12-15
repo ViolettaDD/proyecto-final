@@ -127,6 +127,6 @@
 - [x] Hecho
 
 ## T25. Documentos
-- **Qué:** PRD (RN-03, D-48, P-05, alcance, §5), `revision.md` (punto 34), esta spec, `despliegue.md` (Redirect URLs, `SITE_URL`, ensayo), `contrato.md`, backlog E1, `decisiones.md` (DE-22, DE-23, PR-01), `deuda-tecnica.md` (DT-A8, DT-A3), `AGENTS.md` y `README.md`.
+- **Qué:** PRD (RN-03, D-48, P-05, alcance, §5), `revision.md` (punto 34), esta spec, `despliegue.md` (Redirect URLs, `SITE_URL`, ensayo), backlog E1, `decisiones.md` (DE-22, DE-23, PR-01), `deuda-tecnica.md` (DT-A8, DT-A3), `AGENTS.md` y `README.md`.
 - **Terminado cuando:** no queda "código" como forma de entrar en los documentos del carril (salvo el historial y DT-A8); `revisor` sin fallos abiertos.
 - [x] Hecho

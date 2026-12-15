@@ -103,7 +103,7 @@
     "invalid_semester": "Enter a semester from 1 to 12.",
     "invalid_phone": "Enter a phone number with 7 to 15 digits.",
     "invalid_career": "Enter the major (80 characters max).",
-    "too_many": "We sent an email a moment ago. Wait a minute and try again."
+    "too_many": "Several emails were sent in a row. Wait a few minutes and try again."
   },
   "clave": {
     "tituloNueva": "Create your password",

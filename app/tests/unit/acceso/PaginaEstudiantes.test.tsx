@@ -126,13 +126,13 @@ describe('Estudiantes (spec 01 §5 y §10)', () => {
     expect(repo.reenviarAcceso).toHaveBeenCalledWith('u-luis')
   })
 
-  it('CA-22: si ya se mandó hace poco, pide esperar un minuto', async () => {
+  it('CA-22: si Supabase frena el envío (429), pide esperar unos minutos', async () => {
     const repo = repoFalso([ana], { reenviarAcceso: vi.fn().mockRejectedValue('too_many') })
     render(<PaginaEstudiantes repo={repo} />)
     const filaAna = await screen.findByRole('listitem', { name: 'Ana Pérez' })
     await userEvent.click(within(filaAna).getByRole('button', { name: 'Reenviar acceso' }))
     expect(await within(filaAna).findByRole('alert')).toHaveTextContent(
-      'Ya enviamos un correo hace poco. Espera un minuto e inténtalo otra vez.',
+      'Se mandaron varios correos seguidos. Espera unos minutos e inténtalo otra vez.',
     )
   })
 

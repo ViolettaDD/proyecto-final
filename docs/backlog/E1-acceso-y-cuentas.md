@@ -66,7 +66,7 @@ Entrar con la cuenta de la USFQ, cuentas que crea el administrador, bajas, bloqu
 - **Criterios:**
   - DADO el administrador en Estudiantes, CUANDO da de alta un correo de la USFQ con nombre y código, ENTONCES el estudiante aparece en la lista como "Activa" y le llega un correo con un enlace para crear su contraseña.
   - DADO que el correo no salió, CUANDO termina el alta, ENTONCES la cuenta queda creada y la página dice que use "Reenviar acceso".
-  - DADO un estudiante activo o bloqueado, CUANDO el administrador toca "Reenviar acceso", ENTONCES le llega otro enlace; si lo toca otra vez antes de un minuto, ve "Ya enviamos un correo hace poco…".
+  - DADO un estudiante activo o bloqueado, CUANDO el administrador toca "Reenviar acceso", ENTONCES le llega otro enlace; si lo toca otra vez antes de un minuto, ve "Se mandaron varios correos seguidos…".
   - DADO un correo que ya tiene cuenta, CUANDO el administrador lo da de alta otra vez, ENTONCES ve "Ese correo ya tiene una cuenta."
   - DADO un correo que no es de la USFQ, CUANDO el administrador intenta darlo de alta, ENTONCES ve "Usa un correo de la USFQ."
   - DADO que no hay estudiantes, CUANDO el administrador abre Estudiantes, ENTONCES ve "Todavía no hay estudiantes." con el botón "Dar de alta".
