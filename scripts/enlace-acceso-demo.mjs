@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-// RESPALDO PARA LA DEMO (spec 01 §4): imprime el código de acceso de una cuenta YA dada de alta,
-// sin mandar correo. Sirve si el SMTP de Supabase no llega a tiempo o se agotó el límite de envíos.
+// RESPALDO PARA LA DEMO (spec 01 §4.1): imprime el enlace de acceso de una cuenta YA dada de alta,
+// sin mandar correo. Sirve si el correo de Supabase no llega (sin SMTP propio solo llega a miembros del
+// equipo y muy pocos por hora, DT-A3) o si quien presenta no tiene acceso a ese buzón.
 //
-// ORDEN OBLIGATORIO (cada pedido nuevo reemplaza al código anterior):
-//   1) En /acceso: escribir el correo y tocar "Enviar código" (así aparece el campo del código).
-//   2) Correr:  node scripts/codigo-acceso-demo.mjs demo.estudiante1@usfq.edu.ec
-//   3) Pegar el código impreso y tocar "Entrar". No volver a tocar "Enviar código"/"Reenviar".
+//   node scripts/enlace-acceso-demo.mjs demo.estudiante1@usfq.edu.ec [sitio]
+//
+// [sitio] es la URL de la página (por defecto http://localhost:5173). El enlace abre <sitio>/acceso/clave
+// ya con la sesión, para crear la contraseña. Ese destino tiene que estar en Authentication > URL
+// Configuration > Redirect URLs (despliegue.md §3); si no, Supabase lleva a su "Site URL".
+// Se abre en el navegador donde se quiere entrar. Sirve una vez; pedir otro anula el anterior.
 //
 // Necesita scripts/.env.local (NUNCA se sube) con SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.
 // La service_role salta RLS: este script solo lo corre quien presenta, en su computadora.
@@ -16,10 +19,11 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const ayuda = `Uso: node scripts/codigo-acceso-demo.mjs <correo>
+const ayuda = `Uso: node scripts/enlace-acceso-demo.mjs <correo> [sitio]
 
-Imprime el código de acceso de una cuenta ya dada de alta, sin enviar correo.
-Orden: 1) "Enviar código" en /acceso  2) correr este script  3) pegar el código y "Entrar".
+Imprime el enlace de acceso de una cuenta ya dada de alta, sin enviar correo.
+Ábrelo en el navegador donde quieras entrar: lleva a crear la contraseña.
+[sitio]: URL de la página (por defecto http://localhost:5173).
 SOLO para la demo. Necesita scripts/.env.local con SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.`
 
 const correo = process.argv[2]?.trim().toLowerCase()
@@ -27,6 +31,8 @@ if (!correo || correo === '--help' || correo === '-h') {
   console.log(ayuda)
   process.exit(correo ? 0 : 1)
 }
+
+const sitio = (process.argv[3]?.trim() || 'http://localhost:5173').replace(/\/+$/, '')
 
 const aqui = dirname(fileURLToPath(import.meta.url))
 const archivoEnv = join(aqui, '.env.local')
@@ -57,10 +63,15 @@ if (perfil.data.account_status === 'deactivated') {
   process.exit(1)
 }
 
-const { data, error } = await supabase.auth.admin.generateLink({ type: 'magiclink', email: correo })
+const { data, error } = await supabase.auth.admin.generateLink({
+  type: 'magiclink',
+  email: correo,
+  options: { redirectTo: `${sitio}/acceso/clave` },
+})
 if (error) {
   console.error(`✘ ${correo}: ${error.message}`)
   process.exit(1)
 }
-console.log(`Código para ${correo}: ${data.properties.email_otp}`)
-console.log('Vence según "Email OTP Expiration" de Authentication (por defecto 1 h). Solo para la demo.')
+console.log(`Enlace para ${correo} (ábrelo en el navegador donde quieras entrar):`)
+console.log(data.properties.action_link)
+console.log('Sirve una vez y vence según "Email OTP Expiration" de Authentication (por defecto 1 h). Solo para la demo.')

@@ -29,3 +29,6 @@ export const INICIO_POR_ROL: Readonly<Record<Rol, string>> = {
 }
 
 export const RUTA_ACCESO = '/acceso'
+
+/** Crear o cambiar la contraseña (carril A, spec 01 §4). GuardiaRol lleva aquí si falta crearla. */
+export const RUTA_CLAVE = '/acceso/clave'

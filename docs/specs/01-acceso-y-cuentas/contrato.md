@@ -8,7 +8,7 @@
 
 | Tabla | Columnas | Quién lee | Quién escribe |
 |---|---|---|---|
-| `profiles` | `id uuid pk = auth.users.id`, `email text unique` (minúsculas), `full_name text`, `student_code text?` [CB], `role user_role`, `account_status account_status`, `blocked_until timestamptz?`, `block_reason ('late_return'\|'damage')?`, `created_at`, `updated_at` | Estudiante: **solo su fila**. Admin: todas | Admin, directo solo en `full_name` y `student_code`. El estado de cuenta cambia **solo** con `block_student` y `unblock_student` (y la baja con ban, en la Edge Function). `role` y `email`: solo la service_role |
+| `profiles` | `id uuid pk = auth.users.id`, `email text unique` (minúsculas), `full_name text`, `student_code text?` [CB], `semester smallint?` (1 a 12), `phone text?`, `career text?` (RN-40, [PROVISIONAL P-45]), `role user_role`, `account_status account_status`, `blocked_until timestamptz?`, `block_reason ('late_return'\|'damage')?`, `created_at`, `updated_at` | Estudiante: **solo su fila**. Admin: todas | Admin, directo solo en `full_name` y `student_code`. El estado de cuenta cambia **solo** con `block_student` y `unblock_student` (y la baja con ban, en la Edge Function). `role`, `email`, `semester`, `phone` y `career`: solo la service_role (`crear-estudiante`) |
 | `authorized_emails` | `email text pk`, `role user_role`, `created_by uuid?`, `created_at` | Solo admin | Solo la Edge Function `crear-estudiante` |
 
 - **`role` es un espejo.** La verdad es `auth.users.app_metadata.role`, que solo escribe la service_role (en la Edge Function o en `scripts/crear-usuarios-demo.mjs`).
@@ -57,6 +57,9 @@ export interface Perfil {
   email: string
   full_name: string
   student_code: string | null
+  semester: number | null
+  phone: string | null
+  career: string | null
   role: Rol
   account_status: EstadoCuenta
   effective_status: EstadoCuenta // columna calculada

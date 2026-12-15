@@ -10,6 +10,9 @@ const ana: Estudiante = {
   nombre: 'Ana Pérez',
   correo: 'ana@usfq.edu.ec',
   codigoBanner: '00212345',
+  semestre: 5,
+  telefono: null,
+  carrera: 'Cine',
   estado: 'active',
   bloqueadoHasta: null,
   motivoBloqueo: null,
@@ -19,6 +22,9 @@ const luis: Estudiante = {
   nombre: 'Luis Mora',
   correo: 'luis@usfq.edu.ec',
   codigoBanner: null,
+  semestre: null,
+  telefono: null,
+  carrera: null,
   estado: 'blocked',
   bloqueadoHasta: '2026-12-15T22:00:00Z',
   motivoBloqueo: 'late_return',
@@ -27,9 +33,11 @@ const luis: Estudiante = {
 function repoFalso(lista: Estudiante[] = [ana, luis], cambios: Partial<RepositorioEstudiantes> = {}) {
   return {
     listar: vi.fn<RepositorioEstudiantes['listar']>().mockResolvedValue(lista),
-    darDeAlta: vi.fn<RepositorioEstudiantes['darDeAlta']>().mockResolvedValue(undefined),
+    darDeAlta: vi.fn<RepositorioEstudiantes['darDeAlta']>().mockResolvedValue({ correoEnviado: true }),
+    reenviarAcceso: vi.fn<RepositorioEstudiantes['reenviarAcceso']>().mockResolvedValue(undefined),
     bloquear: vi.fn<RepositorioEstudiantes['bloquear']>().mockResolvedValue(undefined),
     desbloquear: vi.fn<RepositorioEstudiantes['desbloquear']>().mockResolvedValue(undefined),
+    darDeBaja: vi.fn<RepositorioEstudiantes['darDeBaja']>().mockResolvedValue(undefined),
     ...cambios,
   }
 }
@@ -49,6 +57,7 @@ describe('Estudiantes (spec 01 §5 y §10)', () => {
     expect(await screen.findByText('Ana Pérez')).toBeInTheDocument()
     const filaAna = screen.getByRole('listitem', { name: 'Ana Pérez' })
     expect(within(filaAna).getByText('Activa')).toBeInTheDocument()
+    expect(within(filaAna).getByText(/Cine · Semestre 5/)).toBeInTheDocument()
     const filaLuis = screen.getByRole('listitem', { name: 'Luis Mora' })
     expect(within(filaLuis).getByText('Bloqueada hasta el mar 15 dic')).toBeInTheDocument()
   })
@@ -77,9 +86,88 @@ describe('Estudiantes (spec 01 §5 y §10)', () => {
       email: 'nuevo@usfq.edu.ec',
       full_name: 'Nuevo Estudiante',
       student_code: '00299999',
+      semester: null,
+      phone: null,
+      career: null,
     })
-    expect(await screen.findByRole('status')).toHaveTextContent('Cuenta creada para nuevo@usfq.edu.ec')
+    // CA-21: el estudiante recibe un enlace para crear su contraseña.
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Cuenta creada para nuevo@usfq.edu.ec. Le enviamos un correo con un enlace para crear su contraseña.',
+    )
     expect(repo.listar).toHaveBeenCalledTimes(2)
+  })
+
+  it('CA-21: si el correo no salió, la cuenta queda creada y se ofrece "Reenviar acceso"', async () => {
+    const repo = repoFalso([ana], { darDeAlta: vi.fn().mockResolvedValue({ correoEnviado: false }) })
+    render(<PaginaEstudiantes repo={repo} />)
+    await screen.findByText('Ana Pérez')
+    await userEvent.type(screen.getByLabelText('Correo institucional'), 'nuevo@usfq.edu.ec')
+    await userEvent.type(screen.getByLabelText('Nombre completo'), 'Nuevo Estudiante')
+    await userEvent.click(screen.getByRole('button', { name: 'Dar de alta' }))
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Cuenta creada para nuevo@usfq.edu.ec, pero no pudimos enviar el correo. Usa «Reenviar acceso» en su fila.',
+    )
+  })
+
+  it('CA-22: "Reenviar acceso" en una cuenta activa manda el enlace y lo avisa en la fila', async () => {
+    const repo = repoFalso()
+    render(<PaginaEstudiantes repo={repo} />)
+    const filaAna = await screen.findByRole('listitem', { name: 'Ana Pérez' })
+    await userEvent.click(within(filaAna).getByRole('button', { name: 'Reenviar acceso' }))
+    expect(repo.reenviarAcceso).toHaveBeenCalledWith('u-ana')
+    expect(await within(filaAna).findByRole('status')).toHaveTextContent('Enviamos un enlace a ana@usfq.edu.ec.')
+  })
+
+  it('CA-22: también en una cuenta bloqueada (el bloqueo no impide entrar)', async () => {
+    const repo = repoFalso()
+    render(<PaginaEstudiantes repo={repo} />)
+    const filaLuis = await screen.findByRole('listitem', { name: 'Luis Mora' })
+    await userEvent.click(within(filaLuis).getByRole('button', { name: 'Reenviar acceso' }))
+    expect(repo.reenviarAcceso).toHaveBeenCalledWith('u-luis')
+  })
+
+  it('CA-22: si Supabase frena el envío (429), pide esperar unos minutos', async () => {
+    const repo = repoFalso([ana], { reenviarAcceso: vi.fn().mockRejectedValue('too_many') })
+    render(<PaginaEstudiantes repo={repo} />)
+    const filaAna = await screen.findByRole('listitem', { name: 'Ana Pérez' })
+    await userEvent.click(within(filaAna).getByRole('button', { name: 'Reenviar acceso' }))
+    expect(await within(filaAna).findByRole('alert')).toHaveTextContent(
+      'Se mandaron varios correos seguidos. Espera unos minutos e inténtalo otra vez.',
+    )
+  })
+
+  it('CA-19: alta con semestre, teléfono y carrera [PROVISIONAL P-45]', async () => {
+    const repo = repoFalso()
+    render(<PaginaEstudiantes repo={repo} />)
+    await screen.findByText('Ana Pérez')
+    await userEvent.type(screen.getByLabelText('Correo institucional'), 'nuevo@usfq.edu.ec')
+    await userEvent.type(screen.getByLabelText('Nombre completo'), 'Nuevo')
+    await userEvent.type(screen.getByLabelText('Semestre (opcional)'), '3')
+    await userEvent.type(screen.getByLabelText('Teléfono (opcional)'), ' 099  123 4567 ')
+    await userEvent.type(screen.getByLabelText('Carrera (opcional)'), ' Periodismo ')
+    await userEvent.click(screen.getByRole('button', { name: 'Dar de alta' }))
+    expect(repo.darDeAlta).toHaveBeenCalledWith({
+      email: 'nuevo@usfq.edu.ec',
+      full_name: 'Nuevo',
+      student_code: null,
+      semester: 3,
+      phone: '099 123 4567',
+      career: 'Periodismo',
+    })
+  })
+
+  it('CA-19: semestre fuera de rango o teléfono raro → mensaje en el campo y no llama', async () => {
+    const repo = repoFalso([ana])
+    render(<PaginaEstudiantes repo={repo} />)
+    await screen.findByText('Ana Pérez')
+    await userEvent.type(screen.getByLabelText('Correo institucional'), 'nuevo@usfq.edu.ec')
+    await userEvent.type(screen.getByLabelText('Nombre completo'), 'Nuevo')
+    await userEvent.type(screen.getByLabelText('Semestre (opcional)'), '13')
+    await userEvent.type(screen.getByLabelText('Teléfono (opcional)'), '099-12')
+    await userEvent.click(screen.getByRole('button', { name: 'Dar de alta' }))
+    expect(screen.getByText('Escribe un semestre del 1 al 12.')).toBeInTheDocument()
+    expect(screen.getByText('Escribe un teléfono de 7 a 15 dígitos.')).toBeInTheDocument()
+    expect(repo.darDeAlta).not.toHaveBeenCalled()
   })
 
   it('CA-5: correo repetido → "Ese correo ya tiene una cuenta."', async () => {
@@ -165,11 +253,51 @@ describe('Estudiantes (spec 01 §5 y §10)', () => {
     expect(await screen.findByText('No tienes permiso para hacer esto.')).toBeInTheDocument()
   })
 
+  it('CA-20: dar de baja pide confirmación con el nombre y recarga', async () => {
+    const repo = repoFalso()
+    render(<PaginaEstudiantes repo={repo} />)
+    const filaLuis = await screen.findByRole('listitem', { name: 'Luis Mora' })
+    await userEvent.click(within(filaLuis).getByRole('button', { name: 'Dar de baja' }))
+    expect(within(filaLuis).getByText('¿Dar de baja a Luis Mora? Ya no podrá entrar.')).toBeInTheDocument()
+    expect(repo.darDeBaja).not.toHaveBeenCalled()
+    await userEvent.click(within(filaLuis).getByRole('button', { name: 'Sí, dar de baja' }))
+    expect(repo.darDeBaja).toHaveBeenCalledWith('u-luis')
+    expect(repo.listar).toHaveBeenCalledTimes(2)
+  })
+
+  it('dar de baja se puede cancelar', async () => {
+    const repo = repoFalso()
+    render(<PaginaEstudiantes repo={repo} />)
+    const filaAna = await screen.findByRole('listitem', { name: 'Ana Pérez' })
+    await userEvent.click(within(filaAna).getByRole('button', { name: 'Dar de baja' }))
+    await userEvent.click(within(filaAna).getByRole('button', { name: 'Cancelar' }))
+    expect(within(filaAna).queryByText(/Ya no podrá entrar/)).not.toBeInTheDocument()
+    expect(repo.darDeBaja).not.toHaveBeenCalled()
+  })
+
+  it('una cuenta dada de baja muestra la etiqueta y ninguna acción', async () => {
+    const baja: Estudiante = { ...ana, id: 'u-baja', nombre: 'Rosa Vela', estado: 'deactivated' }
+    render(<PaginaEstudiantes repo={repoFalso([baja])} />)
+    const fila = await screen.findByRole('listitem', { name: 'Rosa Vela' })
+    expect(within(fila).getByText('Dada de baja')).toBeInTheDocument()
+    expect(within(fila).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('error al dar de baja → mensaje sin códigos técnicos', async () => {
+    const repo = repoFalso([ana], { darDeBaja: vi.fn().mockRejectedValue('not_found') })
+    render(<PaginaEstudiantes repo={repo} />)
+    const filaAna = await screen.findByRole('listitem', { name: 'Ana Pérez' })
+    await userEvent.click(within(filaAna).getByRole('button', { name: 'Dar de baja' }))
+    await userEvent.click(within(filaAna).getByRole('button', { name: 'Sí, dar de baja' }))
+    expect(await screen.findByText('No encontramos esa cuenta. Actualiza la lista.')).toBeInTheDocument()
+  })
+
   it('CA-13: en inglés', async () => {
     await i18n.changeLanguage('en')
     render(<PaginaEstudiantes repo={repoFalso()} />)
     expect(await screen.findByRole('heading', { name: 'Students', level: 1 })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add student' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Resend access' })).toHaveLength(2)
     expect(screen.getByText('Blocked until Tue, Dec 15')).toBeInTheDocument()
     expect(document.body.textContent).not.toMatch(/Estudiantes|Bloquear|Dar de alta|Correo/)
   })

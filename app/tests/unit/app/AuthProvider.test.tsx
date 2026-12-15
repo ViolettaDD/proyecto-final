@@ -120,4 +120,22 @@ describe('AuthProvider (spec 01 §6)', () => {
     await waitFor(() => expect(h.maybeSingle).toHaveBeenCalledTimes(2))
     expect(texto()).toBe('dentro:Ana')
   })
+
+  it('necesitaClave sigue a user_metadata.password_set y se actualiza con USER_UPDATED (spec 01 §4)', async () => {
+    h.maybeSingle.mockResolvedValue({ data: fila, error: null })
+    function VerClave() {
+      const s = useSession()
+      return <p data-testid="clave">{s.usuario ? String(s.necesitaClave) : 'fuera'}</p>
+    }
+    render(
+      <AuthProvider>
+        <VerClave />
+      </AuthProvider>,
+    )
+    await waitFor(() => expect(screen.getByTestId('clave').textContent).toBe('true'))
+    act(() =>
+      h.alCambiar?.('USER_UPDATED', { user: { ...usuario, user_metadata: { password_set: true } } }),
+    )
+    await waitFor(() => expect(screen.getByTestId('clave').textContent).toBe('false'))
+  })
 })

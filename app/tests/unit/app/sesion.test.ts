@@ -7,6 +7,9 @@ const fila: FilaPerfil = {
   email: 'ana@usfq.edu.ec',
   full_name: 'Ana Pérez',
   student_code: '00212345',
+  semester: 5,
+  phone: '099 123 4567',
+  career: 'Cine',
   role: 'student',
   account_status: 'active',
   blocked_until: null,
@@ -34,9 +37,17 @@ describe('resolverPerfil (spec 01 §6)', () => {
       nombre: 'Ana Pérez',
       correo: 'ana@usfq.edu.ec',
       codigoBanner: '00212345',
+      semestre: 5,
+      telefono: '099 123 4567',
+      carrera: 'Cine',
       bloqueadoHasta: null,
       motivoBloqueo: null,
     })
+  })
+
+  it('RN-40: datos opcionales ausentes o con tipo raro → null', () => {
+    const r = resolverPerfil({ app_metadata: {} }, { tipo: 'fila', fila: { ...fila, semester: '5', phone: '', career: null } }, ahora)
+    expect(r.perfil).toMatchObject({ semestre: null, telefono: null, carrera: null })
   })
 
   it('bloqueo vigente → blocked con fecha; vencido → active (P-24: igual entra)', () => {

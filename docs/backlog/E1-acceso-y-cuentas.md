@@ -9,17 +9,21 @@ Entrar con la cuenta de la USFQ, cuentas que crea el administrador, bajas, bloqu
 
 ## H-E1-01. Entrar con el correo de la USFQ
 
-- **Historia:** Como estudiante, quiero entrar con mi correo institucional y un código que me llega al correo, para no tener que crear ni recordar otra contraseña.
+- **Historia:** Como estudiante, quiero entrar con mi correo institucional y mi contraseña, y crearla o recuperarla con un enlace que me llega al correo, para entrar rápido sin depender de que llegue un correo cada vez.
 - **Prioridad:** Núcleo (alcance 1).
-- **Estado en `main`:** Hecha, con el código al correo como plan B mientras TI no conecte el login de la U [PROVISIONAL P-05]. Además hay una opción secundaria "Entrar con clave" que pidió el equipo el 2 dic y que choca con RN-03; está anotada en la [deuda técnica](../deuda-tecnica.md) (DT-A2).
-- **Reglas:** RN-01, RN-02, RN-03 · P-05, P-30.
-- **Spec:** [01, historia H-1, §4 y CA-1 a CA-4](../specs/01-acceso-y-cuentas/spec.md).
-- **Pantalla:** Login, `/acceso`.
+- **Estado en `main`:** Hecha en la rama `feat/acceso-contrasenas`; falta aplicarla en Supabase ([despliegue.md](../specs/01-acceso-y-cuentas/despliegue.md) §7 a §10) (D-48, DE-22: desde el 15 dic, con enlace al correo en lugar de código). En `main` se entra con el código al correo y hay una opción secundaria "Entrar con clave" sin forma de crear la clave.
+- **Reglas:** RN-01, RN-02, RN-03 · D-48 · P-05, P-30.
+- **Spec:** [01, historia H-1, §4, §4.1 y CA-1 a CA-4, CA-15 a CA-18, CA-23](../specs/01-acceso-y-cuentas/spec.md).
+- **Pantalla:** Login, `/acceso`; Crear contraseña, `/acceso/clave`.
 - **Criterios:**
-  - DADO un estudiante dado de alta, CUANDO pide el código y lo escribe, ENTONCES entra a `/` y en Perfil ve su nombre, su correo, su código Banner y "Activa".
-  - DADO un correo de la USFQ que nadie dio de alta, CUANDO pide el código, ENTONCES ve el mismo mensaje que en el caso anterior, no le llega nada y no se crea ninguna cuenta.
-  - DADO un correo que no es de la USFQ (por ejemplo, de Gmail), CUANDO pide el código, ENTONCES ve "Usa tu correo de la USFQ." y la página no llama a Supabase.
-  - DADO un código incorrecto o vencido, CUANDO lo envía, ENTONCES ve "El código no es válido o ya venció. Pide uno nuevo." y puede pedir otro a los 60 segundos.
+  - DADO un estudiante con contraseña creada, CUANDO escribe su correo y su contraseña, ENTONCES entra a `/`.
+  - DADO una contraseña mala, un correo sin alta o una cuenta dada de baja, CUANDO intenta entrar, ENTONCES ve el mismo "El correo o la contraseña no son correctos.".
+  - DADO un estudiante recién dado de alta, CUANDO abre el enlace que le llegó, ENTONCES la página le pide crear su contraseña (mínimo 8 caracteres) antes de dejarlo seguir.
+  - DADO un estudiante que olvidó su contraseña, CUANDO pide un enlace y lo abre, ENTONCES crea una contraseña nueva y entra.
+  - DADO un estudiante dado de alta, CUANDO pide el enlace, ENTONCES ve "Si tu correo está registrado, te enviamos un enlace a {correo}." y puede pedir otro a los 60 segundos.
+  - DADO un correo de la USFQ que nadie dio de alta, CUANDO pide el enlace, ENTONCES ve el mismo mensaje que en el caso anterior, no le llega nada y no se crea ninguna cuenta.
+  - DADO un correo que no es de la USFQ (por ejemplo, de Gmail), CUANDO pide el enlace, ENTONCES ve "Usa tu correo de la USFQ." y la página no llama a Supabase.
+  - DADO un enlace vencido, ya usado o abierto por el antivirus del correo, CUANDO lo abre, ENTONCES ve "Ese enlace ya no sirve…" y puede pedir otro ahí mismo.
   - DADO cualquier persona en `/acceso`, CUANDO mira la pantalla, ENTONCES no hay botón de "Crear cuenta" ni de entrar con Google o Microsoft.
 
 
@@ -55,12 +59,14 @@ Entrar con la cuenta de la USFQ, cuentas que crea el administrador, bajas, bloqu
 
 - **Historia:** Como administrador, quiero dar de alta a un estudiante con su correo, su nombre y su código Banner, para que solo entre quien yo autoricé.
 - **Prioridad:** Núcleo (alcance 2).
-- **Estado en `main`:** Hecha.
-- **Reglas:** RN-01, RN-02 · D-03.
-- **Spec:** [01, historia H-4, §5 y CA-5, CA-12](../specs/01-acceso-y-cuentas/spec.md).
+- **Estado en `main`:** Hecha. El correo de acceso al crear la cuenta y "Reenviar acceso" (DE-23) están hechos en la rama `feat/acceso-contrasenas`; falta desplegar `crear-estudiante` con el secreto `SITE_URL` ([despliegue.md](../specs/01-acceso-y-cuentas/despliegue.md) §9).
+- **Reglas:** RN-01, RN-02 · D-03 · DE-23 [PROVISIONAL].
+- **Spec:** [01, historia H-4, §5 y CA-5, CA-12, CA-21, CA-22](../specs/01-acceso-y-cuentas/spec.md).
 - **Pantalla:** Estudiantes, `/admin/estudiantes`.
 - **Criterios:**
-  - DADO el administrador en Estudiantes, CUANDO da de alta un correo de la USFQ con nombre y código, ENTONCES el estudiante aparece en la lista como "Activa".
+  - DADO el administrador en Estudiantes, CUANDO da de alta un correo de la USFQ con nombre y código, ENTONCES el estudiante aparece en la lista como "Activa" y le llega un correo con un enlace para crear su contraseña.
+  - DADO que el correo no salió, CUANDO termina el alta, ENTONCES la cuenta queda creada y la página dice que use "Reenviar acceso".
+  - DADO un estudiante activo o bloqueado, CUANDO el administrador toca "Reenviar acceso", ENTONCES le llega otro enlace; si lo toca otra vez antes de un minuto, ve "Se mandaron varios correos seguidos…".
   - DADO un correo que ya tiene cuenta, CUANDO el administrador lo da de alta otra vez, ENTONCES ve "Ese correo ya tiene una cuenta."
   - DADO un correo que no es de la USFQ, CUANDO el administrador intenta darlo de alta, ENTONCES ve "Usa un correo de la USFQ."
   - DADO que no hay estudiantes, CUANDO el administrador abre Estudiantes, ENTONCES ve "Todavía no hay estudiantes." con el botón "Dar de alta".
@@ -85,13 +91,13 @@ Entrar con la cuenta de la USFQ, cuentas que crea el administrador, bajas, bloqu
 
 - **Historia:** Como administrador, quiero dar de baja a un estudiante que ya no está en la U, para que no pueda volver a entrar.
 - **Prioridad:** Núcleo (alcance 2).
-- **Estado en `main`:** Pendiente. La base ya tiene el estado "Dada de baja" y la página saca a una cuenta dada de baja, pero no hay botón para darla de baja ni se bloquea la cuenta en Auth (tarea T11 de la spec).
+- **Estado en `main`:** Hecha en la rama `feat/acceso-contrasenas`; falta aplicarla en Supabase ([despliegue.md](../specs/01-acceso-y-cuentas/despliegue.md) §7 a §10) (tarea T19 de la spec). En `main` la base ya tiene el estado "Dada de baja" y la página saca a una cuenta dada de baja, pero no hay botón para darla de baja ni se bloquea la cuenta en Auth.
 - **Reglas:** RN-04, RN-37 · D-03.
-- **Spec:** [01, historia H-5, §5 y CA-8](../specs/01-acceso-y-cuentas/spec.md).
+- **Spec:** [01, historia H-5, §5, CA-8 y CA-20](../specs/01-acceso-y-cuentas/spec.md).
 - **Pantalla:** Estudiantes, `/admin/estudiantes`.
 - **Criterios:**
   - DADO un estudiante activo, CUANDO el administrador lo da de baja y confirma, ENTONCES la lista dice "Dada de baja".
-  - DADO un estudiante dado de baja, CUANDO pide el código, ENTONCES ve el mensaje de siempre y no puede entrar.
+  - DADO un estudiante dado de baja, CUANDO pide el enlace o escribe su contraseña, ENTONCES ve el mensaje de siempre y no puede entrar.
   - DADO un estudiante dado de baja que tenía la sesión abierta, CUANDO recarga la página, ENTONCES la sesión se cierra con "Tu cuenta fue dada de baja. Escribe a la bodega COCOA."
 
 
@@ -99,9 +105,9 @@ Entrar con la cuenta de la USFQ, cuentas que crea el administrador, bajas, bloqu
 
 - **Historia:** Como administrador, quiero registrar el correo, el nombre, el semestre, el teléfono y la carrera de cada estudiante al darlo de alta, para tener sus datos a mano.
 - **Prioridad:** Después (alcance 3, ficha del estudiante). Lo pidió el cliente el 2 dic (D-42).
-- **Estado en `main`:** Pendiente. Hoy el alta pide correo, nombre y código Banner.
+- **Estado en `main`:** Hecha en la rama `feat/acceso-contrasenas`; falta aplicarla en Supabase ([despliegue.md](../specs/01-acceso-y-cuentas/despliegue.md) §7 a §10) (tarea T20 de la spec). En `main` el alta pide correo, nombre y código Banner.
 - **Reglas:** RN-40 · D-42 · P-45 (qué datos son obligatorios), P-16.
-- **Spec:** todavía no tiene. Va en una actualización de la [spec 01](../specs/01-acceso-y-cuentas/spec.md) (§5, alta) antes de programarla.
+- **Spec:** [01, historia H-4, §5 y CA-19](../specs/01-acceso-y-cuentas/spec.md).
 - **Pantalla:** Estudiantes, `/admin/estudiantes` (formulario "Dar de alta").
 - **Criterios:**
   - DADO el administrador en el formulario "Dar de alta", CUANDO lo abre, ENTONCES ve campos para correo, nombre, semestre, teléfono y carrera [PROVISIONAL P-45].

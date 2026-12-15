@@ -36,7 +36,7 @@ Vamos a hacer desde cero una página web, pensada primero para el celular, donde
 
 ## 2. Usuarios
 
-Estudiantes. Son de cine, periodismo y comunicación, y su cuenta la crea el administrador. Casi siempre entran desde el celular, entre clases. Necesitan entrar con su correo y contraseña de la U, buscar qué hay libre para una fecha y hora, armar un carrito con varios equipos, kits o espacios, mandar todo en una sola solicitud, ver si está pendiente, aprobada o rechazada, cancelar si hace falta, revisar su historial y recibir avisos y recordatorios por correo.
+Estudiantes. Son de cine, periodismo y comunicación, y su cuenta la crea el administrador. Casi siempre entran desde el celular, entre clases. Necesitan entrar con su correo de la U y su contraseña, buscar qué hay libre para una fecha y hora, armar un carrito con varios equipos, kits o espacios, mandar todo en una sola solicitud, ver si está pendiente, aprobada o rechazada, cancelar si hace falta, revisar su historial y recibir avisos y recordatorios por correo.
 
 Administradores. Son dos: Santiago y Luis Daniel. También usan mucho el celular. Necesitan crear, dar de baja y bloquear estudiantes, aprobar o rechazar solicitudes, cambiar cualquier carrito o solicitud, agregar, editar y quitar equipos, unidades, kits y espacios, cambiar el estado de los equipos, configurar horarios, dejar notas en las reservas, ver su panel del día y sacar reportes.
 
@@ -57,7 +57,7 @@ Qué está hecho de cada punto, con sus historias y criterios, está en el [back
 
 Lo que va a tener:
 
-1. Inicio de sesión institucional: solo con el correo de la USFQ y la misma contraseña de la U, sin opción de registrarse (P-05).
+1. Inicio de sesión institucional: solo con el correo de la USFQ y una contraseña que crea el propio estudiante, sin opción de registrarse. La primera vez y cuando la olvida, entra con un enlace que le llega al correo institucional (D-48, P-05).
 2. Manejo de cuentas: el administrador crea, da de baja, bloquea y desbloquea estudiantes.
 3. Ficha del estudiante: el administrador ve si un estudiante está bloqueado y, al darlo de alta, registra su correo, nombre, semestre, teléfono y carrera (RN-40, P-45). Las materias y la puntuación quedan pendientes (P-40).
 4. Búsqueda por fecha: el estudiante elige primero la fecha y la hora, y solo después ve lo que está libre, como en Airbnb (qué cuenta como libre está en RN-25 y P-31).
@@ -97,7 +97,7 @@ Las numeramos para poder citarlas después en las historias de usuario y en el c
 
 - RN-01. Solo se puede entrar con correos del dominio de la USFQ (el dominio exacto está pendiente, P-30). Gmail, Outlook personal o cualquier otro se rechaza.
 - RN-02. En el inicio de sesión no hay botón de "crear cuenta". Solo entran los correos que el administrador registró antes.
-- RN-03. La contraseña es la misma de la universidad, así que nosotras no guardamos contraseñas. Para eso necesitamos que TI de la USFQ nos dé acceso (P-05).
+- RN-03. Cada estudiante crea su propia contraseña: la primera vez abre un enlace que le llega al correo institucional y la página le pide crearla; si la olvida, pide otro enlace y crea una nueva. El administrador nunca ve ni pone contraseñas. La contraseña la guarda Supabase Auth, nunca nuestras tablas (D-48). Si TI de la USFQ conecta el login de la U, esto cambia (P-05).
 - RN-04. Un estudiante dado de baja ya no puede entrar.
 - RN-40. Al dar de alta a un estudiante, el administrador registra su correo, su nombre, su semestre, su teléfono y su carrera (D-42). Qué datos son obligatorios está en P-45.
 
@@ -171,7 +171,6 @@ Las numeramos para poder citarlas después en las historias de usuario y en el c
 - Bot de WhatsApp. En la entrevista quedó como algo aparte, no para esta primera versión.
 - Que los estudiantes se registren solos. El cliente decidió que solo el administrador crea cuentas, para controlar quién entra y poder dar de baja a quien ya no está en la U.
 - Entrar con correos personales o con "Login with Google". El cliente no quiere correos personales porque no se sabe quién es quién.
-- Contraseñas propias y cómo recuperarlas. Se usa la contraseña de la U, así que no nos toca manejarlas.
 - Conectar con el workflow de la universidad y los comprobantes de pago. El cliente lo dejó para "después de diciembre".
 - El comprobante en PDF y mandarlo por correo (por ahora). En la nota de la visita está en el mismo grupo que el workflow, "después de diciembre". Falta que el cliente lo confirme (P-39).
 - Pedir un motivo al rechazar. El cliente dijo que no hace falta.
@@ -182,7 +181,7 @@ Las numeramos para poder citarlas después en las historias de usuario y en el c
 
 ## 6. Decisiones del cliente
 
-Las decisiones con fecha son de la visita del 11 de noviembre de 2026 (D-09 a D-40) y de la presentación al cliente del 2 de diciembre de 2026 (D-41 a D-47).
+Las decisiones con fecha son de la visita del 11 de noviembre de 2026 (D-09 a D-40) y de la presentación al cliente del 2 de diciembre de 2026 (D-41 a D-47). D-48 la pidió el cliente después de la presentación.
 
 De la entrevista (sin fecha):
 
@@ -208,7 +207,7 @@ Del 11 de noviembre de 2026:
 - D-17. El que devuelve tarde queda bloqueado dos semanas. El que daña un equipo, también dos semanas, automático.
 - D-18. Un equipo dañado o perdido sale del sistema.
 - D-19. Los estados de un equipo son libre, ocupado y en mantenimiento.
-- D-20. La contraseña es la misma de la universidad.
+- D-20. La contraseña es la misma de la universidad. Reemplazada por D-48.
 - D-21. Se puede cancelar hasta 1 hora antes. Si el estudiante no llega a retirar en los 30 minutos de margen, el equipo se libera.
 - D-22. Los reportes tienen las reservas por estudiante (que se pueden sacar en PDF como comprobante) y los equipos más usados.
 - D-23. Solo hay disponibilidad en horario laboral, menos las computadoras. Se retira y se devuelve de 08:30 a 17:00. Las solicitudes se pueden mandar a cualquier hora.
@@ -239,6 +238,7 @@ Del 2 de diciembre de 2026 (le mostramos el inicio de sesión, la búsqueda de p
 - D-45. El administrador puede modificar, agregar y quitar elementos de los carritos y de las reservas de los estudiantes.
 - D-46. Hay que implementar los reportes.
 - D-47. El administrador necesita entrar directo al inventario para añadir o eliminar productos desde la página, en vez de hacerlo en la base de datos.
+- D-48. Se entra con el correo institucional y una contraseña propia. El estudiante la crea la primera vez, después de entrar con un enlace que le llega al correo, y la recupera de la misma forma (el 12 de diciembre era un código; el 15 pasó a enlace por una limitación técnica, DE-22). La pidió el cliente después de la presentación del 2 de diciembre; falta anotar la fecha y la reunión en `docs/visitas/`. Reemplaza D-20.
 
 
 ## 7. Supuestos y preguntas abiertas
@@ -249,7 +249,7 @@ Para cada duda ponemos la pregunta y lo que vamos a hacer mientras no nos respon
 - P-02. ¿Qué entregamos en diciembre, un prototipo o algo listo para usar? Mientras tanto: un prototipo que funcione y que le presentamos al cliente. Qué entra depende de P-28. El cliente elige una propuesta y se implementa después.
 - P-03. ¿Qué permisos tiene la bodega COCOA? ¿Es un perfil aparte o solo el lugar? Mientras tanto: la bodega usa una cuenta de administrador y no hacemos un tercer rol.
 - P-04. ¿Los profesores tienen cuenta propia? Ya está resuelta: no son usuarios, y las computadoras y su espacio los reservan los estudiantes sin restricción (RN-17).
-- P-05. ¿Puede conseguir que TI de la USFQ nos dé acceso para conectar el inicio de sesión de la U? ¿Con qué sistema? Si no llega a tiempo, ¿le parece que en la presentación se entre con un enlace que llega al correo institucional? Mientras tanto: le pedimos el acceso a TI. Hoy la plataforma actual ofrece "Login with Microsoft", pero eso no prueba que la U use Microsoft para todo, así que no lo damos por hecho. Si no llega a tiempo, en la presentación se entra con un enlace al correo institucional, solo para correos que el administrador ya registró.
+- P-05. ¿Puede conseguir que TI de la USFQ nos dé acceso para conectar el inicio de sesión de la U? ¿Con qué sistema? Si no llega a tiempo, ¿le parece que en la presentación se entre con un enlace que llega al correo institucional? Mientras tanto: le pedimos el acceso a TI. Hoy la plataforma actual ofrece "Login with Microsoft", pero eso no prueba que la U use Microsoft para todo, así que no lo damos por hecho. Mientras no llegue, se entra con el correo institucional y una contraseña propia, que se crea y se recupera con un enlace al correo (D-48, RN-03), solo para correos que el administrador ya registró.
 - P-06. ¿Lo de "25 ítems" es el máximo o solo un ejemplo? Mientras tanto: es un ejemplo, no hay tope, y lo probamos con 25.
 - P-07. ¿La hora del carrito cuenta desde el último cambio o desde que se pone la primera cosa? ¿El carrito aparta las cosas mientras tanto? Mientras tanto: cuenta desde el último cambio y no aparta nada (va con RN-10).
 - P-08. ¿"24H" quiere decir formato de 24 horas o que se puede pedir a cualquier hora? Mientras tanto: las dos cosas.
@@ -321,7 +321,7 @@ Las historias de cada épica, con su prioridad, su estado, su spec y sus criteri
 - Lo que nos tiene que dar el cliente: el Excel de productos llega en la semana 15 (pedimos que lo adelante, P-29). El enlace de la plataforma actual ya lo tenemos y lo revisamos.
 - Tecnología: Supabase, desde cero y sin nada heredado. Podemos usar IA para desarrollar.
 - Costo: alrededor de 150 dólares al mes (falta confirmar, P-01), contra los 3.000 al año que cuesta hoy.
-- Acceso: solo con correo y contraseña de la USFQ, y para eso dependemos de TI (P-05).
+- Acceso: solo con el correo de la USFQ y una contraseña propia que se crea con un enlace al correo (D-48). Conectar el login de la U depende de TI (P-05).
 - Celular primero, para estudiantes y administradores. En español, con opción de inglés.
 - Marca: colores, logos y estilo de la USFQ y del COCOA. Los valores exactos dependen del manual de marca (P-42). Todo lo visual está en el [DESIGN.md](../../DESIGN.md) y en el [brand board](../diseno/brand-board.html).
 

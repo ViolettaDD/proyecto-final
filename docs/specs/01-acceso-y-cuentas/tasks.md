@@ -34,8 +34,8 @@
 - **Terminado cuando:** las pruebas cubren lista vacía, alta feliz, alta con `409` y `400` (mensajes de la spec), bloqueo que muestra "Bloqueada hasta el …", error con Reintentar, y EN.
 - [x] Hecho
 
-## T7. Script de código de respaldo para la demo  [demo-miércoles]
-- **Qué:** `scripts/codigo-acceso-demo.mjs <correo>`: `auth.admin.generateLink({ type: 'magiclink' })` con la service_role de `scripts/.env.local` e imprime `email_otp`. No crea usuarios (si no existe, falla).
+## T7. Script de respaldo para la demo  [demo-miércoles]
+- **Qué:** `auth.admin.generateLink({ type: 'magiclink' })` con la service_role de `scripts/.env.local`. No crea usuarios (si no existe, falla). Desde el 15 dic es `scripts/enlace-acceso-demo.mjs <correo> [sitio]` e imprime el enlace (T24); antes imprimía `email_otp`.
 - **Terminado cuando:** `node --check` pasa y la ayuda (`--help`) se imprime sin `.env.local`; avisa que es solo para la demo.
 - [x] Hecho
 
@@ -55,9 +55,7 @@
 - [ ] Hecho
 
 ## T11. Baja con ban  [después]
-- **Qué:** `action: 'deactivate'` en `crear-estudiante` + botón "Dar de baja" con confirmación.
-- **Terminado cuando:** el baneado no recibe código y, si tenía sesión, la pierde al recargar (CA-8).
-- [ ] Hecho
+- Reemplazada por **T19** (12 dic).
 
 ## T12. Correos: `enviar-correo` + webhook  [después]
 - **Qué:** la función con plantillas es, filtro RN-32 y `WEBHOOK_SECRET`; instrucciones del webhook sobre `reservations`.
@@ -66,3 +64,69 @@
 
 ## T13. pg_cron: recordatorios y fin de bloqueos; `account_blocks`; `settings`  [después]
 - [ ] Hecho
+
+---
+
+# Actualización del 12 dic 2026: contraseñas (D-48), baja y más datos del alta
+> Rama `feat/acceso-contrasenas`. Spec §4, §5, §10 y CA-15 a CA-20. T10 (inactividad) sigue pendiente.
+
+## T14. Documentos: D-48, RN-03 y la spec
+- **Qué:** PRD (D-48, RN-03, alcance 1, P-05, §5), `revision.md` (punto 33), spec 01, backlog E1, `deuda-tecnica.md` (sin DT-A2), `decisiones.md` (DE-21), `AGENTS.md` (regla de acceso).
+- **Terminado cuando:** `grep "no guardamos contraseñas"` no encuentra nada vigente y cada historia enlaza a su CA.
+- [x] Hecho
+
+## T15. Lógica pura de contraseñas
+- **Qué:** `features/acceso/clave.ts` (`LARGO_MIN_CLAVE`, `validarClaveNueva`, `necesitaClave`) y `claveErrorNuevaClave` en `errores.ts`.
+- **Terminado cuando:** las pruebas de `tests/unit/acceso/clave.test.ts` y `errores.test.ts` cubren corta, no coincide, válida, marca ausente / `false` / `true`, `weak_password`, `same_password`, `reauthentication_needed` y red.
+- [x] Hecho
+
+## T16. `necesitaClave` en la sesión y en `GuardiaRol` (compartido, avisar en el grupo)
+- **Terminado cuando:** con sesión y sin `password_set`, una ruta protegida lleva a `/acceso/clave`; la sesión simulada no lo pide; las pruebas del router siguen en verde.
+- [x] Hecho
+
+## T17. Login con contraseña
+- **Qué:** `PaginaAcceso.tsx`: correo + contraseña como paso inicial; "Entra con un código" → flujo de código; al verificar el código → `/acceso/clave`.
+- **Terminado cuando:** las pruebas cubren CA-15, el código que lleva a `/acceso/clave`, dominio inválido sin llamar a Supabase, EN y sin "Crear cuenta" ni Google.
+- [x] Hecho
+
+## T18. Pantalla Crear contraseña (`/acceso/clave`) y enlace en Perfil
+- **Terminado cuando:** las pruebas cubren CA-16 a CA-18, sin sesión → `/acceso`, error de red y EN.
+- [x] Hecho
+
+## T19. Baja con ban (antes T11)
+- **Qué:** `action: 'deactivate'` en `crear-estudiante` + "Dar de baja" con confirmación en Estudiantes.
+- **Terminado cuando:** las pruebas cubren `validarBaja`, 404 a un admin, la secuencia perfil + ban, el 500 si falla una parte y la confirmación en la UI (CA-20). CA-8 se comprueba en la base alojada después de desplegar (T21).
+- [x] Hecho
+
+## T20. Semestre, teléfono y carrera en el alta (RN-40, [PROVISIONAL P-45])
+- **Qué:** migración `*_acceso_profile_extra_fields.sql`, `validarAlta` y `guardarPerfil`, formulario, lista, `AuthProvider` y Perfil.
+- **Terminado cuando:** las pruebas cubren CA-19 (vacíos permitidos, semestre fuera de rango, teléfono inválido) en la función y en la página.
+- [x] Hecho
+
+## T21. `despliegue.md` y cierre
+- **Qué:** pasos para la migración, volver a desplegar `crear-estudiante`, Auth > Providers > Email (contraseña, mínimo 8) y el recorrido nuevo.
+- **Terminado cuando:** `typecheck`, `lint`, `test`, `build` y `test:e2e` en verde con salida real; `revisor` sin fallos abiertos.
+- [x] Hecho. El humo e2e se corrió en el puerto 5174 porque el 5173 estaba ocupado por otra app de la computadora.
+
+# Actualización del 15 dic 2026: enlace al correo y correo de acceso al crear la cuenta (DE-22, DE-23)
+> Rama `feat/acceso-contrasenas`, rebasada sobre `main` después del PR #9. Spec §4.1, §5, §10 y CA-1 a CA-4, CA-16, CA-17, CA-21 a CA-23.
+
+## T22. Login con enlace al correo
+- **Qué:** `PaginaAcceso` pide el enlace con `emailRedirectTo: <origen>/acceso/clave` y queda en "revisa tu correo" (reenviar a los 60 s, usar otro correo). `enlace.ts` (`urlDelEnlace`, `enlaceConError`). `PaginaClave` sin sesión y con el error del enlace en el hash → `/acceso?motivo=enlace`, que abre el pedido de otro. Se quitan el campo del código, `verifyOtp` y `codigo.ts`. Textos es/en.
+- **Terminado cuando:** las pruebas cubren CA-1 a CA-4, CA-23, el mismo texto exista o no la cuenta y EN sin español.
+- [x] Hecho
+
+## T23. Correo de acceso al crear la cuenta y "Reenviar acceso"
+- **Qué:** `crear-estudiante` manda el enlace después de guardar el perfil (`enviarEnlace`, `POST /auth/v1/otp`, secreto `SITE_URL`) y responde `email_sent`; acción `send_access` (404 a admin, baja o inexistente; 429 `too_many`). En Estudiantes, los dos avisos del alta y "Reenviar acceso" en las filas Activa y Bloqueada.
+- **Terminado cuando:** las pruebas cubren CA-21 y CA-22 en la función, en la capa HTTP y en la página.
+- [x] Hecho
+
+## T24. Script de respaldo con enlace
+- **Qué:** `scripts/codigo-acceso-demo.mjs` pasa a `scripts/enlace-acceso-demo.mjs <correo> [sitio]`, con `redirectTo` a `<sitio>/acceso/clave`, e imprime `action_link`.
+- **Terminado cuando:** `node --check` pasa y `--help` se imprime sin leer el archivo de variables.
+- [x] Hecho
+
+## T25. Documentos
+- **Qué:** PRD (RN-03, D-48, P-05, alcance, §5), `revision.md` (punto 34), esta spec, `despliegue.md` (Redirect URLs, `SITE_URL`, ensayo), backlog E1, `decisiones.md` (DE-22, DE-23, PR-01), `deuda-tecnica.md` (DT-A8, DT-A3), `AGENTS.md` y `README.md`.
+- **Terminado cuando:** no queda "código" como forma de entrar en los documentos del carril (salvo el historial y DT-A8); `revisor` sin fallos abiertos.
+- [x] Hecho

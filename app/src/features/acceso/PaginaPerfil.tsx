@@ -1,9 +1,11 @@
 // Perfil del estudiante (spec 01 §10, H-3). P-24: el bloqueado entra y ve todo; solo no envía solicitudes.
 import { useEffect } from 'react'
+import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
 import { Cargando, ErrorPantalla } from '../../components/EstadosPantalla'
 import { useSession, type PerfilSesion } from '../../app/AuthProvider'
+import { RUTA_CLAVE } from '../../app/tipos'
 import type { EstadoCuenta } from '../../lib/estados'
 import { formatearFechaCorta, type Idioma } from '../../lib/fechas'
 import { EtiquetaCuenta } from './EtiquetaCuenta'
@@ -62,11 +64,35 @@ export function VistaPerfil({ perfil, estadoCuenta, onCerrarSesion, onReintentar
               <dt>{t('acceso:perfil.codigoBanner')}</dt>
               <dd className="numeros">{perfil.codigoBanner ?? t('acceso:perfil.sinCodigo')}</dd>
             </div>
+            {/* RN-40 [PROVISIONAL P-45]: solo si el admin los registró. */}
+            {perfil.semestre !== null && (
+              <div className={estilos.dato}>
+                <dt>{t('acceso:perfil.semestre')}</dt>
+                <dd className="numeros">{perfil.semestre}</dd>
+              </div>
+            )}
+            {perfil.carrera && (
+              <div className={estilos.dato}>
+                <dt>{t('acceso:perfil.carrera')}</dt>
+                <dd>{perfil.carrera}</dd>
+              </div>
+            )}
+            {perfil.telefono && (
+              <div className={estilos.dato}>
+                <dt>{t('acceso:perfil.telefono')}</dt>
+                <dd className="numeros">{perfil.telefono}</dd>
+              </div>
+            )}
           </dl>
         </>
       ) : (
         <ErrorPantalla onReintentar={onReintentar} />
       )}
+
+      {/* Spec 01 §4, paso 5: cambiar la contraseña (D-48). */}
+      <Link className={estilos.enlace} to={RUTA_CLAVE}>
+        {t('acceso:clave.cambiar')}
+      </Link>
 
       <Boton variante="secundario" ancho onClick={onCerrarSesion}>
         {t('common:sesion.cerrar')}

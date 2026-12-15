@@ -12,7 +12,9 @@ import estilos from './Layout.module.css'
 /** Marco de todas las pantallas: barra de arriba, contenido y menú (abajo en celular, al lado en compu). */
 export function Layout() {
   const { t } = useTranslation('common')
-  const { rol } = useSession()
+  const { rol: rolSesion, necesitaClave } = useSession()
+  // Spec 01 §4 (D-48): sin contraseña creada todavía no terminó de entrar; no se muestra el menú.
+  const rol = necesitaClave ? null : rolSesion
   const franja = useUltimaFranja()
   const items: ItemMenu[] = menuPara(rol).flatMap<ItemMenu>((item) => {
     if (item.ruta === '/') return [{ ...item, destino: conFranja('/', franja) }]

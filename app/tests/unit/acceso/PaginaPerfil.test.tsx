@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render as renderBase, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import type { ReactElement } from 'react'
 import userEvent from '@testing-library/user-event'
 import i18n from '../../../src/i18n'
 import { VistaPerfil } from '../../../src/features/acceso/PaginaPerfil'
@@ -9,11 +11,17 @@ const activo: PerfilSesion = {
   nombre: 'Ana Pérez',
   correo: 'ana@usfq.edu.ec',
   codigoBanner: '00212345',
+  semestre: 5,
+  telefono: '099 123 4567',
+  carrera: 'Cine',
   bloqueadoHasta: null,
   motivoBloqueo: null,
 }
 // 15 dic 2026 17:00 en Guayaquil.
 const bloqueado: PerfilSesion = { ...activo, bloqueadoHasta: '2026-12-15T22:00:00Z', motivoBloqueo: 'damage' }
+
+// VistaPerfil tiene un enlace (Cambiar contraseña): necesita un router.
+const render = (ui: ReactElement) => renderBase(ui, { wrapper: MemoryRouter })
 
 afterEach(async () => {
   await i18n.changeLanguage('es')
@@ -26,6 +34,11 @@ describe('Perfil (spec 01 §10, H-3)', () => {
     expect(screen.getByText('Ana Pérez')).toBeInTheDocument()
     expect(screen.getByText('ana@usfq.edu.ec')).toBeInTheDocument()
     expect(screen.getByText('00212345')).toBeInTheDocument()
+    // RN-40: semestre, teléfono y carrera si los hay.
+    expect(screen.getByText('Semestre')).toBeInTheDocument()
+    expect(screen.getByText('5')).toBeInTheDocument()
+    expect(screen.getByText('099 123 4567')).toBeInTheDocument()
+    expect(screen.getByText('Cine')).toBeInTheDocument()
     expect(screen.getByText('Activa')).toBeInTheDocument()
     expect(screen.queryByRole('note')).not.toBeInTheDocument()
   })
@@ -51,11 +64,30 @@ describe('Perfil (spec 01 §10, H-3)', () => {
     expect(screen.getByRole('note')).not.toHaveTextContent(/daño|devolución/)
   })
 
+  it('sin semestre, teléfono ni carrera no muestra esas filas', () => {
+    render(
+      <VistaPerfil
+        perfil={{ ...activo, semestre: null, telefono: null, carrera: null }}
+        estadoCuenta="active"
+        onCerrarSesion={vi.fn()}
+        onReintentar={vi.fn()}
+      />,
+    )
+    expect(screen.queryByText('Semestre')).not.toBeInTheDocument()
+    expect(screen.queryByText('Teléfono')).not.toBeInTheDocument()
+    expect(screen.queryByText('Carrera')).not.toBeInTheDocument()
+  })
+
   it('sin código Banner lo dice', () => {
     render(
       <VistaPerfil perfil={{ ...activo, codigoBanner: null }} estadoCuenta="active" onCerrarSesion={vi.fn()} onReintentar={vi.fn()} />,
     )
     expect(screen.getByText('Sin código')).toBeInTheDocument()
+  })
+
+  it('enlace "Cambiar contraseña" a /acceso/clave (spec 01 §4, paso 5)', () => {
+    render(<VistaPerfil perfil={activo} estadoCuenta="active" onCerrarSesion={vi.fn()} onReintentar={vi.fn()} />)
+    expect(screen.getByRole('link', { name: 'Cambiar contraseña' })).toHaveAttribute('href', '/acceso/clave')
   })
 
   it('cerrar sesión llama a la función de la sesión', async () => {
