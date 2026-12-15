@@ -1,6 +1,5 @@
-// Crear o cambiar la contraseña (spec 01 §4, RN-03, D-48). Se llega aquí después de entrar con el
-// código al correo (primera vez u "olvidé mi contraseña"), desde Perfil o porque GuardiaRol vio que
-// falta crearla. La contraseña la guarda Supabase Auth, nunca nuestras tablas.
+// Crear o cambiar la contraseña (spec 01 §4, RN-03, D-48). Se llega aquí al abrir el enlace del
+// correo (primera vez u "olvidé mi contraseña"), desde Perfil o porque GuardiaRol vio que falta crearla. La contraseña la guarda Supabase Auth, nunca nuestras tablas.
 import { useState, type FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -12,6 +11,7 @@ import { RUTA_ACCESO } from '../../app/tipos'
 import { supabase } from '../../lib/supabase'
 import { LARGO_MIN_CLAVE, validarClaveNueva, type ErrorClaveNueva } from './clave'
 import { destinoTrasEntrar } from './destino'
+import { enlaceConError } from './enlace'
 import { claveErrorNuevaClave } from './errores'
 import estilos from './PaginaClave.module.css'
 
@@ -41,7 +41,11 @@ export function PaginaClave({ auth = supabase.auth }: { auth?: ClienteAuthClave 
   if (!cargandoSesion && primeraVez === null) setPrimeraVez(necesitaClave)
 
   if (cargandoSesion) return <Cargando />
-  if (!usuario || !rol) return <Navigate to={RUTA_ACCESO} replace />
+  if (!usuario || !rol) {
+    // El enlace venció, ya se usó o lo abrió el antivirus del correo: se avisa y se pide otro (CA-23).
+    const destino = enlaceConError(ubicacion.hash) ? `${RUTA_ACCESO}?motivo=enlace` : RUTA_ACCESO
+    return <Navigate to={destino} replace />
+  }
   // Se navega cuando la sesión ya trae password_set (USER_UPDATED); antes, GuardiaRol devolvería aquí.
   if (guardada && !necesitaClave) {
     const desde = (ubicacion.state as { desde?: string } | null)?.desde

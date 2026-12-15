@@ -44,7 +44,7 @@ export function claveError(error: unknown): string {
   const propio = (message.startsWith('acceso.') ? message.slice('acceso.'.length) : code) || ''
   const normal = EQUIVALENTES[propio] ?? propio
   if ((CODIGOS_PROPIOS as readonly string[]).includes(normal)) return `errores.${normal}`
-  if (code === 'otp_expired' || code === 'invalid_otp') return 'errores.codigoInvalido'
+  if (code === 'otp_expired' || code === 'invalid_otp') return 'errores.enlaceInvalido'
   if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' || status === 429) {
     return 'errores.demasiadosIntentos'
   }
@@ -69,12 +69,12 @@ export function claveErrorNuevaClave(error: unknown): string {
 }
 
 /**
- * Al pedir el código, estos errores delatan si el correo tiene cuenta (inexistente, baja, registro
+ * Al pedir el enlace, estos errores delatan si el correo tiene cuenta (inexistente, baja, registro
  * apagado). Se ocultan: la pantalla dice lo mismo que si se hubiera enviado.
  * El límite POR CORREO (over_email_send_rate_limit, 60 s) solo existe para cuentas reales: también se
- * oculta (el código anterior sigue sirviendo). El límite por IP (over_request_rate_limit) sí se muestra.
+ * oculta (el enlace anterior sigue sirviendo). El límite por IP (over_request_rate_limit) sí se muestra.
  */
-export function ocultarAlPedirCodigo(error: unknown): boolean {
+export function ocultarAlPedirEnlace(error: unknown): boolean {
   if (esErrorDeRed(error)) return false
   const { code, message } = partes(error)
   const ocultos = ['otp_disabled', 'signup_disabled', 'user_not_found', 'user_banned', 'over_email_send_rate_limit']

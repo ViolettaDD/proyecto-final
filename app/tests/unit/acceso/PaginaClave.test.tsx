@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import type { User } from '@supabase/supabase-js'
 import i18n from '../../../src/i18n'
 import type { Sesion } from '../../../src/app/AuthProvider'
@@ -22,17 +22,22 @@ function authFalso(respuesta: { error: unknown } = { error: null }) {
   return { updateUser: vi.fn<ClienteAuthClave['updateUser']>().mockResolvedValue(respuesta) }
 }
 
-function arbol(auth: ClienteAuthClave, desde?: string) {
+function arbol(auth: ClienteAuthClave, desde?: string, hash = '') {
   return (
-    <MemoryRouter initialEntries={[{ pathname: '/acceso/clave', state: desde ? { desde } : null }]}>
+    <MemoryRouter initialEntries={[{ pathname: '/acceso/clave', hash, state: desde ? { desde } : null }]}>
       <Routes>
         <Route path="/acceso/clave" element={<PaginaClave auth={auth} />} />
-        <Route path="/acceso" element={<p>pantalla login</p>} />
+        <Route path="/acceso" element={<PantallaLogin />} />
         <Route path="/" element={<p>pantalla inicio</p>} />
         <Route path="/reservas" element={<p>pantalla reservas</p>} />
       </Routes>
     </MemoryRouter>
   )
+}
+
+function PantallaLogin() {
+  const { search } = useLocation()
+  return <p>pantalla login{search}</p>
 }
 
 async function escribir(clave: string, repetida: string) {
@@ -57,6 +62,12 @@ describe('Crear contraseña (spec 01 §4, CA-16 a CA-18)', () => {
     sesion = { cargando: false, usuario: null, rol: null, necesitaClave: false }
     render(arbol(authFalso()))
     expect(screen.getByText('pantalla login')).toBeInTheDocument()
+  })
+
+  it('CA-23: sin sesión porque el enlace venció o ya se usó → /acceso con el aviso del enlace', () => {
+    sesion = { cargando: false, usuario: null, rol: null, necesitaClave: false }
+    render(arbol(authFalso(), undefined, '#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid'))
+    expect(screen.getByText('pantalla login?motivo=enlace')).toBeInTheDocument()
   })
 
   it('primera vez: "Crea tu contraseña"; si ya tenía: "Crea una contraseña nueva"', () => {

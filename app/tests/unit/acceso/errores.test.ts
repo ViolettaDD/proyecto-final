@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { claveError, ocultarAlPedirCodigo } from '../../../src/features/acceso/errores'
+import { claveError, ocultarAlPedirEnlace } from '../../../src/features/acceso/errores'
 
 describe('claveError: nunca muestra texto técnico (DESIGN.md §9)', () => {
   it('traduce los errores de las funciones SQL del carril', () => {
@@ -11,8 +11,8 @@ describe('claveError: nunca muestra texto técnico (DESIGN.md §9)', () => {
     expect(claveError('invalid_domain')).toBe('errores.invalid_domain')
     expect(claveError('not_admin')).toBe('errores.not_allowed')
   })
-  it('código vencido o incorrecto', () => {
-    expect(claveError({ code: 'otp_expired', status: 403 })).toBe('errores.codigoInvalido')
+  it('enlace vencido o incorrecto', () => {
+    expect(claveError({ code: 'otp_expired', status: 403 })).toBe('errores.enlaceInvalido')
   })
   it('demasiados envíos', () => {
     expect(claveError({ code: 'over_email_send_rate_limit', status: 429 })).toBe('errores.demasiadosIntentos')
@@ -35,19 +35,19 @@ describe('claveError: nunca muestra texto técnico (DESIGN.md §9)', () => {
   })
 })
 
-describe('ocultarAlPedirCodigo: misma respuesta exista o no el correo', () => {
+describe('ocultarAlPedirEnlace: misma respuesta exista o no el correo', () => {
   it('oculta usuario inexistente, registro apagado y baneado', () => {
-    expect(ocultarAlPedirCodigo({ code: 'otp_disabled', status: 422 })).toBe(true)
-    expect(ocultarAlPedirCodigo({ code: 'signup_disabled', status: 422 })).toBe(true)
-    expect(ocultarAlPedirCodigo({ code: 'user_not_found', status: 400 })).toBe(true)
-    expect(ocultarAlPedirCodigo({ code: 'user_banned', status: 403 })).toBe(true)
-    expect(ocultarAlPedirCodigo({ message: 'Signups not allowed for otp', status: 422 })).toBe(true)
+    expect(ocultarAlPedirEnlace({ code: 'otp_disabled', status: 422 })).toBe(true)
+    expect(ocultarAlPedirEnlace({ code: 'signup_disabled', status: 422 })).toBe(true)
+    expect(ocultarAlPedirEnlace({ code: 'user_not_found', status: 400 })).toBe(true)
+    expect(ocultarAlPedirEnlace({ code: 'user_banned', status: 403 })).toBe(true)
+    expect(ocultarAlPedirEnlace({ message: 'Signups not allowed for otp', status: 422 })).toBe(true)
   })
   it('oculta el límite POR CORREO: solo existe para cuentas reales y las delataría (revisor, CA-2)', () => {
-    expect(ocultarAlPedirCodigo({ code: 'over_email_send_rate_limit', status: 429 })).toBe(true)
+    expect(ocultarAlPedirEnlace({ code: 'over_email_send_rate_limit', status: 429 })).toBe(true)
   })
   it('no oculta el límite por IP ni la red', () => {
-    expect(ocultarAlPedirCodigo({ code: 'over_request_rate_limit', status: 429 })).toBe(false)
-    expect(ocultarAlPedirCodigo(new TypeError('Failed to fetch'))).toBe(false)
+    expect(ocultarAlPedirEnlace({ code: 'over_request_rate_limit', status: 429 })).toBe(false)
+    expect(ocultarAlPedirEnlace(new TypeError('Failed to fetch'))).toBe(false)
   })
 })
