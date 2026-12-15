@@ -234,7 +234,7 @@ describe('detalle y comprobante', () => {
 
   it('si se cierra el modal mientras falla, el error se ve fuera', async () => {
     detalle(reserva())
-    let fallar = (_: Error) => {}
+    let fallar: (error: Error) => void = () => {}
     api.cancelarReserva.mockImplementation(() => new Promise<void>((_, rechazar) => { fallar = rechazar }))
     abrir('/reservas/5')
     await userEvent.click(await screen.findByRole('button', { name: 'Cancelar reserva' }))
