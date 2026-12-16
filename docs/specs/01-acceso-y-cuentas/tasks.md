@@ -130,3 +130,8 @@
 - **Qué:** PRD (RN-03, D-48, P-05, alcance, §5), `revision.md` (punto 34), esta spec, `despliegue.md` (Redirect URLs, `SITE_URL`, ensayo), backlog E1, `decisiones.md` (DE-22, DE-23, PR-01), `deuda-tecnica.md` (DT-A8, DT-A3), `AGENTS.md` y `README.md`.
 - **Terminado cuando:** no queda "código" como forma de entrar en los documentos del carril (salvo el historial y DT-A8); `revisor` sin fallos abiertos.
 - [x] Hecho
+
+## T26. Rediseño de Estudiantes (CA-15)
+- **Qué:** buscador y filtros, tabla en la compu y tarjetas en el celular, menú de acciones, confirmaciones en diálogo y alta en un panel lateral.
+- **Terminado cuando:** pruebas de `PaginaEstudiantes.test.tsx` en verde, capturas a 360 y 1280 px.
+- [ ] Pendiente
