@@ -45,7 +45,11 @@ const montar = () =>
       <PaginaInventario />
     </MemoryRouter>,
   )
-const tarjeta = (nombre: string) => screen.findByRole('listitem', { name: nombre })
+/** Toca la fila del equipo y devuelve su detalle (en el celular ocupa la pantalla). */
+const tarjeta = async (nombre: string) => {
+  await userEvent.click(within(await screen.findByRole('listitem', { name: nombre })).getByRole('link'))
+  return screen.getByRole('region', { name: nombre })
+}
 
 beforeEach(() => {
   for (const f of Object.values(api)) f.mockReset()
@@ -169,13 +173,14 @@ describe('en cada equipo (CA-4, CA-5, CA-7)', () => {
     const fx6 = await tarjeta('Cámara Sony FX6')
     const quitar = within(fx6).getByRole('button', { name: 'Quitar del catálogo' })
     await u.click(quitar)
-    const dialogo = within(fx6).getByRole('alertdialog')
+    const dialogo = within(fx6).getByRole('dialog')
     await u.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
     expect(quitar).toHaveFocus()
     await u.click(quitar)
     await u.click(within(fx6).getByRole('button', { name: 'Sí, quitar del catálogo' }))
     expect(api.publicarEquipo).toHaveBeenCalledWith(1, false)
-    const despues = await tarjeta('Cámara Sony FX6')
+    const despues = await screen.findByRole('region', { name: 'Cámara Sony FX6' })
+    await within(despues).findByRole('button', { name: 'Volver a publicar' })
     expect(within(despues).getByText('No publicado')).toBeInTheDocument()
     await u.click(within(despues).getByRole('button', { name: 'Volver a publicar' }))
     expect(api.publicarEquipo).toHaveBeenLastCalledWith(1, true)
@@ -187,10 +192,9 @@ describe('quitar una unidad (CA-6)', () => {
     const u = userEvent.setup()
     montar()
     const fx6 = await tarjeta('Cámara Sony FX6')
-    await u.click(within(fx6).getByRole('button', { name: /Ver unidades/ }))
     const quitar = within(fx6).getByRole('button', { name: 'Quitar unidad 1' })
     await u.click(quitar)
-    await u.click(within(within(fx6).getByRole('alertdialog')).getByRole('button', { name: 'Cancelar' }))
+    await u.click(within(within(fx6).getByRole('dialog')).getByRole('button', { name: 'Cancelar' }))
     expect(quitar).toHaveFocus()
   })
 
@@ -198,7 +202,6 @@ describe('quitar una unidad (CA-6)', () => {
     const u = userEvent.setup()
     montar()
     const fx6 = await tarjeta('Cámara Sony FX6')
-    await u.click(within(fx6).getByRole('button', { name: /Ver unidades/ }))
     await u.click(within(fx6).getByRole('button', { name: 'Quitar unidad 1' }))
     expect(within(fx6).getByText('¿Quitar la unidad 1? Esta acción no se puede deshacer.')).toBeInTheDocument()
     await u.click(within(fx6).getByRole('button', { name: 'Sí, quitar' }))
@@ -211,7 +214,6 @@ describe('quitar una unidad (CA-6)', () => {
     const u = userEvent.setup()
     montar()
     const fx6 = await tarjeta('Cámara Sony FX6')
-    await u.click(within(fx6).getByRole('button', { name: /Ver unidades/ }))
     await u.click(within(fx6).getByRole('button', { name: 'Quitar unidad 2' }))
     await u.click(within(fx6).getByRole('button', { name: 'Sí, quitar' }))
     expect(

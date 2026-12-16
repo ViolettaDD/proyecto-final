@@ -157,7 +157,22 @@
       "not_found": "Ese equipo ya no existe. Recarga la página.",
       "sin_permiso": "No pudimos guardar el cambio. Revisa que entraste con una cuenta de administrador.",
       "red": "No pudimos guardar el cambio. Revisa tu conexión e inténtalo otra vez."
-    }
+    },
+    "equipos_one": "{{count}} equipo",
+    "equipos_other": "{{count}} equipos",
+    "filtroCategoria": "Filtrar por categoría",
+    "todo": "Todo",
+    "sinCategoria": "Sin categoría",
+    "conNumero": "Con número",
+    "sinNumero": "Sin número",
+    "columnas": {
+      "equipo": "Equipo",
+      "total": "Total",
+      "disponibles": "Disponibles",
+      "mantenimiento": "En mantenimiento"
+    },
+    "unidadesN": "Unidades ({{count}})",
+    "volver": "Inventario"
   },
   "admin": {
     "pestanas": {

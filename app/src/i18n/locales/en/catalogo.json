@@ -157,7 +157,22 @@
       "not_found": "That equipment no longer exists. Reload the page.",
       "sin_permiso": "We couldn't save the change. Make sure you signed in with an admin account.",
       "red": "We couldn't save the change. Check your connection and try again."
-    }
+    },
+    "equipos_one": "{{count}} item",
+    "equipos_other": "{{count}} items",
+    "filtroCategoria": "Filter by category",
+    "todo": "All",
+    "sinCategoria": "No category",
+    "conNumero": "Numbered",
+    "sinNumero": "Not numbered",
+    "columnas": {
+      "equipo": "Equipment",
+      "total": "Total",
+      "disponibles": "Available",
+      "mantenimiento": "In maintenance"
+    },
+    "unidadesN": "Units ({{count}})",
+    "volver": "Inventory"
   },
   "admin": {
     "pestanas": {

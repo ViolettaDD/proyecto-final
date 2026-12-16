@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url'
 
 /** Íconos que usa la app (DESIGN.md §7). Orden alfabético. */
 const NOMBRES = [
+  'add',
   'block',
   'calendar_month',
   'check',

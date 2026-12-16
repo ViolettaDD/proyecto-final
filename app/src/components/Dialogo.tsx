@@ -28,7 +28,8 @@ export function Dialogo({ titulo, onCerrar, lateral = false, children }: Props) 
     const nodo = caja.current
     // El primer campo (o botón) que no sea la equis de cerrar.
     const enfocables = nodo ? [...nodo.querySelectorAll<HTMLElement>(ENFOCABLES)] : []
-    ;(enfocables[1] ?? enfocables[0] ?? nodo)?.focus()
+    // data-autofocus elige otro (p. ej. Cancelar en una confirmación de peligro).
+    ;(nodo?.querySelector<HTMLElement>('[data-autofocus]') ?? enfocables[1] ?? enfocables[0] ?? nodo)?.focus()
     return () => anterior?.focus()
   }, [])
 

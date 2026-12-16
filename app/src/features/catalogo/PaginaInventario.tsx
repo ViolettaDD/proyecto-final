@@ -1,15 +1,20 @@
 // Carril B. Inventario del administrador (spec 02, CA-16 a CA-19; D-31, RN-24, RN-25, RN-38).
-// Lista de equipos con contador (total / disponibles / en mantenimiento), buscador, unidades de cada
-// equipo y cambio de estado. Dañado y Extraviado piden confirmar y sacan la unidad del catálogo.
+// Lista de equipos con contador (total / disponibles / en mantenimiento), buscador, filtro por categoría,
+// detalle con sus unidades y cambio de estado. Dañado y Extraviado piden confirmar y sacan la unidad del catálogo.
 // Si la base no deja guardar (sesión simulada o sin rol admin), avisa y la pantalla sigue (DESIGN.md §9).
 // Spec 02d: agregar equipo, agregar unidades, cambiar cantidad, quitar una unidad y quitar del catálogo.
+// Rediseño: en la compu, lista y detalle lado a lado; en el celular, el detalle ocupa la pantalla.
+// El equipo elegido va en ?equipo=<id> (el "atrás" del celular vuelve a la lista).
 // Después de cada cambio se vuelve a cargar todo y el aviso queda arriba (role="status").
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
+import { Dialogo } from '../../components/Dialogo'
 import { Cargando, ErrorPantalla, Vacio } from '../../components/EstadosPantalla'
+import { Icono } from '../../components/Icono'
 import type { EstadoUnidad } from '../../lib/estados'
-import { AccionesEquipo } from './AccionesEquipo'
+import { AgregarUnidades, CantidadLote, Publicar } from './AccionesEquipo'
 import { normalizar, numeroDeUnidad } from './estadoArticulo'
 import { SeccionKits } from './SeccionKits'
 import { FormularioEquipo } from './FormularioEquipo'
@@ -28,34 +33,31 @@ import {
   type UnidadInventario,
 } from './inventarioApi'
 import { useCarga } from './useCarga'
+import { useEsCompu } from './useEsCompu'
 import estilos from './PaginaInventario.module.css'
+
+/** Sin lotes de cantidad: cada unidad va por separado (con número). */
+const conNumero = (e: EquipoInventario) => (e.lotes ?? []).length === 0
+/** null = "Sin categoría" en el filtro. */
+type FiltroCategoria = 'todo' | string | null
 
 export function PaginaInventario() {
   const { t } = useTranslation('catalogo')
   const carga = useCarga('inventario', cargarInventario)
+  const esCompu = useEsCompu()
+  const [params, setParams] = useSearchParams()
   const [consulta, setConsulta] = useState('')
+  const [categoria, setCategoria] = useState<FiltroCategoria>('todo')
   // Cambios guardados en esta sesión: unidad → estado nuevo (sin volver a cargar todo).
   const [cambios, setCambios] = useState<Record<number, EstadoUnidad>>({})
   const aplicarCambio = useCallback((id: number, estado: EstadoUnidad) => setCambios((c) => ({ ...c, [id]: estado })), [])
   const [agregando, setAgregando] = useState(false)
-  // Al cerrar el formulario (cancelar o guardar) el foco vuelve a "Agregar equipo" (DESIGN.md §10).
-  const refAgregar = useRef<HTMLDivElement>(null)
-  const cerroFormulario = useRef(false)
-  useEffect(() => {
-    if (!agregando && cerroFormulario.current) {
-      cerroFormulario.current = false
-      refAgregar.current?.querySelector('button')?.focus()
-    }
-  }, [agregando, carga.estado])
   const [aviso, setAviso] = useState<string | null>(null)
   const { reintentar } = carga
   const guardado = useCallback(
     (texto: string) => {
       setAviso(texto)
-      setAgregando((a) => {
-        if (a) cerroFormulario.current = true
-        return false
-      })
+      setAgregando(false)
       reintentar()
     },
     [reintentar],
@@ -64,27 +66,61 @@ export function PaginaInventario() {
   // Spec 02e: la misma página alterna entre equipos y kits/espacios (aria-pressed).
   const [vista, setVista] = useState<'equipos' | 'kits'>('equipos')
 
+  const todos = carga.estado === 'listo' ? carga.datos.map((e) => conCambios(e, cambios)) : []
+  const categorias = [...new Set(todos.map((e) => e.category))].sort((a, b) =>
+    a === null ? 1 : b === null ? -1 : a.localeCompare(b, 'es'),
+  )
+  const visibles = todos.filter(
+    (e) => (categoria === 'todo' || e.category === categoria) && normalizar(e.name).includes(normalizar(consulta)),
+  )
+  const idEnDireccion = Number(params.get('equipo'))
+  const enDireccion = todos.find((e) => e.id === idEnDireccion)
+  // En la compu, sin uno elegido se abre el primero de la lista.
+  const elegido = esCompu ? (enDireccion ?? visibles[0]) : enDireccion
+  const soloDetalle = !esCompu && enDireccion !== undefined
+
   return (
     <div className={estilos.pagina}>
-      <h1>{t('inventario.titulo')}</h1>
-      <div className={estilos.alternar} role="group" aria-label={t('kits.vista.etiqueta')}>
-        {(['equipos', 'kits'] as const).map((v) => (
-          <Boton
-            key={v}
-            variante="secundario"
-            aria-pressed={vista === v}
-            className={vista === v ? estilos.alternarActivo : undefined}
-            onClick={() => {
-              if (vista === v) return
-              setAviso(null)
-              setAgregando(false)
-              setVista(v)
-            }}
-          >
-            {t(`kits.vista.${v}`)}
-          </Boton>
-        ))}
-      </div>
+      {!soloDetalle && (
+        <div className={estilos.cabecera}>
+          <div>
+            <h1>{t('inventario.titulo')}</h1>
+            {carga.estado === 'listo' && <p className={estilos.ayuda}>{t('inventario.equipos', { count: todos.length })}</p>}
+          </div>
+          {vista === 'equipos' && (
+            <Boton
+              onClick={() => {
+                setAviso(null)
+                setAgregando(true)
+              }}
+            >
+              <span className={estilos.conIcono}>
+                <Icono nombre="add" tamano={20} />
+                {t('inventario.agregar')}
+              </span>
+            </Boton>
+          )}
+        </div>
+      )}
+      {!soloDetalle && (
+        <div className={estilos.alternar} role="group" aria-label={t('kits.vista.etiqueta')}>
+          {(['equipos', 'kits'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              className={estilos.pastilla}
+              aria-pressed={vista === v}
+              onClick={() => {
+                if (vista === v) return
+                setAviso(null)
+                setVista(v)
+              }}
+            >
+              {t(`kits.vista.${v}`)}
+            </button>
+          ))}
+        </div>
+      )}
       <p className={estilos.aviso} role="status">
         {aviso}
       </p>
@@ -95,122 +131,180 @@ export function PaginaInventario() {
           onAviso={setAviso}
         />
       )}
-      {vista === 'equipos' && (agregando ? (
-        <FormularioEquipo
-          onAgregado={() => guardado(t('inventario.nuevo.agregado'))}
-          onCancelar={() => {
-            cerroFormulario.current = true
-            setAgregando(false)
-          }}
-        />
-      ) : (
-        <div ref={refAgregar}>
-          <Boton
-            onClick={() => {
-              setAviso(null)
-              setAgregando(true)
-            }}
-          >
-            {t('inventario.agregar')}
-          </Boton>
-        </div>
-      ))}
       {vista === 'equipos' && carga.estado === 'cargando' && <Cargando tarjetas={4} />}
       {vista === 'equipos' && carga.estado === 'error' && (
         <ErrorPantalla mensaje={t('inventario.error')} onReintentar={carga.reintentar} />
       )}
-      {vista === 'equipos' && carga.estado === 'listo' && (
+      {vista === 'equipos' && carga.estado === 'listo' && soloDetalle && elegido && (
         <>
-          <label className={estilos.buscador}>
-            <span className="solo-lector">{t('inventario.etiquetaBuscar')}</span>
-            <IconoBuscar />
-            <input
-              type="search"
-              className={estilos.entradaBuscar}
-              placeholder={t('inventario.buscar')}
-              value={consulta}
-              onChange={(e) => setConsulta(e.target.value)}
-            />
-          </label>
-          <Lista
-            equipos={carga.datos.filter((e) => normalizar(e.name).includes(normalizar(consulta)))}
-            cambios={cambios}
-            onCambio={aplicarCambio}
-            onGuardado={guardado}
-            onVerTodo={() => setConsulta('')}
-          />
+          <Link className={estilos.volver} to={{ search: '' }}>
+            <span aria-hidden="true">←</span> {t('inventario.volver')}
+          </Link>
+          <DetalleEquipo key={elegido.id} equipo={elegido} onCambio={aplicarCambio} onGuardado={guardado} />
         </>
       )}
+      {vista === 'equipos' && carga.estado === 'listo' && !soloDetalle && (
+        <>
+          <div className={estilos.herramientas}>
+            <label className={estilos.buscador}>
+              <span className="solo-lector">{t('inventario.etiquetaBuscar')}</span>
+              <IconoBuscar />
+              <input
+                type="search"
+                className={estilos.entradaBuscar}
+                placeholder={t('inventario.buscar')}
+                value={consulta}
+                onChange={(e) => setConsulta(e.target.value)}
+              />
+            </label>
+            <div className={estilos.categorias} role="group" aria-label={t('inventario.filtroCategoria')}>
+              {(['todo', ...categorias] as FiltroCategoria[]).map((c) => (
+                <button
+                  key={c ?? '__sin'}
+                  type="button"
+                  className={estilos.pastilla}
+                  aria-pressed={categoria === c}
+                  onClick={() => setCategoria(c)}
+                >
+                  {c === 'todo' ? t('inventario.todo') : (c ?? t('inventario.sinCategoria'))}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className={esCompu ? estilos.dosColumnas : undefined}>
+            {visibles.length === 0 ? (
+              <Vacio
+                mensaje={t('inventario.vacio')}
+                textoAccion={t('inventario.verTodo')}
+                onAccion={() => {
+                  setConsulta('')
+                  setCategoria('todo')
+                }}
+              />
+            ) : (
+              <Lista equipos={visibles} idElegido={esCompu ? (elegido?.id ?? null) : null} />
+            )}
+            {esCompu && elegido && (
+              <DetalleEquipo key={elegido.id} equipo={elegido} onCambio={aplicarCambio} onGuardado={guardado} enPanel />
+            )}
+          </div>
+        </>
+      )}
+      {agregando && (
+        <Dialogo titulo={t('inventario.nuevo.titulo')} lateral onCerrar={() => setAgregando(false)}>
+          <FormularioEquipo onAgregado={() => guardado(t('inventario.nuevo.agregado'))} onCancelar={() => setAgregando(false)} />
+        </Dialogo>
+      )}
+      {/* Mantiene la dirección con un equipo que existe: si se quitó, vuelve a la lista. */}
+      <LimpiarDireccion invalida={carga.estado === 'listo' && params.has('equipo') && !enDireccion} onLimpiar={() => setParams({}, { replace: true })} />
     </div>
   )
 }
 
-interface ListaProps {
-  equipos: EquipoInventario[]
-  cambios: Record<number, EstadoUnidad>
-  onCambio: (id: number, estado: EstadoUnidad) => void
-  onGuardado: (aviso: string) => void
-  onVerTodo: () => void
+function LimpiarDireccion({ invalida, onLimpiar }: { invalida: boolean; onLimpiar: () => void }) {
+  useEffect(() => {
+    if (invalida) onLimpiar()
+  }, [invalida, onLimpiar])
+  return null
 }
 
-function Lista({ equipos, cambios, onCambio, onGuardado, onVerTodo }: ListaProps) {
+function conCambios(e: EquipoInventario, cambios: Record<number, EstadoUnidad>): EquipoInventario {
+  return { ...e, unidades: e.unidades.map((u) => ({ ...u, status: cambios[u.id] ?? u.status })) }
+}
+
+function Lista({ equipos, idElegido }: { equipos: EquipoInventario[]; idElegido: number | null }) {
   const { t } = useTranslation('catalogo')
-  if (equipos.length === 0) return <Vacio mensaje={t('inventario.vacio')} textoAccion={t('inventario.verTodo')} onAccion={onVerTodo} />
   return (
-    <ul className={estilos.lista}>
-      {equipos.map((e) => (
-        <TarjetaEquipo
-          key={e.id}
-          equipo={{ ...e, unidades: e.unidades.map((u) => ({ ...u, status: cambios[u.id] ?? u.status })) }}
-          onCambio={onCambio}
-          onGuardado={onGuardado}
-        />
-      ))}
-    </ul>
+    <div className={estilos.tabla}>
+      <div className={estilos.encabezadoTabla} aria-hidden="true">
+        <span>{t('inventario.columnas.equipo')}</span>
+        <span>{t('inventario.columnas.total')}</span>
+        <span>{t('inventario.columnas.disponibles')}</span>
+        <span>{t('inventario.columnas.mantenimiento')}</span>
+      </div>
+      <ul className={estilos.listaEquipos}>
+        {equipos.map((e) => (
+          <FilaEquipo key={e.id} equipo={e} elegida={e.id === idElegido} />
+        ))}
+      </ul>
+    </div>
   )
 }
 
-interface TarjetaProps {
+function FilaEquipo({ equipo: e, elegida }: { equipo: EquipoInventario; elegida: boolean }) {
+  const { t } = useTranslation('catalogo')
+  const id = useId()
+  const conteo = contarEquipo(e)
+  return (
+    <li className={`${estilos.filaEquipo} ${elegida ? estilos.elegida : ''}`} aria-labelledby={`${id}-nombre`}>
+      <Link to={{ search: `?equipo=${e.id}` }} className={estilos.enlaceFila} aria-current={elegida ? 'true' : undefined}>
+        <span className={estilos.celdaEquipo}>
+          <strong id={`${id}-nombre`}>{e.name}</strong>
+          <span className={estilos.categoria}>
+            {e.category ?? t('inventario.sinCategoria')} · {t(conNumero(e) ? 'inventario.conNumero' : 'inventario.sinNumero')}
+          </span>
+          {e.publicado === false && <span className={estilos.noPublicado}>{t('inventario.noPublicado')}</span>}
+        </span>
+        <span className={`numeros ${estilos.numero}`} aria-hidden="true">
+          {conteo.total}
+        </span>
+        <span className={`numeros ${estilos.numero} ${estilos.disponibles}`} aria-hidden="true">
+          {conteo.disponibles}
+        </span>
+        <span className={`numeros ${estilos.numero} ${estilos.apagado}`} aria-hidden="true">
+          {conteo.mantenimiento}
+        </span>
+        <span className="solo-lector">{t('inventario.contador', conteo)}</span>
+      </Link>
+    </li>
+  )
+}
+
+interface DetalleProps {
   equipo: EquipoInventario
   onCambio: (id: number, estado: EstadoUnidad) => void
   onGuardado: (aviso: string) => void
+  enPanel?: boolean
 }
 
-function TarjetaEquipo({ equipo, onCambio, onGuardado }: TarjetaProps) {
+function DetalleEquipo({ equipo, onCambio, onGuardado, enPanel = false }: DetalleProps) {
   const { t } = useTranslation('catalogo')
   const id = useId()
-  const [abierto, setAbierto] = useState(false)
   const conteo = contarEquipo(equipo)
+  const Titulo = enPanel ? 'h2' : 'h1'
   return (
-    <li className={estilos.tarjeta} aria-labelledby={`${id}-nombre`}>
-      <div className={estilos.encabezado}>
-        <h2 id={`${id}-nombre`} className={estilos.nombre}>
-          {equipo.name}
-        </h2>
-        {equipo.category && <p className={estilos.categoria}>{equipo.category}</p>}
-        <p className={`numeros ${estilos.contador}`}>{t('inventario.contador', conteo)}</p>
+    <section className={estilos.detalle} aria-labelledby={`${id}-nombre`}>
+      <div className={estilos.cabeceraDetalle}>
+        <div className={estilos.textoDetalle}>
+          <Titulo id={`${id}-nombre`} className={estilos.nombre}>
+            {equipo.name}
+          </Titulo>
+          <p className={estilos.categoria}>
+            {equipo.category ?? t('inventario.sinCategoria')} · {t(conNumero(equipo) ? 'inventario.conNumero' : 'inventario.sinNumero')}
+            {equipo.publicado === false && <span className={estilos.noPublicado}>{t('inventario.noPublicado')}</span>}
+          </p>
+          <p className={`numeros ${estilos.contador}`}>{t('inventario.contador', conteo)}</p>
+        </div>
+        <Publicar equipo={equipo} onGuardado={onGuardado} />
       </div>
-      <AccionesEquipo equipo={equipo} onGuardado={onGuardado} />
       {equipo.unidades.length > 0 && (
-        <Boton
-          variante="secundario"
-          aria-expanded={abierto}
-          aria-controls={`${id}-unidades`}
-          onClick={() => setAbierto((a) => !a)}
-        >
-          {t('inventario.verUnidades', { count: equipo.unidades.length })}
-        </Boton>
+        <div className={estilos.bloqueUnidades}>
+          <h3 className={estilos.subtitulo}>{t('inventario.unidadesN', { count: equipo.unidades.length })}</h3>
+          <ul className={estilos.unidades}>
+            {equipo.unidades.map((u, i) => (
+              <li key={u.id}>
+                <FilaUnidad unidad={u} numero={numeroDeUnidad(u.name, i)} onCambio={onCambio} onGuardado={onGuardado} />
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-      {abierto && (
-        <ul id={`${id}-unidades`} className={estilos.unidades}>
-          {equipo.unidades.map((u, i) => (
-            <li key={u.id}>
-              <FilaUnidad unidad={u} numero={numeroDeUnidad(u.name, i)} onCambio={onCambio} onGuardado={onGuardado} />
-            </li>
-          ))}
-        </ul>
+      {conNumero(equipo) ? (
+        <AgregarUnidades productoId={equipo.id} onGuardado={onGuardado} />
+      ) : (
+        (equipo.lotes ?? []).map((l) => <CantidadLote key={l.id} lote={l} onGuardado={onGuardado} />)
       )}
-    </li>
+    </section>
   )
 }
 
@@ -307,12 +401,10 @@ function FilaUnidad({
     <div className={estilos.unidad} role="group" aria-label={etiqueta}>
       <div className={estilos.datosUnidad}>
         <span className={estilos.numeroUnidad}>{etiqueta}</span>
-        {unidad.serial_number && (
-          <span className={estilos.serie}>
-            <span className="solo-lector">{t('catalogo:inventario.serie')}: </span>
-            <span>{unidad.serial_number}</span>
-          </span>
-        )}
+        <span className={estilos.serie}>
+          <span>{t('catalogo:inventario.serie')}: </span>
+          <span>{unidad.serial_number ?? '—'}</span>
+        </span>
         <EtiquetaUnidad estado={unidad.status} />
       </div>
       <label className={estilos.campoEstado}>
@@ -334,17 +426,20 @@ function FilaUnidad({
       </label>
       <div ref={refQuitar}>
         <Boton
-          variante="texto"
+          variante="secundario"
           aria-label={t('catalogo:inventario.quitarUnidad', { numero })}
           disabled={guardando || quitando === 'guardando'}
           onClick={() => setQuitando('confirmar')}
         >
-          {t('catalogo:inventario.quitar')}
+          <span className={estilos.conIcono}>
+            <Icono nombre="delete" tamano={20} />
+            {t('catalogo:inventario.quitar')}
+          </span>
         </Boton>
       </div>
       {quitando && (
-        <div className={estilos.confirmar} role="alertdialog" aria-labelledby={`${id}-quitar`}>
-          <p id={`${id}-quitar`}>{t('catalogo:inventario.confirmarQuitar', { numero })}</p>
+        <Dialogo titulo={etiqueta} onCerrar={() => quitando !== 'guardando' && setQuitando(null)}>
+          <p>{t('catalogo:inventario.confirmarQuitar', { numero })}</p>
           <div className={estilos.botonesConfirmar}>
             <Boton
               variante="peligro"
@@ -354,19 +449,11 @@ function FilaUnidad({
             >
               {t('catalogo:inventario.siQuitar')}
             </Boton>
-            <Boton
-              variante="secundario"
-              autoFocus
-              disabled={quitando === 'guardando'}
-              onClick={() => {
-                setQuitando(null)
-                refQuitar.current?.querySelector('button')?.focus()
-              }}
-            >
+            <Boton variante="secundario" data-autofocus disabled={quitando === 'guardando'} onClick={() => setQuitando(null)}>
               {t('catalogo:inventario.cancelar')}
             </Boton>
           </div>
-        </div>
+        </Dialogo>
       )}
       {guardando && (
         <p className={estilos.ayuda} role="status">
@@ -374,8 +461,8 @@ function FilaUnidad({
         </p>
       )}
       {pendiente && (
-        <div className={estilos.confirmar} role="alertdialog" aria-labelledby={`${id}-confirmar`}>
-          <p id={`${id}-confirmar`}>
+        <Dialogo titulo={etiqueta} onCerrar={() => !guardando && setPendiente(null)}>
+          <p>
             {t('catalogo:inventario.confirmar', { numero, estado: t(`common:estados.unidad.${pendiente}`) })}
           </p>
           <div className={estilos.botonesConfirmar}>
@@ -391,19 +478,11 @@ function FilaUnidad({
                 {t('catalogo:inventario.siMarcar')}
               </span>
             </Boton>
-            <Boton
-              variante="secundario"
-              autoFocus
-              disabled={guardando}
-              onClick={() => {
-                setPendiente(null)
-                refLista.current?.focus()
-              }}
-            >
+            <Boton variante="secundario" data-autofocus disabled={guardando} onClick={() => setPendiente(null)}>
               {t('catalogo:inventario.cancelar')}
             </Boton>
           </div>
-        </div>
+        </Dialogo>
       )}
       {error && (
         <p id={`${id}-error`} className={estilos.error} role="alert">

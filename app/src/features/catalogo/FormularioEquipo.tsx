@@ -56,17 +56,14 @@ export function FormularioEquipo({ onAgregado, onCancelar }: Props) {
   const mensaje = error && t(`inventario.errores.${error === 'in_use' ? 'red' : error}`)
 
   return (
-    <form className={estilos.formulario} aria-labelledby={`${id}-titulo`} onSubmit={(e) => void enviar(e)} noValidate>
-      <h2 id={`${id}-titulo`} className={estilos.nombre}>
-        {t('inventario.nuevo.titulo')}
-      </h2>
+    // Va dentro del panel lateral "Nuevo equipo": el título lo pone el panel.
+    <form className={`${estilos.formulario} ${estilos.formularioPanel}`} aria-label={t('inventario.nuevo.titulo')} onSubmit={(e) => void enviar(e)} noValidate>
       <label className={estilos.campoEstado}>
         <span className={estilos.etiquetaEstado}>{t('inventario.nuevo.nombre')}</span>
         <input
           className={estilos.selectorEstado}
           value={nombre}
           maxLength={120}
-          autoFocus
           aria-invalid={campoConError === 'nombre' || undefined}
           aria-describedby={describir('nombre')}
           onChange={(e) => setNombre(e.target.value)}
@@ -121,12 +118,12 @@ export function FormularioEquipo({ onAgregado, onCancelar }: Props) {
           {mensaje}
         </p>
       )}
-      <div className={estilos.botonesConfirmar}>
+      <div className={estilos.pieFormulario}>
+        <Boton variante="texto" disabled={guardando} onClick={onCancelar}>
+          {t('inventario.nuevo.cancelar')}
+        </Boton>
         <Boton type="submit" cargando={guardando} textoCargando={t('inventario.nuevo.guardando')}>
           {t('inventario.nuevo.guardar')}
-        </Boton>
-        <Boton variante="secundario" disabled={guardando} onClick={onCancelar}>
-          {t('inventario.nuevo.cancelar')}
         </Boton>
       </div>
     </form>

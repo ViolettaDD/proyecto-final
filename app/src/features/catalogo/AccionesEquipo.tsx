@@ -1,8 +1,11 @@
 // Carril B. Acciones de cada equipo en Inventario (spec 02d CA-4, CA-5 y CA-7): agregar unidades (con número),
 // cambiar la cantidad (sin número) y quitar del catálogo o volver a publicar. Avisa a la página para recargar.
+// Rediseño: son piezas sueltas que arma el detalle del equipo; la confirmación va en un diálogo.
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
+import { Dialogo } from '../../components/Dialogo'
+import { Icono } from '../../components/Icono'
 import {
   agregarUnidades,
   cambiarCantidad,
@@ -18,24 +21,6 @@ interface Props {
   onGuardado: (aviso: string) => void
 }
 
-export function AccionesEquipo({ equipo, onGuardado }: Props) {
-  const { t } = useTranslation('catalogo')
-  const lotes = equipo.lotes ?? []
-  const conNumero = lotes.length === 0
-  return (
-    <div className={estilos.acciones}>
-      {conNumero ? (
-        <AgregarUnidades productoId={equipo.id} onGuardado={onGuardado} />
-      ) : (
-        lotes.map((l) => <CantidadLote key={l.id} lote={l} onGuardado={onGuardado} />)
-      )}
-      <Publicar equipo={equipo} onGuardado={onGuardado} />
-      {/* El texto acompaña al color: el estado nunca va solo con color (DESIGN.md §10). */}
-      {equipo.publicado === false && <p className={estilos.noPublicado}>{t('inventario.noPublicado')}</p>}
-    </div>
-  )
-}
-
 /** Clave de i18n y opciones del mensaje de un error al guardar. */
 function mensajeDe(err: unknown, contexto: 'unidad' | 'cantidad'): [string, Record<string, unknown>] {
   if (!(err instanceof ErrorInventario)) return ['inventario.errores.red', {}]
@@ -47,7 +32,7 @@ function mensajeDe(err: unknown, contexto: 'unidad' | 'cantidad'): [string, Reco
   return [`inventario.errores.${err.codigo}`, {}]
 }
 
-function AgregarUnidades({ productoId, onGuardado }: { productoId: number; onGuardado: (aviso: string) => void }) {
+export function AgregarUnidades({ productoId, onGuardado }: { productoId: number; onGuardado: (aviso: string) => void }) {
   const { t } = useTranslation('catalogo')
   const id = useId()
   const [cuantas, setCuantas] = useState('1')
@@ -83,7 +68,10 @@ function AgregarUnidades({ productoId, onGuardado }: { productoId: number; onGua
         />
       </label>
       <Boton variante="secundario" cargando={guardando} textoCargando={t('inventario.guardando')} onClick={() => void agregar()}>
-        {t('inventario.agregarUnidades')}
+        <span className={estilos.conIcono}>
+          <Icono nombre="add" tamano={20} />
+          {t('inventario.agregarUnidades')}
+        </span>
       </Boton>
       {error && (
         <p id={`${id}-error`} className={estilos.error} role="alert">
@@ -95,7 +83,7 @@ function AgregarUnidades({ productoId, onGuardado }: { productoId: number; onGua
   )
 }
 
-function CantidadLote({ lote, onGuardado }: { lote: { id: number; quantity: number }; onGuardado: (aviso: string) => void }) {
+export function CantidadLote({ lote, onGuardado }: { lote: { id: number; quantity: number }; onGuardado: (aviso: string) => void }) {
   const { t } = useTranslation('catalogo')
   const id = useId()
   const [cantidad, setCantidad] = useState(String(lote.quantity))
@@ -144,7 +132,7 @@ function CantidadLote({ lote, onGuardado }: { lote: { id: number; quantity: numb
   )
 }
 
-function Publicar({ equipo, onGuardado }: Props) {
+export function Publicar({ equipo, onGuardado }: Props) {
   const { t } = useTranslation('catalogo')
   const id = useId()
   const [confirmando, setConfirmando] = useState(false)
@@ -172,7 +160,7 @@ function Publicar({ equipo, onGuardado }: Props) {
   return (
     <div ref={refContenedor} className={estilos.filaAccion}>
       <Boton
-        variante={publicado ? 'texto' : 'secundario'}
+        variante="secundario"
         cargando={guardando && !confirmando}
         textoCargando={t('inventario.guardando')}
         aria-describedby={error ? `${id}-error` : undefined}
@@ -181,25 +169,17 @@ function Publicar({ equipo, onGuardado }: Props) {
         {t(publicado ? 'inventario.quitarCatalogo' : 'inventario.volverPublicar')}
       </Boton>
       {confirmando && (
-        <div className={estilos.confirmar} role="alertdialog" aria-labelledby={`${id}-confirmar`}>
-          <p id={`${id}-confirmar`}>{t('inventario.confirmarDespublicar', { nombre: equipo.name })}</p>
+        <Dialogo titulo={t('inventario.quitarCatalogo')} onCerrar={() => !guardando && setConfirmando(false)}>
+          <p>{t('inventario.confirmarDespublicar', { nombre: equipo.name })}</p>
           <div className={estilos.botonesConfirmar}>
             <Boton variante="peligro" cargando={guardando} textoCargando={t('inventario.guardando')} onClick={() => void guardar(false)}>
               {t('inventario.siDespublicar')}
             </Boton>
-            <Boton
-              variante="secundario"
-              autoFocus
-              disabled={guardando}
-              onClick={() => {
-                setConfirmando(false)
-                refContenedor.current?.querySelector('button')?.focus()
-              }}
-            >
+            <Boton variante="secundario" data-autofocus disabled={guardando} onClick={() => setConfirmando(false)}>
               {t('inventario.cancelar')}
             </Boton>
           </div>
-        </div>
+        </Dialogo>
       )}
       {error && (
         <p id={`${id}-error`} className={estilos.error} role="alert">
