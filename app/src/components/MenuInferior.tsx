@@ -21,6 +21,7 @@ const ICONOS: Readonly<Record<string, NombreIcono>> = {
   espacios: 'domain',
   reservas: 'calendar_month',
   hoy: 'today',
+  solicitudes: 'description',
   perfil: 'person',
   estudiantes: 'group',
   inventario: 'inventory_2',

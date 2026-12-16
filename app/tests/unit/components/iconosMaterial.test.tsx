@@ -92,6 +92,15 @@ describe('MenuInferior', () => {
     expect(trazoDe('Inicio')).toBe(TRAZOS.home)
   })
 
+  it('Solicitudes usa el documento, relleno cuando está activo', () => {
+    render(
+      <MemoryRouter initialEntries={['/admin/solicitudes']}>
+        <MenuInferior items={[{ ruta: '/admin/solicitudes', claveTexto: 'common:nav.solicitudes' }]} />
+      </MemoryRouter>,
+    )
+    expect(trazoDe('Solicitudes')).toBe(RELLENOS.description)
+  })
+
   it('el activo sin versión rellena usa la normal', () => {
     render(
       <MemoryRouter initialEntries={['/explorar']}>
