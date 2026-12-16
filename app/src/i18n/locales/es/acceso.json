@@ -72,7 +72,30 @@
     "confirmarBajaPregunta": "¿Dar de baja a {{nombre}}? Ya no podrá entrar.",
     "confirmarBaja": "Sí, dar de baja",
     "reenviarAcceso": "Reenviar acceso",
-    "accesoEnviado": "Enviamos un enlace a {{correo}}."
+    "accesoEnviado": "Enviamos un enlace a {{correo}}.",
+    "cuentas_one": "{{count}} cuenta",
+    "cuentas_other": "{{count}} cuentas",
+    "etiquetaBuscar": "Buscar estudiante",
+    "buscar": "Buscar por nombre o correo...",
+    "etiquetaFiltros": "Filtrar por estado",
+    "filtros": {
+      "todas": "Todas ({{count}})",
+      "activas": "Activas ({{count}})",
+      "bloqueadas": "Bloqueadas ({{count}})",
+      "bajas": "Dadas de baja ({{count}})"
+    },
+    "sinCoincidencias": "Nadie coincide con tu búsqueda.",
+    "columnas": {
+      "nombre": "Nombre",
+      "correo": "Correo",
+      "estado": "Estado",
+      "acciones": "Acciones"
+    },
+    "masAcciones": "Más acciones para {{nombre}}",
+    "introAlta": "Le enviaremos un enlace a su correo institucional para que cree su contraseña.",
+    "opcional": "Opcional",
+    "cerrar": "Cerrar",
+    "tituloBloqueo": "Bloquear a {{nombre}}"
   },
   "cuenta": {
     "bloqueadaHasta": "Bloqueada hasta el {{fecha}}",

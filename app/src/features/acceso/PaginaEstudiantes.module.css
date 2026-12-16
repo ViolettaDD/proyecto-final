@@ -18,13 +18,75 @@
   text-wrap: balance;
 }
 
-.bloque {
+/* Spec 01 CA-15: buscador y filtros. */
+.herramientas {
   display: flex;
-  flex-direction: column;
-  gap: var(--esp-5);
-  padding: var(--esp-4);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.buscador {
+  display: flex;
+  flex: 1 1 16rem;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-4);
   border: 1px solid var(--color-borde);
-  border-radius: var(--radio-l);
+  border-radius: var(--radio-pill);
+  background: var(--color-blanco);
+}
+
+.buscador:focus-within {
+  box-shadow: var(--anillo-foco);
+}
+
+.buscador input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: var(--texto-cuerpo);
+  outline: none;
+}
+
+.filtros {
+  display: flex;
+  gap: var(--esp-2);
+  overflow-x: auto;
+}
+
+.filtro {
+  flex: none;
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-4);
+  border: 0;
+  border-radius: var(--radio-pill);
+  background: var(--color-gris-claro);
+  color: var(--color-negro);
+  font: var(--texto-pequeno);
+  cursor: pointer;
+}
+
+.filtro[aria-pressed='true'] {
+  background: var(--color-rojo-suave);
+  color: var(--color-rojo);
+  font-weight: 700;
+}
+
+.filtro:focus-visible {
+  box-shadow: var(--anillo-foco);
+  outline: none;
+}
+
+/* Tarjetas en el celular; tabla desde 1024 px. */
+.tabla {
+  min-width: 0;
+}
+
+.encabezadoTabla {
+  display: none;
 }
 
 .lista {
@@ -43,18 +105,129 @@
   padding: var(--esp-4);
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-l);
+  background: var(--color-blanco);
+  min-width: 0;
+}
+
+.celdaNombre {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+.iniciales {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radio-pill);
+  background: var(--color-gris-claro);
+  font: var(--texto-pequeno);
+  font-weight: 700;
+}
+
+.textoNombre {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--esp-2);
+}
+
+.avisoFila {
+  grid-column: 1 / -1;
+}
+
+.alFinal {
+  text-align: right;
+}
+
+.conIcono {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+@media (min-width: 1024px) {
+  .tabla {
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-l);
+    background: var(--color-blanco);
+    box-shadow: var(--sombra-1);
+    overflow: visible;
+  }
+
+  .encabezadoTabla,
+  .fila {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2.5fr) 15rem;
+    align-items: center;
+    column-gap: var(--esp-4);
+    padding: var(--esp-3) var(--esp-4);
+  }
+
+  .encabezadoTabla {
+    border-radius: var(--radio-l) var(--radio-l) 0 0;
+    background: var(--color-gris-claro);
+    font: var(--texto-pequeno);
+    font-weight: 700;
+  }
+
+  .lista {
+    gap: 0;
+  }
+
+  .fila {
+    border: 0;
+    border-top: 1px solid var(--color-borde);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .lista > .fila:first-child {
+    border-top: 0;
+  }
+}
+
+/* Panel de alta y diálogos. */
+.formulario {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.subtitulo {
+  margin: var(--esp-2) 0 0;
+  font: var(--texto-h3);
+}
+
+.dosCampos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--esp-3);
+}
+
+.pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--esp-3);
+  margin-top: auto;
 }
 
 .secundario {
   font: var(--texto-pequeno);
   color: var(--color-gris);
   overflow-wrap: anywhere;
-}
-
-.acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--esp-2);
 }
 
 .confirmar {

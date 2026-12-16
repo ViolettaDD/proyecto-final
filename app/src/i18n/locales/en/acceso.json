@@ -72,7 +72,30 @@
     "confirmarBajaPregunta": "Deactivate {{nombre}}? They will no longer be able to log in.",
     "confirmarBaja": "Yes, deactivate",
     "reenviarAcceso": "Resend access",
-    "accesoEnviado": "We sent a link to {{correo}}."
+    "accesoEnviado": "We sent a link to {{correo}}.",
+    "cuentas_one": "{{count}} account",
+    "cuentas_other": "{{count}} accounts",
+    "etiquetaBuscar": "Search students",
+    "buscar": "Search by name or email...",
+    "etiquetaFiltros": "Filter by status",
+    "filtros": {
+      "todas": "All ({{count}})",
+      "activas": "Active ({{count}})",
+      "bloqueadas": "Blocked ({{count}})",
+      "bajas": "Deactivated ({{count}})"
+    },
+    "sinCoincidencias": "No one matches your search.",
+    "columnas": {
+      "nombre": "Name",
+      "correo": "Email",
+      "estado": "Status",
+      "acciones": "Actions"
+    },
+    "masAcciones": "More actions for {{nombre}}",
+    "introAlta": "We'll send a link to their university email so they can create a password.",
+    "opcional": "Optional",
+    "cerrar": "Close",
+    "tituloBloqueo": "Block {{nombre}}"
   },
   "cuenta": {
     "bloqueadaHasta": "Blocked until {{fecha}}",

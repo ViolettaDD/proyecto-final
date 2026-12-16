@@ -134,4 +134,4 @@
 ## T26. Rediseño de Estudiantes (CA-15)
 - **Qué:** buscador y filtros, tabla en la compu y tarjetas en el celular, menú de acciones, confirmaciones en diálogo y alta en un panel lateral.
 - **Terminado cuando:** pruebas de `PaginaEstudiantes.test.tsx` en verde, capturas a 360 y 1280 px.
-- [ ] Pendiente
+- [x] Hecho. `PaginaEstudiantes` con buscador, filtros, tabla en la compu y tarjetas en el celular; `MenuAcciones` (⋮) y `Dialogo` (confirmaciones y panel de alta).
