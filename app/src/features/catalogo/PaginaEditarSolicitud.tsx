@@ -18,6 +18,7 @@ import {
   esEditable,
   hayCambios,
   type ArticuloConIds,
+  type CodigoEdicion,
   type ArticuloEditable,
   type ProblemaArticulo,
 } from './editarSolicitud'
@@ -77,7 +78,8 @@ function Editor({ solicitud: s, topes }: Datos) {
   const [original] = useState(() => desdeSolicitud(s.items as ArticuloConIds[]))
   const [lista, setLista] = useState<ArticuloEditable[]>(original)
   const [guardando, setGuardando] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  // Se guarda el código, no el texto: así el mensaje cambia de idioma con el botón ES / EN (RN-34).
+  const [error, setError] = useState<CodigoEdicion | null>(null)
   const [problemas, setProblemas] = useState<ProblemaArticulo[]>([])
   const [topesNuevos, setTopesNuevos] = useState<Map<number, number>>(new Map())
   const enCurso = useRef(false) // sin doble toque (DESIGN.md §7)
@@ -135,7 +137,7 @@ function Editor({ solicitud: s, topes }: Datos) {
     } catch (e) {
       const err = errorDeEdicion(e)
       setProblemas(err.detalle)
-      setError(t(`catalogo:admin.editar.errores.${err.codigo}`))
+      setError(err.codigo)
     } finally {
       enCurso.current = false
       setGuardando(false)
@@ -145,11 +147,6 @@ function Editor({ solicitud: s, topes }: Datos) {
   return (
     <>
       {encabezado}
-      {error && (
-        <p className={estilos.error} role="alert">
-          {error}
-        </p>
-      )}
 
       <section className={estilos.seccion} aria-labelledby="titulo-articulos">
         <h2 id="titulo-articulos" className={estilos.rotulo}>
@@ -215,6 +212,12 @@ function Editor({ solicitud: s, topes }: Datos) {
         }}
       />
 
+      {/* Junto a los botones: en el celular, "Guardar cambios" queda al fondo de la página. */}
+      {error && (
+        <p className={estilos.error} role="alert">
+          {t(`catalogo:admin.editar.errores.${error}`)}
+        </p>
+      )}
       <div className={estilos.acciones}>
         <Boton
           ancho

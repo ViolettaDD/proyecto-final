@@ -157,6 +157,11 @@ describe('Editar artículos de una solicitud (spec 02c)', () => {
     await usuario.click(screen.getByRole('button', { name: 'Guardar cambios' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Revisa que entraste con una cuenta de administrador.')
     expect(screen.queryByRole('listitem', { name: 'Trípode' })).not.toBeInTheDocument()
+    // El mensaje sigue el idioma (RN-34).
+    await act(async () => {
+      await i18n.changeLanguage('en')
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent('Check that you logged in with an administrator account.')
   })
 
   it('Descartar vuelve sin llamar a la base (CA-6)', async () => {
