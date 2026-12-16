@@ -11,3 +11,4 @@
 - [ ] T9. Aplicar las migraciones en la base alojada (dueña del proyecto) y correr `npm run db:types`.
 - [ ] T10. Probar con dos sesiones de admin aprobando a la vez: PGlite usa una sola conexión y no puede comprobar el candado.
 - [x] T11. H-E3-06. Confirmar la cancelación sin pedir motivo, y mostrar el resultado con `change_request_status`, sin migración.
+- [x] T12. Aplicar el rediseño aprobado de §9 en el carrito, historial y detalle del carril C.

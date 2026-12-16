@@ -120,7 +120,7 @@ function Contenido({ detalle }: { detalle: DetalleReserva }) {
 
   return (
     <>
-      <header className={estilos.entre}>
+      <header className={estilos.cabeceraPagina}>
         <h1 className="numeros" ref={tituloReserva} tabIndex={-1}>{codigo}</h1>
         <EtiquetaEstado estado={reserva.status} />
       </header>
