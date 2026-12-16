@@ -87,7 +87,7 @@
     "motivo": "Motivo de la cancelación"
   },
   "frases": {
-    "pending": "Tu reserva está en espera de aprobación. Te notificaremos por correo institucional.",
+    "pending": "Tu reserva está en espera de aprobación. Lo verás en Mis reservas y en Notificaciones.",
     "approved": "Tu solicitud ha sido aprobada. Retira en bodega COCOA: {{retiro}}; tienes {{minutos}} min de margen.",
     "declined": "Tu solicitud no fue aprobada. Puedes buscar otra fecha o equipo.",
     "cancelled": "Cancelaste esta reserva.",

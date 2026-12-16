@@ -118,7 +118,7 @@ describe('revisión y envío', () => {
     expect(await screen.findByRole('heading', { name: 'Tu reserva está en espera de aprobación' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/reservas/5/enviada')
     expect(screen.getByText('#R-10458')).toBeInTheDocument()
-    // DT-C5: no promete correo; con el dominio de prueba de Resend no le llega a todos.
+    // C2: no promete correo; con el dominio de prueba de Resend no le llega a todos.
     expect(screen.getByText(/Mis reservas y en Notificaciones/)).toBeInTheDocument()
     expect(screen.queryByText(/correo/i)).not.toBeInTheDocument()
   })
@@ -189,6 +189,13 @@ describe('detalle y comprobante', () => {
     })
     return evento
   }
+
+  it('en espera: dice dónde se verá el resultado, sin prometer correo (C2, DT-A3)', async () => {
+    detalle(reserva({ status: 'pending' }))
+    abrir('/reservas/5')
+    expect(await screen.findByText('Tu reserva está en espera de aprobación. Lo verás en Mis reservas y en Notificaciones.')).toBeInTheDocument()
+    expect(screen.queryByText(/notificaremos/i)).not.toBeInTheDocument()
+  })
 
   it('Volver y Escape cierran el modal y devuelven el foco al botón que lo abrió (CA-6b)', async () => {
     detalle(reserva())

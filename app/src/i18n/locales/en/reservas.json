@@ -87,7 +87,7 @@
     "motivo": "Cancellation reason"
   },
   "frases": {
-    "pending": "Your reservation is pending approval. We'll notify you by university email.",
+    "pending": "Your reservation is pending approval. You'll see updates in My reservations and in Notifications.",
     "approved": "Your request was approved. Pick up at the COCOA storeroom: {{retiro}}; you have a {{minutos}} min margin.",
     "declined": "Your request wasn't approved. You can look for another date or item.",
     "cancelled": "You cancelled this reservation.",
