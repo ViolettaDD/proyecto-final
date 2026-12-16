@@ -392,6 +392,11 @@
     },
     "capacidad_one": "Capacidad: {{count}} persona",
     "capacidad_other": "Capacidad: {{count}} personas",
-    "sinEquipos": "No pudimos cargar los equipos para elegir piezas. Vuelve a \"Equipos\" e inténtalo otra vez."
+    "sinEquipos": "No pudimos cargar los equipos para elegir piezas. Vuelve a \"Equipos\" e inténtalo otra vez.",
+    "total_one": "{{count}} kit o espacio",
+    "total_other": "{{count}} kits y espacios",
+    "columna": "Kit o espacio",
+    "piezasTitulo": "Piezas",
+    "tituloQuitarPieza": "Quitar pieza"
   }
 }

@@ -392,6 +392,11 @@
     },
     "capacidad_one": "Capacity: {{count}} person",
     "capacidad_other": "Capacity: {{count}} people",
-    "sinEquipos": "We couldn't load the equipment to choose pieces. Go back to \"Equipment\" and try again."
+    "sinEquipos": "We couldn't load the equipment to choose pieces. Go back to \"Equipment\" and try again.",
+    "total_one": "{{count}} kit or space",
+    "total_other": "{{count}} kits and spaces",
+    "columna": "Kit or space",
+    "piezasTitulo": "Pieces",
+    "tituloQuitarPieza": "Remove piece"
   }
 }

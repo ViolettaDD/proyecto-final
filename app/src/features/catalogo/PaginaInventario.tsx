@@ -65,6 +65,8 @@ export function PaginaInventario() {
 
   // Spec 02e: la misma página alterna entre equipos y kits/espacios (aria-pressed).
   const [vista, setVista] = useState<'equipos' | 'kits'>('equipos')
+  const [totalKits, setTotalKits] = useState<number | null>(null)
+  const cerrarAgregar = useCallback(() => setAgregando(false), [])
 
   const todos = carga.estado === 'listo' ? carga.datos.map((e) => conCambios(e, cambios)) : []
   const categorias = [...new Set(todos.map((e) => e.category))].sort((a, b) =>
@@ -77,7 +79,7 @@ export function PaginaInventario() {
   const enDireccion = todos.find((e) => e.id === idEnDireccion)
   // En la compu, sin uno elegido se abre el primero de la lista.
   const elegido = esCompu ? (enDireccion ?? visibles[0]) : enDireccion
-  const soloDetalle = !esCompu && enDireccion !== undefined
+  const soloDetalle = !esCompu && (vista === 'kits' ? params.has('kit') : enDireccion !== undefined)
 
   return (
     <div className={estilos.pagina}>
@@ -85,21 +87,22 @@ export function PaginaInventario() {
         <div className={estilos.cabecera}>
           <div>
             <h1>{t('inventario.titulo')}</h1>
-            {carga.estado === 'listo' && <p className={estilos.ayuda}>{t('inventario.equipos', { count: todos.length })}</p>}
+            {vista === 'equipos' && carga.estado === 'listo' && (
+              <p className={estilos.ayuda}>{t('inventario.equipos', { count: todos.length })}</p>
+            )}
+            {vista === 'kits' && totalKits !== null && <p className={estilos.ayuda}>{t('kits.total', { count: totalKits })}</p>}
           </div>
-          {vista === 'equipos' && (
-            <Boton
-              onClick={() => {
-                setAviso(null)
-                setAgregando(true)
-              }}
-            >
-              <span className={estilos.conIcono}>
-                <Icono nombre="add" tamano={20} />
-                {t('inventario.agregar')}
-              </span>
-            </Boton>
-          )}
+          <Boton
+            onClick={() => {
+              setAviso(null)
+              setAgregando(true)
+            }}
+          >
+            <span className={estilos.conIcono}>
+              <Icono nombre="add" tamano={20} />
+              {t(vista === 'kits' ? 'kits.agregar' : 'inventario.agregar')}
+            </span>
+          </Boton>
         </div>
       )}
       {!soloDetalle && (
@@ -114,6 +117,7 @@ export function PaginaInventario() {
                 if (vista === v) return
                 setAviso(null)
                 setVista(v)
+                if (params.has('equipo') || params.has('kit')) setParams({}, { replace: true })
               }}
             >
               {t(`kits.vista.${v}`)}
@@ -129,6 +133,9 @@ export function PaginaInventario() {
           equipos={carga.estado === 'listo' ? carga.datos : []}
           errorEquipos={carga.estado === 'error'}
           onAviso={setAviso}
+          agregando={agregando}
+          onCerrarAgregar={cerrarAgregar}
+          onTotal={setTotalKits}
         />
       )}
       {vista === 'equipos' && carga.estado === 'cargando' && <Cargando tarjetas={4} />}
@@ -190,7 +197,7 @@ export function PaginaInventario() {
           </div>
         </>
       )}
-      {agregando && (
+      {vista === 'equipos' && agregando && (
         <Dialogo titulo={t('inventario.nuevo.titulo')} lateral onCerrar={() => setAgregando(false)}>
           <FormularioEquipo onAgregado={() => guardado(t('inventario.nuevo.agregado'))} onCancelar={() => setAgregando(false)} />
         </Dialogo>

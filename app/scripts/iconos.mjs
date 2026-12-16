@@ -22,6 +22,7 @@ const NOMBRES = [
   'description',
   'domain',
   'download',
+  'edit',
   'expand_less',
   'group',
   'home',

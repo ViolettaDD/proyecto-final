@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
+import { Dialogo } from '../../components/Dialogo'
+import { Icono } from '../../components/Icono'
 import { numeroDeUnidad } from './estadoArticulo'
 import { ErrorInventario, ESTADOS_QUE_SACAN, type EquipoInventario } from './inventarioApi'
 import { agregarPieza, claveErrorKit, quitarPieza, type KitInventario, type PiezaKit } from './kitsApi'
@@ -34,13 +36,27 @@ export function PiezasKit({ kit, equipos, onGuardado, onPiezaQuitada }: Props) {
   )
 }
 
-function FilaPieza({ pieza, onGuardado, onQuitada }: { pieza: PiezaKit; onGuardado: (aviso: string) => void; onQuitada: () => void }) {
+function FilaPieza({
+  pieza,
+  onGuardado,
+  onQuitada,
+}: {
+  pieza: PiezaKit
+  onGuardado: (aviso: string) => void
+  onQuitada: () => void
+}) {
   const { t } = useTranslation('catalogo')
   const id = useId()
   const texto =
     pieza.unidadId === null
-      ? t('kits.piezaCualquiera', { producto: pieza.producto, cantidad: pieza.cantidad })
-      : t('kits.piezaUnidad', { producto: pieza.producto, numero: numeroDeUnidad(pieza.unidad ?? '', 0) })
+      ? t('kits.piezaCualquiera', {
+          producto: pieza.producto,
+          cantidad: pieza.cantidad,
+        })
+      : t('kits.piezaUnidad', {
+          producto: pieza.producto,
+          numero: numeroDeUnidad(pieza.unidad ?? '', 0),
+        })
   const [estado, setEstado] = useState<'confirmar' | 'guardando' | null>(null)
   const [error, setError] = useState<unknown>(null)
   const refQuitar = useRef<HTMLDivElement>(null)
@@ -74,36 +90,36 @@ function FilaPieza({ pieza, onGuardado, onQuitada }: { pieza: PiezaKit; onGuarda
         <span className={estilos.textoPieza}>{texto}</span>
         <div ref={refQuitar}>
           <Boton
-            variante="texto"
+            variante="secundario"
             aria-label={t('kits.quitarPieza', { pieza: texto })}
             aria-describedby={error !== null ? `${id}-error` : undefined}
             disabled={estado === 'guardando'}
             onClick={() => setEstado('confirmar')}
           >
-            {t('kits.quitar')}
+            <span className={estilos.conIcono}>
+              <Icono nombre="delete" tamano={20} />
+              {t('kits.quitar')}
+            </span>
           </Boton>
         </div>
       </div>
       {estado && (
-        <div className={estilos.confirmar} role="alertdialog" aria-labelledby={`${id}-confirmar`}>
-          <p id={`${id}-confirmar`}>{t('kits.confirmarQuitarPieza', { pieza: texto })}</p>
+        <Dialogo titulo={t('kits.tituloQuitarPieza')} onCerrar={() => estado !== 'guardando' && setEstado(null)}>
+          <p>{t('kits.confirmarQuitarPieza', { pieza: texto })}</p>
           <div className={estilos.botonesConfirmar}>
-            <Boton variante="peligro" cargando={estado === 'guardando'} textoCargando={t('kits.guardando')} onClick={() => void quitar()}>
+            <Boton
+              variante="peligro"
+              cargando={estado === 'guardando'}
+              textoCargando={t('kits.guardando')}
+              onClick={() => void quitar()}
+            >
               {t('kits.siQuitar')}
             </Boton>
-            <Boton
-              variante="secundario"
-              autoFocus
-              disabled={estado === 'guardando'}
-              onClick={() => {
-                setEstado(null)
-                refQuitar.current?.querySelector('button')?.focus()
-              }}
-            >
+            <Boton variante="secundario" data-autofocus disabled={estado === 'guardando'} onClick={() => setEstado(null)}>
               {t('kits.cancelar')}
             </Boton>
           </div>
-        </div>
+        </Dialogo>
       )}
       {error !== null && (
         <p id={`${id}-error`} className={estilos.error} role="alert">
@@ -115,7 +131,15 @@ function FilaPieza({ pieza, onGuardado, onQuitada }: { pieza: PiezaKit; onGuarda
   )
 }
 
-function AgregarPieza({ kitId, equipos, onGuardado }: { kitId: number; equipos: EquipoInventario[]; onGuardado: (aviso: string) => void }) {
+function AgregarPieza({
+  kitId,
+  equipos,
+  onGuardado,
+}: {
+  kitId: number
+  equipos: EquipoInventario[]
+  onGuardado: (aviso: string) => void
+}) {
   const { t } = useTranslation('catalogo')
   const id = useId()
   const [equipoId, setEquipoId] = useState('')
@@ -195,41 +219,45 @@ function AgregarPieza({ kitId, equipos, onGuardado }: { kitId: number; equipos: 
           ))}
         </select>
       </label>
-      {unidades.length > 0 && (
-        <label className={estilos.campoEstado}>
-          <span className={estilos.etiquetaEstado}>{t('kits.pieza.unidad')}</span>
-          <select
-            className={estilos.selectorEstado}
-            value={unidadId}
-            aria-invalid={campoConError === 'unidad' || undefined}
-            aria-describedby={describir('unidad')}
-            onChange={(e) => setUnidadId(e.target.value)}
-          >
-            <option value="">{t('kits.pieza.cualquiera')}</option>
-            {unidades.map((u, i) => (
-              <option key={u.id} value={u.id}>
-                {t('kits.pieza.unidadN', { numero: numeroDeUnidad(u.name, i) })}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      {cualquiera && (
-        <label className={estilos.campoEstado}>
-          <span className={estilos.etiquetaEstado}>{t('kits.pieza.cantidad')}</span>
-          <input
-            className={estilos.selectorEstado}
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={20}
-            value={cantidad}
-            aria-invalid={campoConError === 'cantidad' || undefined}
-            aria-describedby={describir('cantidad')}
-            onChange={(e) => setCantidad(e.target.value)}
-          />
-        </label>
-      )}
+      <div className={estilos.filaPieza}>
+        {unidades.length > 0 && (
+          <label className={estilos.campoEstado}>
+            <span className={estilos.etiquetaEstado}>{t('kits.pieza.unidad')}</span>
+            <select
+              className={estilos.selectorEstado}
+              value={unidadId}
+              aria-invalid={campoConError === 'unidad' || undefined}
+              aria-describedby={describir('unidad')}
+              onChange={(e) => setUnidadId(e.target.value)}
+            >
+              <option value="">{t('kits.pieza.cualquiera')}</option>
+              {unidades.map((u, i) => (
+                <option key={u.id} value={u.id}>
+                  {t('kits.pieza.unidadN', {
+                    numero: numeroDeUnidad(u.name, i),
+                  })}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {cualquiera && (
+          <label className={estilos.campoEstado}>
+            <span className={estilos.etiquetaEstado}>{t('kits.pieza.cantidad')}</span>
+            <input
+              className={estilos.selectorEstado}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={20}
+              value={cantidad}
+              aria-invalid={campoConError === 'cantidad' || undefined}
+              aria-describedby={describir('cantidad')}
+              onChange={(e) => setCantidad(e.target.value)}
+            />
+          </label>
+        )}
+      </div>
       <div>
         <Boton
           variante="secundario"
@@ -238,7 +266,10 @@ function AgregarPieza({ kitId, equipos, onGuardado }: { kitId: number; equipos: 
           textoCargando={t('kits.guardando')}
           onClick={() => void agregar()}
         >
-          {t('kits.pieza.agregar')}
+          <span className={estilos.conIcono}>
+            <Icono nombre="add" tamano={20} />
+            {t('kits.pieza.agregar')}
+          </span>
         </Boton>
       </div>
       {error !== null && (

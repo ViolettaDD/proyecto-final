@@ -54,17 +54,18 @@ export function FormularioKit({ onAgregado, onCancelar }: Props) {
   }
 
   return (
-    <form className={estilos.formulario} aria-labelledby={`${id}-titulo`} onSubmit={(e) => void enviar(e)} noValidate>
-      <h2 id={`${id}-titulo`} className={estilos.nombre}>
-        {t('kits.nuevo.titulo')}
-      </h2>
+    <form
+      className={`${estilos.formulario} ${estilos.formularioPanel}`}
+      aria-label={t('kits.nuevo.titulo')}
+      onSubmit={(e) => void enviar(e)}
+      noValidate
+    >
       <label className={estilos.campoEstado}>
         <span className={estilos.etiquetaEstado}>{t('kits.nuevo.nombre')}</span>
         <input
           className={estilos.selectorEstado}
           value={nombre}
           maxLength={120}
-          autoFocus
           aria-invalid={campoConError === 'nombre' || undefined}
           aria-describedby={describir('nombre')}
           onChange={(e) => setNombre(e.target.value)}
@@ -101,12 +102,12 @@ export function FormularioKit({ onAgregado, onCancelar }: Props) {
           {t(claveErrorKit(error, 'capacidad'))}
         </p>
       )}
-      <div className={estilos.botonesConfirmar}>
+      <div className={estilos.pieFormulario}>
+        <Boton variante="texto" disabled={guardando} onClick={onCancelar}>
+          {t('kits.nuevo.cancelar')}
+        </Boton>
         <Boton type="submit" cargando={guardando} textoCargando={t('kits.nuevo.guardando')}>
           {t('kits.nuevo.guardar')}
-        </Boton>
-        <Boton variante="secundario" disabled={guardando} onClick={onCancelar}>
-          {t('kits.nuevo.cancelar')}
         </Boton>
       </div>
     </form>

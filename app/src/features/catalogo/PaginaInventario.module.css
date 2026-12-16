@@ -36,39 +36,6 @@
   color: var(--color-texto);
 }
 
-.lista {
-  display: grid;
-  gap: var(--esp-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (min-width: 1024px) {
-  .lista {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-}
-
-.tarjeta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-3);
-  padding: var(--esp-4);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-l);
-  background: var(--color-blanco);
-  box-shadow: var(--sombra-1);
-  min-width: 0;
-}
-
-.encabezado {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-1);
-}
-
 .nombre {
   font: var(--texto-h3);
   overflow-wrap: anywhere;
@@ -144,17 +111,6 @@
   border-color: var(--color-texto);
 }
 
-.confirmar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-3);
-  padding: var(--esp-3);
-  border-radius: var(--radio-m);
-  background: var(--msg-aviso-fondo);
-  color: var(--msg-aviso);
-  font: var(--texto-pequeno);
-}
-
 .conIcono {
   display: inline-flex;
   align-items: center;
@@ -222,12 +178,6 @@
   accent-color: var(--color-rojo-usfq);
 }
 
-.acciones {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-3);
-}
-
 .filaAccion {
   display: flex;
   flex-wrap: wrap;
@@ -253,12 +203,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--esp-2);
-}
-
-/* El botón activo se distingue por borde y peso, además de aria-pressed (no solo color). */
-.alternarActivo {
-  border-color: var(--color-texto);
-  font-weight: 700;
 }
 
 .piezas {
@@ -573,4 +517,33 @@
   padding: 0;
   border: 0;
   box-shadow: none;
+}
+
+/* Kits y espacios: una sola columna en la lista; piezas y "Agregar pieza" en el detalle. */
+.enlaceFila.enlaceKit,
+.encabezadoTabla.encabezadoKits {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.accionesKit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.detalle .grupoPieza {
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border: 0;
+  background: var(--color-gris-claro);
+}
+
+.filaPieza {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+.filaPieza .campoEstado {
+  flex: 1 1 9rem;
 }
