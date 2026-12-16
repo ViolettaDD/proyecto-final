@@ -30,6 +30,7 @@ Formato: ID, fecha, decisión, por qué, estado. Lo nuevo va al final.
 | DE-21 | 2026-12-12 | Carril A (spec 01, D-48): la contraseña tiene **mínimo 8 caracteres**, igual en la página (`features/acceso/clave.ts`) y en Auth > Providers > Email ("Minimum password length"). Que ya creó su contraseña se marca con `user_metadata.password_set`; es solo una marca de pantalla, no de seguridad. | El cliente no dijo un largo; 8 es lo que recomiendan las guías actuales y Supabase lo permite sin plan pago. | [PROVISIONAL] |
 | DE-22 | 2026-12-15 | Carril A (spec 01 §4.1): la primera vez y "olvidé mi contraseña" van con un **enlace** al correo, no con un código. El enlace vuelve a `/acceso/clave` con la sesión; si venció o ya se usó, la página lo dice y deja pedir otro. Reemplaza el código de acceso elegido el 1 dic. | La plantilla "Magic Link" no se puede editar sin plan pago o SMTP propio, así que el correo no puede traer el código. El riesgo de que el antivirus gaste el enlace queda en DT-A8. | [PROVISIONAL] |
 | DE-23 | 2026-12-15 | Carril A (spec 01 §5): al dar de alta a un estudiante, `crear-estudiante` le manda el enlace para crear su contraseña; el admin puede reenviarlo con "Reenviar acceso" (activas y bloqueadas). Si el correo no sale, la cuenta queda creada igual. | Así el estudiante no tiene que saber que debe pedir el enlace la primera vez. Decisión del equipo: falta llevársela al cliente (spec 01, Q-K4). | [PROVISIONAL] |
+| DE-24 | 2026-12-15 | Carril B (spec 02c, H-E4-02, RN-21, D-45): el administrador edita los artículos de una reserva. (1) Solo `pending` o `approved`. (2) Solo cambian los artículos: agregar, quitar y la cantidad de un equipo sin número; cambiar de unidad es quitar y agregar; las fechas no cambian. (3) Siempre queda al menos 1 artículo; para quitar todo se rechaza o se cancela. (4) Lo nuevo tiene que estar libre en la franja sin contarse a sí misma (`reservation_private.shortages(…, p_exclude => id)`); las En espera de otros no bloquean (RN-10). (5) Fuera de alcance: editar carritos, avisar al estudiante e historial de cambios (deuda técnica). | Pedido del cliente el 2 dic (D-45). Decidido por la dueña del carril B. | Firme |
 
 ## Esquema de la base: pendiente de completar
 
@@ -58,5 +59,7 @@ Formato: ID, fecha, decisión, por qué, estado. Lo nuevo va al final.
 
 ## Riesgos detectados en el esquema existente
 
-- `assets` tiene la política "usuarios autenticados editan" (UPDATE para cualquier `authenticated`, `true/true`): **cualquier estudiante logueado puede editar unidades**. El carril B debe cambiarla a solo administradores en cuanto exista `is_admin()` (carril A).
-- `v_catalogo` y `v_kits`: no sabemos si son `security_invoker`. Si no, saltan RLS. Confirmar con las consultas pendientes.
+Los dos riesgos que vimos el 30 nov ya se resolvieron el 1 dic, con las migraciones del carril B:
+
+- La política "usuarios autenticados editan" de `assets` se cambió por `assets_update_admin`: solo un administrador cambia unidades (`20261201120000_catalogo_assets_update_admin_only.sql`, DE-16).
+- `v_catalogo` y `v_kits` se recrearon con `security_invoker = true` (`20261201120200_catalogo_normalize_asset_status.sql`).

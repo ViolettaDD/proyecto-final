@@ -3,6 +3,7 @@ import type { RutaFeature } from '../../app/tipos'
 import { PaginaDetalleEquipo } from './PaginaDetalleEquipo'
 import { PaginaDetalleSolicitud } from './PaginaDetalleSolicitud'
 import { PaginaDetalleKit } from './PaginaDetalleKit'
+import { PaginaEditarSolicitud } from './PaginaEditarSolicitud'
 import { PaginaExplorar } from './PaginaExplorar'
 import { PaginaHoy } from './PaginaHoy'
 import { PaginaInicio } from './PaginaInicio'
@@ -21,4 +22,6 @@ export const rutas: RutaFeature[] = [
   { path: '/admin/hoy', element: <PaginaHoy />, acceso: ['admin'] },
   { path: '/admin/solicitudes', element: <PaginaSolicitudes />, acceso: ['admin'] },
   { path: '/admin/solicitudes/:id', element: <PaginaDetalleSolicitud />, acceso: ['admin'] },
+  // Spec 02c: el admin edita los artículos de una solicitud En espera o Aprobada.
+  { path: '/admin/solicitudes/:id/editar', element: <PaginaEditarSolicitud />, acceso: ['admin'] },
 ]

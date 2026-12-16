@@ -194,6 +194,49 @@
     "errores": {
       "conflict": "Can't approve: it conflicts with {{codigo}}, which is already approved.",
       "conflictSinCodigo": "Can't approve: a unit is unavailable (maintenance or out of service)."
+    },
+    "editar": {
+      "boton": "Edit items",
+      "titulo": "Edit items of {{codigo}}",
+      "volver": "Back to the request",
+      "articulos_one": "Items ({{count}})",
+      "articulos_other": "Items ({{count}})",
+      "quitar": "Remove",
+      "quitarNombre": "Remove {{nombre}}",
+      "agregar": "Add an item",
+      "buscar": "Search equipment, kit or space",
+      "buscarPlaceholder": "Name of the equipment, kit or space...",
+      "buscarBoton": "Search",
+      "ayudaBuscar": "Shows whether each one is available on this request's date.",
+      "sinResultados": "We couldn't find anything with that name for this date.",
+      "errorBusqueda": "We couldn't search. Check your connection and try again.",
+      "libres_one": "{{count}} free",
+      "libres_other": "{{count}} free",
+      "noLibre": "Not available on this date",
+      "yaEsta": "Already in the request",
+      "agregarEste": "Add to the request",
+      "guardar": "Save changes",
+      "guardando": "Saving...",
+      "descartar": "Discard",
+      "sinCambios": "No changes yet.",
+      "minimoUno": "At least one item has to stay. To remove everything, decline or cancel the request.",
+      "actualizado": "Items updated",
+      "noEditable": "This request can't be edited anymore: only Pending or Approved requests can be edited.",
+      "errores": {
+        "not_allowed": "We couldn't save the changes. Check that you logged in with an administrator account.",
+        "not_found": "This request no longer exists.",
+        "not_editable": "This request can't be edited anymore: only Pending or Approved requests can be edited.",
+        "invalid_items": "One item can't be saved. Reload the page and try again.",
+        "empty_items": "At least one item has to stay. To remove everything, decline or cancel the request.",
+        "unavailable": "Some items aren't available in this time slot. They're marked in the list.",
+        "red": "We couldn't save the changes. Check your connection and try again."
+      },
+      "motivos": {
+        "not_bookable": "Can't be booked (out of service or not published)",
+        "occupied": "Not available in this time slot",
+        "insufficient": "Not enough in this time slot",
+        "schedule": "Can't be requested at this time"
+      }
     }
   }
 }

@@ -1,8 +1,8 @@
 // Carril B, 2.ª tarea (spec 02b CA-5, CA-6; RN-18, RN-22, RN-35, RN-36, P-12, P-32, P-36).
 // Detalle de una solicitud para el admin: datos, artículos, conflicto, nota interna y botones según el estado.
 // Los cambios los valida change_request_status (C); aquí solo se ofrecen las transiciones posibles.
-import { useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
 import { Cargando, ErrorPantalla, Vacio } from '../../components/EstadosPantalla'
@@ -15,6 +15,7 @@ import {
   formatearHora,
 } from '../../lib/fechas'
 import { Aviso } from './Aviso'
+import { esEditable } from './editarSolicitud'
 import { formatearFranja, idiomaDe } from './formato'
 import { IconoArticulo, type TipoIcono } from './Iconos'
 import {
@@ -36,6 +37,8 @@ const MAX_NOTA = 280 // P-12, igual que la nota del estudiante
 /** Códigos tras los que lo que se ve ya no es cierto: se vuelve a cargar. */
 const RECARGAR_TRAS = ['invalid_transition', 'not_found', 'expired']
 
+const AVISO_ACTUALIZADO = 'catalogo:admin.editar.actualizado'
+
 export function PaginaDetalleSolicitud() {
   // key: al ir de una solicitud a otra (enlace de Conflicto) no se arrastran el aviso ni el error.
   const id = useParams().id ?? ''
@@ -45,6 +48,16 @@ export function PaginaDetalleSolicitud() {
 function DetallePorId({ id }: { id: number }) {
   const { t } = useTranslation('catalogo')
   const carga = useCarga(`solicitud-${id}`, () => leerSolicitud(id))
+  // Al volver de Editar artículos (spec 02c) llega el aviso "Artículos actualizados".
+  // Viaja la clave de i18n, no el texto: así sigue el idioma (RN-34). Se borra del historial al leerla.
+  const ubicacion = useLocation()
+  const navegar = useNavigate()
+  const claveAlLlegar = (ubicacion.state as { avisoClave?: unknown } | null)?.avisoClave
+  // Solo se acepta el aviso conocido: el state del historial no decide qué texto se muestra.
+  const [avisoClave, setAvisoClave] = useState<string | null>(claveAlLlegar === AVISO_ACTUALIZADO ? AVISO_ACTUALIZADO : null)
+  useEffect(() => {
+    if (claveAlLlegar !== undefined) void navegar(ubicacion.pathname, { replace: true, state: null })
+  }, [claveAlLlegar, navegar, ubicacion.pathname])
   const [aviso, setAviso] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -54,6 +67,7 @@ function DetallePorId({ id }: { id: number }) {
         <span aria-hidden="true">←</span> {t('admin.detalle.verSolicitudes')}
       </Link>
       {aviso && <Aviso mensaje={aviso} onCerrar={() => setAviso(null)} />}
+      {!aviso && avisoClave && <Aviso mensaje={t(avisoClave)} onCerrar={() => setAvisoClave(null)} />}
       {error && (
         <p className={estilos.error} role="alert">
           {error}
@@ -163,6 +177,12 @@ function Detalle({ solicitud: s, onHecho, onError }: DetalleProps) {
             <FilaArticulo key={a.id} articulo={a} />
           ))}
         </ul>
+        {/* Spec 02c (RN-21, DE-24): solo En espera o Aprobada. */}
+        {esEditable(s.status) && (
+          <Link className={estilos.enlaceEditar} to={`/admin/solicitudes/${s.id}/editar`}>
+            {t('catalogo:admin.editar.boton')}
+          </Link>
+        )}
       </section>
 
       {s.student_note && (

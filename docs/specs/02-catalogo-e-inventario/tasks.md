@@ -55,3 +55,24 @@ Plan: [docs/superpowers/plans/2026-12-02-solicitudes-hoy.md](../../superpowers/p
 ### T10. Detalle de solicitud
 - **Criterios:** spec 02b CA-5 a CA-7
 - [x] Hecho (2 dic 2026: Vitest en verde; a 360 px con sesión real de admin, solo lectura: no se aprobó ni rechazó nada real)
+
+## Rama `feat/catalogo-editar-solicitud` ([spec 02c](spec-editar-solicitud.md))
+
+### T11. Spec de editar artículos
+- [x] Hecho (15 dic 2026)
+
+### T12. Función `admin_update_reservation_items`
+- **Criterios:** spec 02c CA-2 a CA-4, CA-5 (sin permiso)
+- **Terminado cuando:** la dueña la aplica, la prueba en `begin … rollback` da los 5 resultados esperados y `npm run db:types` regeneró `database.ts`.
+- [x] Hecho (15 dic 2026: aplicada en Supabase, la prueba en el SQL Editor dio los 5 resultados esperados y `database.ts` regenerado)
+
+### T13. API `cambiarArticulos`
+- **Criterios:** spec 02c CA-2 a CA-5
+- [x] Hecho (15 dic 2026: `editarSolicitud.test.ts` en verde)
+
+### T14. Pantalla Editar artículos y botón en el detalle
+- **Criterios:** spec 02c CA-1 a CA-8
+- [x] Hecho (15 dic 2026: `editarSolicitudPantalla.test.tsx` en verde)
+
+### T15. Documentos (contrato, DE-24, deuda técnica)
+- [x] Hecho (15 dic 2026)
