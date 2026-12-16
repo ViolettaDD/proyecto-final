@@ -179,14 +179,22 @@
       "historial": "No history yet."
     },
     "errorCarga": "We couldn't load the requests. Check your connection and try again.",
-    "retiroA": "Pickup {{hora}}",
-    "devolucionA": "Return {{hora}}",
     "hoy": {
-      "atrasadas": "Overdue",
-      "retiros": "Today's pickups",
-      "devoluciones": "Today's returns",
-      "grupo": "{{nombre}} ({{count}})",
-      "vacio": "No pickups or returns today.",
+      "resumen": "Today at a glance",
+      "contador": {
+        "retiros": "Pickups",
+        "devoluciones": "Returns",
+        "atrasadas": "Overdue",
+        "porRevisar": "To review"
+      },
+      "panel": {
+        "retiros": "Pickups",
+        "devoluciones": "Returns"
+      },
+      "reservas_one": "{{count}} booking",
+      "reservas_other": "{{count}} bookings",
+      "vacioRetiros": "No pickups today.",
+      "vacioDevoluciones": "No returns today.",
       "errorCarga": "We couldn't load today's list. Check your connection and try again."
     },
     "frases": {

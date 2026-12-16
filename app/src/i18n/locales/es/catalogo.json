@@ -179,14 +179,22 @@
       "historial": "Todavía no hay historial."
     },
     "errorCarga": "No pudimos cargar las solicitudes. Revisa tu conexión e inténtalo otra vez.",
-    "retiroA": "Retiro {{hora}}",
-    "devolucionA": "Devolución {{hora}}",
     "hoy": {
-      "atrasadas": "Atrasadas",
-      "retiros": "Retiros de hoy",
-      "devoluciones": "Devoluciones de hoy",
-      "grupo": "{{nombre}} ({{count}})",
-      "vacio": "Hoy no hay retiros ni devoluciones.",
+      "resumen": "Resumen de hoy",
+      "contador": {
+        "retiros": "Retiros",
+        "devoluciones": "Devoluciones",
+        "atrasadas": "Atrasadas",
+        "porRevisar": "Por revisar"
+      },
+      "panel": {
+        "retiros": "Retiros",
+        "devoluciones": "Devoluciones"
+      },
+      "reservas_one": "{{count}} reserva",
+      "reservas_other": "{{count}} reservas",
+      "vacioRetiros": "No hay retiros hoy.",
+      "vacioDevoluciones": "No hay devoluciones hoy.",
       "errorCarga": "No pudimos cargar lo de hoy. Revisa tu conexión e inténtalo otra vez."
     },
     "frases": {

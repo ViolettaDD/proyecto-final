@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { cambiarEstado, leerSolicitud, listarHoy, listarSolicitudes } from '../../../src/features/catalogo/solicitudesApi'
+import { cambiarEstado, contarPorRevisar, leerSolicitud, listarHoy, listarSolicitudes } from '../../../src/features/catalogo/solicitudesApi'
 import { ErrorSolicitud } from '../../../src/features/catalogo/solicitudes'
 
 type Respuesta = { data: unknown; error: unknown }
@@ -32,6 +32,19 @@ describe('solicitudesApi (spec 02b §5)', () => {
     const { bd, llamadas } = clienteFalso({ data: [], error: null })
     expect(await listarHoy(bd)).toEqual([])
     expect(llamadas[0]).toEqual(['from', 'v_today_reservations'])
+  })
+
+  it('contarPorRevisar cuenta las En espera de v_admin_requests', async () => {
+    const { bd, llamadas } = clienteFalso({ data: null, error: null, count: 2 } as Respuesta)
+    expect(await contarPorRevisar(bd)).toBe(2)
+    expect(llamadas).toContainEqual(['from', 'v_admin_requests'])
+    expect(llamadas).toContainEqual(['select', 'id', { count: 'exact', head: true }])
+    expect(llamadas).toContainEqual(['eq', 'status', 'pending'])
+  })
+
+  it('contarPorRevisar: sin count → 0; con error lanza', async () => {
+    expect(await contarPorRevisar(clienteFalso({ data: null, error: null }).bd)).toBe(0)
+    await expect(contarPorRevisar(clienteFalso({ data: null, error: { message: 'boom' } }).bd)).rejects.toEqual({ message: 'boom' })
   })
 
   it('un error de lectura se propaga', async () => {
