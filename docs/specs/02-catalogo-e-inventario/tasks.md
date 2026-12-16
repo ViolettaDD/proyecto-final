@@ -64,7 +64,7 @@ Plan: [docs/superpowers/plans/2026-12-02-solicitudes-hoy.md](../../superpowers/p
 ### T12. Función `admin_update_reservation_items`
 - **Criterios:** spec 02c CA-2 a CA-4, CA-5 (sin permiso)
 - **Terminado cuando:** la dueña la aplica, la prueba en `begin … rollback` da los 5 resultados esperados y `npm run db:types` regeneró `database.ts`.
-- [ ] Hecho (15 dic 2026: aplicada en Supabase y `database.ts` regenerado; falta confirmar los 5 resultados de la prueba en el SQL Editor)
+- [x] Hecho (15 dic 2026: aplicada en Supabase, la prueba en el SQL Editor dio los 5 resultados esperados y `database.ts` regenerado)
 
 ### T13. API `cambiarArticulos`
 - **Criterios:** spec 02c CA-2 a CA-5
