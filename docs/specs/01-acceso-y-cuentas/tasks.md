@@ -52,7 +52,7 @@
 ## T10. Cierre por inactividad  [después — la primera]
 - **Qué:** `useCierrePorInactividad` (en `AuthProvider`, compartido): `localStorage`, revisión cada minuto y al volver a la pestaña, `signOut` + `/acceso?motivo=inactividad`.
 - **Terminado cuando:** las pruebas con relojes falsos cubren 59 min (sigue), 60 min (cierra), actividad en otra pestaña (sigue) y que el carrito no se toca.
-- [ ] Hecho
+- [x] Hecho
 
 ## T11. Baja con ban  [después]
 - Reemplazada por **T19** (12 dic).

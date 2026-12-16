@@ -31,13 +31,13 @@ Entrar con la cuenta de la USFQ, cuentas que crea el administrador, bajas, bloqu
 
 - **Historia:** Como estudiante, quiero que mi sesión no se reinicie sola mientras uso la página y que, si paso 1 hora sin hacer nada, se cierre sin perder mi carrito, para no tener que empezar de nuevo.
 - **Prioridad:** Núcleo (va con el carrito que no se borra, alcance 9).
-- **Estado en `main`:** Parcial. La sesión se guarda y se renueva sola. El cierre después de 1 hora sin actividad (tarea T10 de la spec) todavía no está.
+- **Estado en `main`:** Hecha. La sesión se guarda y se renueva sola, y se cierra después de 1 hora sin actividad.
 - **Reglas:** RN-08 · D-15 · P-07, P-33.
 - **Spec:** [01, historia H-2, §6 y CA-9, CA-10](../specs/01-acceso-y-cuentas/spec.md).
 - **Pantalla:** todas (lo maneja `app/src/app/AuthProvider.tsx`); el aviso sale en `/acceso?motivo=inactividad`.
 - **Criterios:**
   - DADO un estudiante con sesión, CUANDO cierra el navegador y lo abre antes de 1 hora, ENTONCES sigue dentro.
-  - DADO un estudiante que no toca la página por 60 minutos, CUANDO pasa ese tiempo, ENTONCES la sesión se cierra, ve "Cerramos tu sesión después de 1 hora sin actividad. Tu carrito sigue guardado." y, al volver a entrar, su carrito sigue igual. *(Pendiente.)*
+  - DADO un estudiante que no toca la página por 60 minutos, CUANDO pasa ese tiempo, ENTONCES la sesión se cierra, ve "Cerramos tu sesión después de 1 hora sin actividad. Tu carrito sigue guardado." y, al volver a entrar, su carrito sigue igual.
 
 
 ## H-E1-03. Ver mi perfil y el estado de mi cuenta

@@ -106,6 +106,40 @@ describe('AuthProvider (spec 01 §6)', () => {
     await waitFor(() => expect(texto()).toBe('fuera:baja'))
   })
 
+  it('una sesión guardada sin uso por más de 1 h se cierra local y el login dice por qué (CA-9)', async () => {
+    const hace = (min: number) => Date.now() - min * 60_000
+    localStorage.setItem('acceso.ultimaActividad', String(hace(120)))
+    h.getSession.mockResolvedValue({
+      data: { session: { user: { ...usuario, last_sign_in_at: new Date(hace(180)).toISOString() } } },
+    })
+    h.maybeSingle.mockResolvedValue({ data: fila, error: null })
+    render(
+      <AuthProvider>
+        <Ver />
+      </AuthProvider>,
+    )
+    await waitFor(() => expect(h.signOut).toHaveBeenCalledWith({ scope: 'local' }))
+    act(() => h.alCambiar?.('SIGNED_OUT', null))
+    await waitFor(() => expect(texto()).toBe('fuera:inactividad'))
+    localStorage.clear()
+  })
+
+  it('una sesión recién iniciada no se cierra por inactividad', async () => {
+    localStorage.setItem('acceso.ultimaActividad', String(Date.now() - 300 * 60_000))
+    h.getSession.mockResolvedValue({
+      data: { session: { user: { ...usuario, last_sign_in_at: new Date().toISOString() } } },
+    })
+    h.maybeSingle.mockResolvedValue({ data: fila, error: null })
+    render(
+      <AuthProvider>
+        <Ver />
+      </AuthProvider>,
+    )
+    await waitFor(() => expect(texto()).toBe('dentro:Ana'))
+    expect(h.signOut).not.toHaveBeenCalled()
+    localStorage.clear()
+  })
+
   it('si falla la red al recargar, conserva el perfil anterior (revisor)', async () => {
     h.maybeSingle
       .mockResolvedValueOnce({ data: fila, error: null })
