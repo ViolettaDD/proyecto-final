@@ -68,11 +68,11 @@ Plan: [docs/superpowers/plans/2026-12-02-solicitudes-hoy.md](../../superpowers/p
 
 ### T13. API `cambiarArticulos`
 - **Criterios:** spec 02c CA-2 a CA-5
-- [ ] Hecho
+- [x] Hecho (15 dic 2026: `editarSolicitud.test.ts` en verde)
 
 ### T14. Pantalla Editar artículos y botón en el detalle
 - **Criterios:** spec 02c CA-1 a CA-8
-- [ ] Hecho
+- [x] Hecho (15 dic 2026: `editarSolicitudPantalla.test.tsx` en verde)
 
 ### T15. Documentos (contrato, DE-24, deuda técnica)
-- [ ] Hecho
+- [x] Hecho (15 dic 2026)
