@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { SelectorIdioma } from '../i18n/SelectorIdioma'
+import logotipo from '../assets/logotipo.svg'
 import estilos from './BarraSuperior.module.css'
 
 export interface BarraSuperiorProps {
@@ -23,7 +24,10 @@ export function BarraSuperior({ titulo, conVolver = false, acciones }: BarraSupe
           <span aria-hidden="true">←</span>
         </button>
       )}
-      <p className={estilos.titulo}>{titulo}</p>
+      {/* Logotipo de la app; el nombre queda como texto alternativo. */}
+      <p className={estilos.titulo}>
+        <img className={estilos.logo} src={logotipo} alt={titulo} width={176} height={29} />
+      </p>
       <div className={estilos.acciones}>
         {acciones}
         <SelectorIdioma />
