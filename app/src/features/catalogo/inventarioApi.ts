@@ -105,10 +105,26 @@ export type CodigoInventario =
   | 'has_stock'
   | 'in_use'
   | 'not_found'
+  | 'invalid_kind'
+  | 'invalid_piece'
+  | 'duplicate_piece'
+  | 'empty_kit'
   | 'sin_permiso'
   | 'red'
 
-const CODIGOS_BASE = ['invalid_name', 'duplicate_name', 'invalid_category', 'invalid_amount', 'has_stock', 'in_use', 'not_found'] as const
+const CODIGOS_BASE = [
+  'invalid_name',
+  'duplicate_name',
+  'invalid_category',
+  'invalid_amount',
+  'has_stock',
+  'in_use',
+  'not_found',
+  'invalid_kind',
+  'invalid_piece',
+  'duplicate_piece',
+  'empty_kit',
+] as const
 
 export class ErrorInventario extends Error {
   readonly codigo: CodigoInventario
@@ -126,7 +142,8 @@ export class ErrorInventario extends Error {
 // Las funciones nuevas todavía no están en database.ts (se genera al aplicar la migración): cliente sin tipos.
 const bd = supabase as unknown as SupabaseClient
 
-async function llamar(funcion: string, args: Record<string, unknown>): Promise<unknown> {
+/** Llama una función de admin del carril B y traduce su error (también la usa kitsApi.ts). */
+export async function llamar(funcion: string, args: Record<string, unknown>): Promise<unknown> {
   let respuesta: { data: unknown; error: { message?: string; code?: string; details?: string | null } | null }
   try {
     respuesta = await bd.rpc(funcion, args)

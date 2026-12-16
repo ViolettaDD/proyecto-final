@@ -158,7 +158,6 @@
       "sin_permiso": "We couldn't save the change. Make sure you signed in with an admin account.",
       "red": "We couldn't save the change. Check your connection and try again."
     }
-
   },
   "admin": {
     "pestanas": {
@@ -284,6 +283,82 @@
         "insufficient": "Not enough in this time slot",
         "schedule": "Can't be requested at this time"
       }
+    }
+  },
+  "kits": {
+    "vista": {
+      "etiqueta": "What to show",
+      "equipos": "Equipment",
+      "kits": "Kits and spaces"
+    },
+    "agregar": "Add kit or space",
+    "error": "We couldn't load the kits and spaces. Check your connection and try again.",
+    "vacio": "There are no kits or spaces yet.",
+    "nuevo": {
+      "titulo": "New kit or space",
+      "nombre": "Name",
+      "tipo": "What it is",
+      "kit": "Kit: several pieces lent together",
+      "espacio": "Space: a place you book",
+      "capacidad": "Capacity (people)",
+      "guardar": "Save",
+      "cancelar": "Cancel",
+      "guardando": "Saving…"
+    },
+    "agregado": "Kit or space added.",
+    "piezas_one": "Includes {{count}} piece",
+    "piezas_other": "Includes {{count}} pieces",
+    "espacio_one": "Space · {{count}} person",
+    "espacio_other": "Space · {{count}} people",
+    "espacioSinCapacidad": "Space",
+    "piezaCualquiera": "{{producto}} × {{cantidad}} (any unit)",
+    "piezaUnidad": "{{producto}} · unit {{numero}}",
+    "sinPiezas": "No pieces yet.",
+    "quitar": "Remove",
+    "quitarPieza": "Remove {{pieza}}",
+    "confirmarQuitarPieza": "Remove {{pieza}} from this kit?",
+    "siQuitar": "Yes, remove",
+    "piezaQuitada": "Piece removed.",
+    "pieza": {
+      "titulo": "Add piece",
+      "equipo": "Equipment",
+      "elegir": "Choose equipment",
+      "unidad": "Unit",
+      "cualquiera": "Any unit",
+      "unidadN": "Unit {{numero}}",
+      "cantidad": "Quantity",
+      "agregar": "Add piece"
+    },
+    "piezaAgregada": "Piece added.",
+    "cambiarNombre": "Rename",
+    "nombreKit": "Kit name",
+    "guardarNombre": "Save name",
+    "nombreGuardado": "Name saved.",
+    "publicar": "Publish",
+    "quitarCatalogo": "Remove from catalog",
+    "confirmarDespublicar": "Remove {{nombre}} from the catalog? Students will stop seeing it.",
+    "siDespublicar": "Yes, remove from catalog",
+    "publicado": "Published in the catalog.",
+    "despublicado": "Removed from the catalog.",
+    "noPublicado": "Not published",
+    "borrar": "Delete",
+    "confirmarBorrar": "Delete {{nombre}}? This cannot be undone.",
+    "siBorrar": "Yes, delete",
+    "borrado": "Kit or space deleted.",
+    "cancelar": "Cancel",
+    "guardando": "Saving…",
+    "errores": {
+      "invalid_name": "Enter a name of up to 120 characters.",
+      "duplicate_name": "There is already a kit or space with that name.",
+      "invalid_kind": "Choose whether it is a kit or a space.",
+      "invalid_amount": "Check the number: capacity from 1 to 500 and quantity from 1 to 20.",
+      "invalid_piece": "That unit can't be used in this kit. Choose another one.",
+      "duplicate_piece": "That unit is already in the kit.",
+      "empty_kit": "Add at least one piece before publishing it.",
+      "in_use": "This kit has already been booked. Remove it from the catalog instead of deleting it.",
+      "not_found": "That kit no longer exists. Reload the page.",
+      "sin_permiso": "We couldn't save the change. Make sure you signed in with an administrator account.",
+      "red": "We couldn't save the change. Check your connection and try again."
     }
   }
 }

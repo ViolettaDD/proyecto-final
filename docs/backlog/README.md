@@ -12,11 +12,11 @@ Las historias de usuario del MVP, ordenadas por las cinco épicas del [PRD §8](
 | Épica | Historias | Hechas | Parciales | Pendientes |
 |---|---|---|---|---|
 | [E1. Acceso y cuentas](E1-acceso-y-cuentas.md) | 7 | 5 | 0 | 2 |
-| [E2. Catálogo e inventario](E2-catalogo-e-inventario.md) | 10 | 6 | 2 | 2 |
+| [E2. Catálogo e inventario](E2-catalogo-e-inventario.md) | 10 | 7 | 2 | 1 |
 | [E3. Reserva del estudiante](E3-reserva-del-estudiante.md) | 7 | 6 | 0 | 1 |
 | [E4. Trabajo del administrador](E4-trabajo-del-administrador.md) | 7 | 0 | 5 | 2 |
 | [E5. Avisos y experiencia](E5-avisos-y-experiencia.md) | 7 | 4 | 0 | 3 |
-| **Total** | **38** | **21** | **7** | **10** |
+| **Total** | **38** | **22** | **7** | **9** |
 
 ## Trazabilidad
 
@@ -34,9 +34,9 @@ Las historias de usuario del MVP, ordenadas por las cinco épicas del [PRD §8](
 | [H-E2-03](E2-catalogo-e-inventario.md#h-e2-03-ver-la-ficha-de-un-equipo) Ver la ficha de un equipo | Núcleo | Hecha | RN-25, RN-26 | [02](../specs/02-catalogo-e-inventario/spec.md) | Detalle `/explorar/equipo/:id` |
 | [H-E2-04](E2-catalogo-e-inventario.md#h-e2-04-elegir-la-unidad-o-la-cantidad) Elegir la unidad o la cantidad | Núcleo | Hecha | RN-12, RN-24, RN-25 | [02](../specs/02-catalogo-e-inventario/spec.md) | Detalle `/explorar/equipo/:id` |
 | [H-E2-05](E2-catalogo-e-inventario.md#h-e2-05-ver-y-pedir-kits-y-espacios) Ver y pedir kits y espacios | Después | Hecha | RN-17, D-31, P-18 | [02](../specs/02-catalogo-e-inventario/spec.md), [03](../specs/03-reservas/spec.md) | Detalle `/explorar/kit/:id` |
-| [H-E2-06](E2-catalogo-e-inventario.md#h-e2-06-armar-y-cambiar-los-kits) Armar y cambiar los kits | Después | Pendiente | D-43, P-18 | Sin spec ([02](../specs/02-catalogo-e-inventario/spec.md) §8) | Inventario `/admin/inventario` |
+| [H-E2-06](E2-catalogo-e-inventario.md#h-e2-06-armar-y-cambiar-los-kits) Armar y cambiar los kits | Después | Hecha | D-43, P-18 | [02e](../specs/02-catalogo-e-inventario/spec-kits.md) | Inventario `/admin/inventario` |
 | [H-E2-07](E2-catalogo-e-inventario.md#h-e2-07-contador-y-estado-de-cada-unidad) Contador y estado de cada unidad | Núcleo | Hecha | RN-24, RN-25, RN-38 | [02](../specs/02-catalogo-e-inventario/spec.md) | Inventario `/admin/inventario` |
-| [H-E2-08](E2-catalogo-e-inventario.md#h-e2-08-agregar-y-quitar-equipos-desde-la-página) Agregar y quitar equipos | Núcleo | Parcial (equipos y unidades; faltan kits y fotos) | RN-12, D-47 | [02d](../specs/02-catalogo-e-inventario/spec-inventario-editable.md) | Inventario `/admin/inventario` |
+| [H-E2-08](E2-catalogo-e-inventario.md#h-e2-08-agregar-y-quitar-equipos-desde-la-página) Agregar y quitar equipos | Núcleo | Parcial (falta subir fotos) | RN-12, D-47 | [02d](../specs/02-catalogo-e-inventario/spec-inventario-editable.md) | Inventario `/admin/inventario` |
 | [H-E2-09](E2-catalogo-e-inventario.md#h-e2-09-cargar-el-inventario-desde-excel) Cargar desde Excel | Después | Pendiente | D-05, P-21, P-29 | Sin spec ([02](../specs/02-catalogo-e-inventario/spec.md) §8) | Por definir |
 | [H-E2-10](E2-catalogo-e-inventario.md#h-e2-10-horario-de-cada-artículo) Horario de cada artículo | Núcleo | Parcial | RN-13–17, P-09, P-35 | [02](../specs/02-catalogo-e-inventario/spec.md), [03](../specs/03-reservas/spec.md) §7 | Inicio `/` |
 | [H-E3-01](E3-reserva-del-estudiante.md#h-e3-01-un-carrito-que-no-se-borra) Un carrito que no se borra | Núcleo | Hecha | RN-05, RN-08, P-33 | [03](../specs/03-reservas/spec.md) | Carrito `/carrito` |

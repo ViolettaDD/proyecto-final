@@ -11,6 +11,7 @@ import { Cargando, ErrorPantalla, Vacio } from '../../components/EstadosPantalla
 import type { EstadoUnidad } from '../../lib/estados'
 import { AccionesEquipo } from './AccionesEquipo'
 import { normalizar, numeroDeUnidad } from './estadoArticulo'
+import { SeccionKits } from './SeccionKits'
 import { FormularioEquipo } from './FormularioEquipo'
 import { EtiquetaUnidad } from './EtiquetaUnidad'
 import { IconoBuscar, IconoEquis } from './Iconos'
@@ -60,13 +61,35 @@ export function PaginaInventario() {
     [reintentar],
   )
 
+  // Spec 02e: la misma página alterna entre equipos y kits/espacios (aria-pressed).
+  const [vista, setVista] = useState<'equipos' | 'kits'>('equipos')
+
   return (
     <div className={estilos.pagina}>
       <h1>{t('inventario.titulo')}</h1>
+      <div className={estilos.alternar} role="group" aria-label={t('kits.vista.etiqueta')}>
+        {(['equipos', 'kits'] as const).map((v) => (
+          <Boton
+            key={v}
+            variante="secundario"
+            aria-pressed={vista === v}
+            className={vista === v ? estilos.alternarActivo : undefined}
+            onClick={() => {
+              if (vista === v) return
+              setAviso(null)
+              setAgregando(false)
+              setVista(v)
+            }}
+          >
+            {t(`kits.vista.${v}`)}
+          </Boton>
+        ))}
+      </div>
       <p className={estilos.aviso} role="status">
         {aviso}
       </p>
-      {agregando ? (
+      {vista === 'kits' && <SeccionKits equipos={carga.estado === 'listo' ? carga.datos : []} onAviso={setAviso} />}
+      {vista === 'equipos' && (agregando ? (
         <FormularioEquipo
           onAgregado={() => guardado(t('inventario.nuevo.agregado'))}
           onCancelar={() => {
@@ -85,10 +108,12 @@ export function PaginaInventario() {
             {t('inventario.agregar')}
           </Boton>
         </div>
+      ))}
+      {vista === 'equipos' && carga.estado === 'cargando' && <Cargando tarjetas={4} />}
+      {vista === 'equipos' && carga.estado === 'error' && (
+        <ErrorPantalla mensaje={t('inventario.error')} onReintentar={carga.reintentar} />
       )}
-      {carga.estado === 'cargando' && <Cargando tarjetas={4} />}
-      {carga.estado === 'error' && <ErrorPantalla mensaje={t('inventario.error')} onReintentar={carga.reintentar} />}
-      {carga.estado === 'listo' && (
+      {vista === 'equipos' && carga.estado === 'listo' && (
         <>
           <label className={estilos.buscador}>
             <span className="solo-lector">{t('inventario.etiquetaBuscar')}</span>

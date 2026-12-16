@@ -158,7 +158,6 @@
       "sin_permiso": "No pudimos guardar el cambio. Revisa que entraste con una cuenta de administrador.",
       "red": "No pudimos guardar el cambio. Revisa tu conexión e inténtalo otra vez."
     }
-
   },
   "admin": {
     "pestanas": {
@@ -284,6 +283,82 @@
         "insufficient": "No hay suficientes en esta franja",
         "schedule": "No se puede pedir en este horario"
       }
+    }
+  },
+  "kits": {
+    "vista": {
+      "etiqueta": "Qué mostrar",
+      "equipos": "Equipos",
+      "kits": "Kits y espacios"
+    },
+    "agregar": "Agregar kit o espacio",
+    "error": "No pudimos cargar los kits y espacios. Revisa tu conexión e inténtalo otra vez.",
+    "vacio": "Todavía no hay kits ni espacios.",
+    "nuevo": {
+      "titulo": "Nuevo kit o espacio",
+      "nombre": "Nombre",
+      "tipo": "Qué es",
+      "kit": "Kit: varias piezas que se prestan juntas",
+      "espacio": "Espacio: un lugar que se reserva",
+      "capacidad": "Capacidad (personas)",
+      "guardar": "Guardar",
+      "cancelar": "Cancelar",
+      "guardando": "Guardando…"
+    },
+    "agregado": "Kit o espacio agregado.",
+    "piezas_one": "Incluye {{count}} pieza",
+    "piezas_other": "Incluye {{count}} piezas",
+    "espacio_one": "Espacio · {{count}} persona",
+    "espacio_other": "Espacio · {{count}} personas",
+    "espacioSinCapacidad": "Espacio",
+    "piezaCualquiera": "{{producto}} × {{cantidad}} (cualquier unidad)",
+    "piezaUnidad": "{{producto}} · unidad {{numero}}",
+    "sinPiezas": "Todavía no tiene piezas.",
+    "quitar": "Quitar",
+    "quitarPieza": "Quitar {{pieza}}",
+    "confirmarQuitarPieza": "¿Quitar {{pieza}} de este kit?",
+    "siQuitar": "Sí, quitar",
+    "piezaQuitada": "Pieza quitada.",
+    "pieza": {
+      "titulo": "Agregar pieza",
+      "equipo": "Equipo",
+      "elegir": "Elige un equipo",
+      "unidad": "Unidad",
+      "cualquiera": "Cualquier unidad",
+      "unidadN": "Unidad {{numero}}",
+      "cantidad": "Cantidad",
+      "agregar": "Agregar pieza"
+    },
+    "piezaAgregada": "Pieza agregada.",
+    "cambiarNombre": "Cambiar nombre",
+    "nombreKit": "Nombre del kit",
+    "guardarNombre": "Guardar nombre",
+    "nombreGuardado": "Nombre guardado.",
+    "publicar": "Publicar",
+    "quitarCatalogo": "Quitar del catálogo",
+    "confirmarDespublicar": "¿Quitar {{nombre}} del catálogo? Los estudiantes dejarán de verlo.",
+    "siDespublicar": "Sí, quitar del catálogo",
+    "publicado": "Publicado en el catálogo.",
+    "despublicado": "Quitado del catálogo.",
+    "noPublicado": "No publicado",
+    "borrar": "Borrar",
+    "confirmarBorrar": "¿Borrar {{nombre}}? No se puede deshacer.",
+    "siBorrar": "Sí, borrar",
+    "borrado": "Kit o espacio borrado.",
+    "cancelar": "Cancelar",
+    "guardando": "Guardando…",
+    "errores": {
+      "invalid_name": "Escribe un nombre de hasta 120 caracteres.",
+      "duplicate_name": "Ya hay un kit o espacio con ese nombre.",
+      "invalid_kind": "Elige si es un kit o un espacio.",
+      "invalid_amount": "Revisa el número: capacidad de 1 a 500 y cantidad de 1 a 20.",
+      "invalid_piece": "Esa unidad no se puede usar en este kit. Elige otra.",
+      "duplicate_piece": "Esa unidad ya está en el kit.",
+      "empty_kit": "Agrega al menos una pieza antes de publicarlo.",
+      "in_use": "Este kit ya se reservó. Quítalo del catálogo en vez de borrarlo.",
+      "not_found": "Ese kit ya no existe. Recarga la página.",
+      "sin_permiso": "No pudimos guardar el cambio. Revisa que entraste con una cuenta de administrador.",
+      "red": "No pudimos guardar el cambio. Revisa tu conexión e inténtalo otra vez."
     }
   }
 }
