@@ -100,3 +100,7 @@ Plan: [docs/superpowers/plans/2026-12-02-solicitudes-hoy.md](../../superpowers/p
 ### T21. Rediseño de Inventario: lista y detalle lado a lado (spec 02 CA-19b)
 - **Criterios:** spec 02 CA-19b
 - [x] Hecha. `PaginaInventario` con filtro por categoría, tabla y `DetalleEquipo`; diálogos con `components/Dialogo`. Pruebas en `inventario.test.tsx` e `inventarioEditable.test.tsx`.
+
+### T22. Rediseño de Kits y espacios: lista y detalle lado a lado (spec 02e CA-9)
+- **Criterios:** spec 02e CA-9
+- [x] Hecha. `SeccionKits` con tabla y detalle (`TarjetaKit` como sección); alta en `components/Dialogo` lateral desde la cabecera; confirmaciones en diálogo; ícono `edit` nuevo. Pruebas en `kitsPantalla.test.tsx`.
