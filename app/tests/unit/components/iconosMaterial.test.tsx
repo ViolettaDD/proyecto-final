@@ -75,6 +75,23 @@ describe('MenuInferior', () => {
     expect(screen.getAllByRole('link')[3]?.querySelector('path')?.getAttribute('d')).toBe(TRAZOS.list)
   })
 
+  it('con el atajo Kits puesto, Explorar cede el resaltado y no va relleno', () => {
+    render(
+      <MemoryRouter initialEntries={['/explorar?tipo=kit']}>
+        <MenuInferior
+          items={[
+            { ruta: '/', claveTexto: 'common:nav.inicio' },
+            { ruta: '/explorar', claveTexto: 'common:nav.explorar' },
+            { ruta: '/explorar', claveTexto: 'common:nav.kits', destino: '/explorar?tipo=kit', tipo: 'kit' },
+          ]}
+        />
+      </MemoryRouter>,
+    )
+    expect(trazoDe('Explorar')).toBe(TRAZOS.search)
+    expect(trazoDe('Kits')).toBe(TRAZOS.stacks)
+    expect(trazoDe('Inicio')).toBe(TRAZOS.home)
+  })
+
   it('el activo sin versión rellena usa la normal', () => {
     render(
       <MemoryRouter initialEntries={['/explorar']}>
