@@ -116,14 +116,16 @@ Equipos, unidades numeradas, kits, espacios, fotos, estados, horarios por artíc
 
 - **Historia:** Como administrador, quiero agregar, editar y quitar equipos, unidades, kits y espacios desde la página, para no tener que entrar a la base de datos.
 - **Prioridad:** Núcleo (alcance 18). El cliente lo pidió otra vez el 2 dic como "acceso directo del inventario" (D-47).
-- **Estado en `main`:** Pendiente. Hoy el inventario solo cambia el estado de las unidades.
-- **Reglas:** RN-26 · D-47.
-- **Spec:** todavía no tiene: la [spec 02](../specs/02-catalogo-e-inventario/spec.md) deja fuera el alta y la baja de equipos y las fotos (§8). Necesita spec nueva antes de programarla.
+- **Estado en `main`:** Parcial. Se agregan equipos (con número o sin número) y unidades, se cambia la cantidad, se quita una unidad sin historial y se quita un equipo del catálogo ([spec 02d](../specs/02-catalogo-e-inventario/spec-inventario-editable.md)). Faltan los kits y espacios ([H-E2-06](#h-e2-06-armar-y-cambiar-los-kits)) y las fotos.
+- **Reglas:** RN-12 · RN-26 · D-47 · DE-25.
+- **Spec:** [02d](../specs/02-catalogo-e-inventario/spec-inventario-editable.md) para equipos y unidades; las fotos siguen fuera de alcance.
 - **Pantalla:** Inventario, `/admin/inventario`.
 - **Criterios:**
   - DADO el administrador en Inventario, CUANDO agrega un equipo con su nombre, su categoría y una o dos fotos, ENTONCES el equipo aparece en el inventario y, si está publicado, en el catálogo.
   - DADO un equipo, CUANDO el administrador intenta subirle una tercera foto, ENTONCES la página no lo deja (RN-26).
   - DADO un equipo, CUANDO el administrador lo quita y confirma, ENTONCES deja de salir en el catálogo.
+  - DADO un equipo, CUANDO el administrador agrega unidades o cambia su cantidad, ENTONCES el contador cambia (spec 02d CA-4 y CA-5).
+  - DADO una unidad con reservas o que es pieza de un kit, CUANDO el administrador intenta quitarla, ENTONCES la página le pide cambiar su estado (spec 02d CA-6).
 
 
 ## H-E2-09. Cargar el inventario desde Excel

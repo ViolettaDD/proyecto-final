@@ -2,19 +2,25 @@
 // Lista de equipos con contador (total / disponibles / en mantenimiento), buscador, unidades de cada
 // equipo y cambio de estado. Dañado y Extraviado piden confirmar y sacan la unidad del catálogo.
 // Si la base no deja guardar (sesión simulada o sin rol admin), avisa y la pantalla sigue (DESIGN.md §9).
+// Spec 02d: agregar equipo, agregar unidades, cambiar cantidad, quitar una unidad y quitar del catálogo.
+// Después de cada cambio se vuelve a cargar todo y el aviso queda arriba (role="status").
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
 import { Cargando, ErrorPantalla, Vacio } from '../../components/EstadosPantalla'
 import type { EstadoUnidad } from '../../lib/estados'
+import { AccionesEquipo } from './AccionesEquipo'
 import { normalizar, numeroDeUnidad } from './estadoArticulo'
+import { FormularioEquipo } from './FormularioEquipo'
 import { EtiquetaUnidad } from './EtiquetaUnidad'
 import { IconoBuscar, IconoEquis } from './Iconos'
 import {
   ESTADOS_EDITABLES,
   ESTADOS_QUE_SACAN,
+  ErrorInventario,
   SinPermisoError,
   cambiarEstadoUnidad,
+  quitarUnidad,
   cargarInventario,
   contarEquipo,
   type EquipoInventario,
@@ -30,10 +36,36 @@ export function PaginaInventario() {
   // Cambios guardados en esta sesión: unidad → estado nuevo (sin volver a cargar todo).
   const [cambios, setCambios] = useState<Record<number, EstadoUnidad>>({})
   const aplicarCambio = useCallback((id: number, estado: EstadoUnidad) => setCambios((c) => ({ ...c, [id]: estado })), [])
+  const [agregando, setAgregando] = useState(false)
+  const [aviso, setAviso] = useState<string | null>(null)
+  const { reintentar } = carga
+  const guardado = useCallback(
+    (texto: string) => {
+      setAviso(texto)
+      setAgregando(false)
+      reintentar()
+    },
+    [reintentar],
+  )
 
   return (
     <div className={estilos.pagina}>
       <h1>{t('inventario.titulo')}</h1>
+      <p className={estilos.aviso} role="status">
+        {aviso}
+      </p>
+      {agregando ? (
+        <FormularioEquipo onAgregado={() => guardado(t('inventario.nuevo.agregado'))} onCancelar={() => setAgregando(false)} />
+      ) : (
+        <Boton
+          onClick={() => {
+            setAviso(null)
+            setAgregando(true)
+          }}
+        >
+          {t('inventario.agregar')}
+        </Boton>
+      )}
       {carga.estado === 'cargando' && <Cargando tarjetas={4} />}
       {carga.estado === 'error' && <ErrorPantalla mensaje={t('inventario.error')} onReintentar={carga.reintentar} />}
       {carga.estado === 'listo' && (
@@ -53,6 +85,7 @@ export function PaginaInventario() {
             equipos={carga.datos.filter((e) => normalizar(e.name).includes(normalizar(consulta)))}
             cambios={cambios}
             onCambio={aplicarCambio}
+            onGuardado={guardado}
             onVerTodo={() => setConsulta('')}
           />
         </>
@@ -65,10 +98,11 @@ interface ListaProps {
   equipos: EquipoInventario[]
   cambios: Record<number, EstadoUnidad>
   onCambio: (id: number, estado: EstadoUnidad) => void
+  onGuardado: (aviso: string) => void
   onVerTodo: () => void
 }
 
-function Lista({ equipos, cambios, onCambio, onVerTodo }: ListaProps) {
+function Lista({ equipos, cambios, onCambio, onGuardado, onVerTodo }: ListaProps) {
   const { t } = useTranslation('catalogo')
   if (equipos.length === 0) return <Vacio mensaje={t('inventario.vacio')} textoAccion={t('inventario.verTodo')} onAccion={onVerTodo} />
   return (
@@ -78,13 +112,20 @@ function Lista({ equipos, cambios, onCambio, onVerTodo }: ListaProps) {
           key={e.id}
           equipo={{ ...e, unidades: e.unidades.map((u) => ({ ...u, status: cambios[u.id] ?? u.status })) }}
           onCambio={onCambio}
+          onGuardado={onGuardado}
         />
       ))}
     </ul>
   )
 }
 
-function TarjetaEquipo({ equipo, onCambio }: { equipo: EquipoInventario; onCambio: (id: number, estado: EstadoUnidad) => void }) {
+interface TarjetaProps {
+  equipo: EquipoInventario
+  onCambio: (id: number, estado: EstadoUnidad) => void
+  onGuardado: (aviso: string) => void
+}
+
+function TarjetaEquipo({ equipo, onCambio, onGuardado }: TarjetaProps) {
   const { t } = useTranslation('catalogo')
   const id = useId()
   const [abierto, setAbierto] = useState(false)
@@ -98,6 +139,7 @@ function TarjetaEquipo({ equipo, onCambio }: { equipo: EquipoInventario; onCambi
         {equipo.category && <p className={estilos.categoria}>{equipo.category}</p>}
         <p className={`numeros ${estilos.contador}`}>{t('inventario.contador', conteo)}</p>
       </div>
+      <AccionesEquipo equipo={equipo} onGuardado={onGuardado} />
       {equipo.unidades.length > 0 && (
         <Boton
           variante="secundario"
@@ -112,7 +154,7 @@ function TarjetaEquipo({ equipo, onCambio }: { equipo: EquipoInventario; onCambi
         <ul id={`${id}-unidades`} className={estilos.unidades}>
           {equipo.unidades.map((u, i) => (
             <li key={u.id}>
-              <FilaUnidad unidad={u} numero={numeroDeUnidad(u.name, i)} onCambio={onCambio} />
+              <FilaUnidad unidad={u} numero={numeroDeUnidad(u.name, i)} onCambio={onCambio} onGuardado={onGuardado} />
             </li>
           ))}
         </ul>
@@ -121,16 +163,18 @@ function TarjetaEquipo({ equipo, onCambio }: { equipo: EquipoInventario; onCambi
   )
 }
 
-type ErrorGuardar = 'sinPermiso' | 'generico'
+type ErrorGuardar = 'sinPermiso' | 'generico' | 'enUso'
 
 function FilaUnidad({
   unidad,
   numero,
   onCambio,
+  onGuardado,
 }: {
   unidad: UnidadInventario
   numero: string
   onCambio: (id: number, estado: EstadoUnidad) => void
+  onGuardado: (aviso: string) => void
 }) {
   const { t } = useTranslation(['catalogo', 'common'])
   const id = useId()
@@ -163,6 +207,28 @@ function FilaUnidad({
       devolverFoco.current = true
       setGuardandoEstado(null)
       setPendiente(null)
+    }
+  }
+
+  // Quitar la unidad (spec 02d CA-6): pide confirmar; con historial o en un kit, la base no deja.
+  const [quitando, setQuitando] = useState<'confirmar' | 'guardando' | null>(null)
+  const refQuitar = useRef<HTMLDivElement>(null)
+  const quitar = async () => {
+    if (quitando === 'guardando') return
+    setQuitando('guardando')
+    setError(null)
+    try {
+      await quitarUnidad(unidad.id)
+      onGuardado(t('catalogo:inventario.unidadQuitada'))
+    } catch (e) {
+      setError(
+        e instanceof ErrorInventario && e.codigo === 'in_use'
+          ? 'enUso'
+          : e instanceof ErrorInventario && e.codigo === 'sin_permiso'
+            ? 'sinPermiso'
+            : 'generico',
+      )
+      setQuitando(null)
     }
   }
 
@@ -206,6 +272,42 @@ function FilaUnidad({
           ))}
         </select>
       </label>
+      <div ref={refQuitar}>
+        <Boton
+          variante="texto"
+          aria-label={t('catalogo:inventario.quitarUnidad', { numero })}
+          disabled={guardando || quitando !== null}
+          onClick={() => setQuitando('confirmar')}
+        >
+          {t('catalogo:inventario.quitar')}
+        </Boton>
+      </div>
+      {quitando && (
+        <div className={estilos.confirmar} role="alertdialog" aria-labelledby={`${id}-quitar`}>
+          <p id={`${id}-quitar`}>{t('catalogo:inventario.confirmarQuitar', { numero })}</p>
+          <div className={estilos.botonesConfirmar}>
+            <Boton
+              variante="peligro"
+              cargando={quitando === 'guardando'}
+              textoCargando={t('catalogo:inventario.guardando')}
+              onClick={() => void quitar()}
+            >
+              {t('catalogo:inventario.siQuitar')}
+            </Boton>
+            <Boton
+              variante="secundario"
+              autoFocus
+              disabled={quitando === 'guardando'}
+              onClick={() => {
+                setQuitando(null)
+                refQuitar.current?.querySelector('button')?.focus()
+              }}
+            >
+              {t('catalogo:inventario.cancelar')}
+            </Boton>
+          </div>
+        </div>
+      )}
       {guardando && (
         <p className={estilos.ayuda} role="status">
           {t('catalogo:inventario.guardando')}
@@ -246,7 +348,13 @@ function FilaUnidad({
       {error && (
         <p id={`${id}-error`} className={estilos.error} role="alert">
           <span aria-hidden="true">⚠ </span>
-          {t(error === 'sinPermiso' ? 'catalogo:inventario.errorSinPermiso' : 'catalogo:inventario.errorGuardar')}
+          {t(
+            error === 'enUso'
+              ? 'catalogo:inventario.errores.in_use_unidad'
+              : error === 'sinPermiso'
+                ? 'catalogo:inventario.errorSinPermiso'
+                : 'catalogo:inventario.errorGuardar',
+          )}
         </p>
       )}
     </div>

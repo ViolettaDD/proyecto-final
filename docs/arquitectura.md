@@ -134,6 +134,8 @@ Funciones/vistas expuestas (todas `security invoker`, con execute y select para 
 
 Pantallas admin de la 2.ª tarea (en `features/catalogo/`): **Solicitudes** y **Hoy**, que **consumen** `v_admin_requests`, `v_today_reservations` y `change_request_status` de C.
 
+**Agregar y quitar equipos** ([spec 02d](specs/02-catalogo-e-inventario/spec-inventario-editable.md), DE-25). Migración `20261216140000_catalogo_inventory_write.sql`, todas `security definer` y solo para admin (`catalogo.not_allowed`): `admin_create_product(p_name, p_category_id, p_units, p_quantity) → bigint`, `admin_add_units(p_product_id, p_count)`, `admin_set_stock_quantity(p_stock_item_id, p_quantity)`, `admin_remove_asset(p_asset_id)` y `admin_set_product_published(p_product_id, p_published)`. Leen `reservations` y `reservation_items` de C sin escribirlas.
+
 **Editar los artículos de una solicitud** ([spec 02c](specs/02-catalogo-e-inventario/spec-editar-solicitud.md), DE-24). Migración `20261215120000_catalogo_admin_update_reservation_items.sql`:
 
 | Nombre | Argumentos | Retorno | Quién la usa |
