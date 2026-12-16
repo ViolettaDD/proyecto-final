@@ -87,10 +87,10 @@ Equipos, unidades numeradas, kits, espacios, fotos, estados, horarios por artíc
 
 - **Historia:** Como administrador, quiero agregar, cambiar y quitar las piezas de cada kit desde la página, para que los kits estén al día sin tocar la base de datos.
 - **Prioridad:** Después (alcance 8). El cliente lo volvió a pedir el 2 dic (D-43).
-- **Estado en `main`:** Pendiente. Hoy las piezas de los kits solo se cambian en la base.
+- **Estado en `main`:** Hecha (falta aplicar `20261216150000_catalogo_kits_write.sql`). En Inventario → "Kits y espacios" se crean kits y espacios, se cambia el nombre, se agregan y quitan piezas, se publican o se quitan del catálogo y se borran si nunca se reservaron ([spec 02e](../specs/02-catalogo-e-inventario/spec-kits.md)).
 - **Reglas:** D-31, D-43 · P-18.
-- **Spec:** todavía no tiene: la [spec 02](../specs/02-catalogo-e-inventario/spec.md) lo deja fuera de alcance (§8). Necesita spec nueva antes de programarla.
-- **Pantalla:** Inventario, `/admin/inventario` (pantalla de kits por definir en DESIGN.md).
+- **Spec:** [02e](../specs/02-catalogo-e-inventario/spec-kits.md).
+- **Pantalla:** Inventario, `/admin/inventario`, vista "Kits y espacios".
 - **Criterios:**
   - DADO un kit, CUANDO el administrador le agrega una pieza y guarda, ENTONCES el kit dice "Incluye N piezas" con la pieza nueva, también para el estudiante.
   - DADO un kit, CUANDO el administrador le quita una pieza y confirma, ENTONCES esa pieza ya no cuenta para saber si el kit está libre (P-18).
@@ -116,14 +116,16 @@ Equipos, unidades numeradas, kits, espacios, fotos, estados, horarios por artíc
 
 - **Historia:** Como administrador, quiero agregar, editar y quitar equipos, unidades, kits y espacios desde la página, para no tener que entrar a la base de datos.
 - **Prioridad:** Núcleo (alcance 18). El cliente lo pidió otra vez el 2 dic como "acceso directo del inventario" (D-47).
-- **Estado en `main`:** Pendiente. Hoy el inventario solo cambia el estado de las unidades.
-- **Reglas:** RN-26 · D-47.
-- **Spec:** todavía no tiene: la [spec 02](../specs/02-catalogo-e-inventario/spec.md) deja fuera el alta y la baja de equipos y las fotos (§8). Necesita spec nueva antes de programarla.
+- **Estado en `main`:** Parcial. Se agregan equipos (con número o sin número) y unidades, se cambia la cantidad, se quita una unidad sin historial y se quita un equipo del catálogo ([spec 02d](../specs/02-catalogo-e-inventario/spec-inventario-editable.md)). Los kits y espacios están en [H-E2-06](#h-e2-06-armar-y-cambiar-los-kits). Faltan las fotos.
+- **Reglas:** RN-12 · RN-26 · D-47 · DE-25.
+- **Spec:** [02d](../specs/02-catalogo-e-inventario/spec-inventario-editable.md) para equipos y unidades; las fotos siguen fuera de alcance.
 - **Pantalla:** Inventario, `/admin/inventario`.
 - **Criterios:**
   - DADO el administrador en Inventario, CUANDO agrega un equipo con su nombre, su categoría y una o dos fotos, ENTONCES el equipo aparece en el inventario y, si está publicado, en el catálogo.
   - DADO un equipo, CUANDO el administrador intenta subirle una tercera foto, ENTONCES la página no lo deja (RN-26).
   - DADO un equipo, CUANDO el administrador lo quita y confirma, ENTONCES deja de salir en el catálogo.
+  - DADO un equipo, CUANDO el administrador agrega unidades o cambia su cantidad, ENTONCES el contador cambia (spec 02d CA-4 y CA-5).
+  - DADO una unidad con reservas o que es pieza de un kit, CUANDO el administrador intenta quitarla, ENTONCES la página le pide cambiar su estado (spec 02d CA-6).
 
 
 ## H-E2-09. Cargar el inventario desde Excel

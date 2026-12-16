@@ -80,3 +80,11 @@ Plan: [docs/superpowers/plans/2026-12-02-solicitudes-hoy.md](../../superpowers/p
 ### T16. Aviso al estudiante en la campana cuando cambian sus artículos
 - **Criterios:** spec 02c CA-9 y spec 03 CA-10
 - [x] Hecho (`editarSolicitudSql.test.ts` y `pantallas.test.tsx` en verde). Falta aplicar `20261216130000_reservas_event_kind.sql` y `20261216130100_catalogo_items_changed_event.sql`, en ese orden.
+
+### T17. Agregar y quitar equipos desde Inventario (spec 02d)
+- **Criterios:** spec 02d CA-1 a CA-9
+- [x] Hecho (`inventarioSql.test.ts` e `inventarioEditable.test.tsx` en verde). Falta aplicar `20261216140000_catalogo_inventory_write.sql`.
+
+### T18. Armar y cambiar kits y espacios desde Inventario (spec 02e)
+- **Criterios:** spec 02e CA-1 a CA-8
+- [x] Hecho (`kitsSql.test.ts` y `kitsPantalla.test.tsx` en verde). Falta aplicar `20261216150000_catalogo_kits_write.sql`.

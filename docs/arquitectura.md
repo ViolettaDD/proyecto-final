@@ -134,6 +134,10 @@ Funciones/vistas expuestas (todas `security invoker`, con execute y select para 
 
 Pantallas admin de la 2.ª tarea (en `features/catalogo/`): **Solicitudes** y **Hoy**, que **consumen** `v_admin_requests`, `v_today_reservations` y `change_request_status` de C.
 
+**Agregar y quitar equipos** ([spec 02d](specs/02-catalogo-e-inventario/spec-inventario-editable.md), DE-25). Migración `20261216140000_catalogo_inventory_write.sql`, todas `security definer` y solo para admin (`catalogo.not_allowed`): `admin_create_product(p_name, p_category_id, p_units, p_quantity) → bigint`, `admin_add_units(p_product_id, p_count)`, `admin_set_stock_quantity(p_stock_item_id, p_quantity)`, `admin_remove_asset(p_asset_id)` y `admin_set_product_published(p_product_id, p_published)`. Leen `reservations` y `reservation_items` de C sin escribirlas.
+
+**Armar y cambiar kits y espacios** ([spec 02e](specs/02-catalogo-e-inventario/spec-kits.md), DE-26). Migración `20261216150000_catalogo_kits_write.sql`, mismas reglas (`security definer`, solo admin): `admin_create_kit(p_name, p_kind, p_capacity) → bigint`, `admin_rename_kit(p_kit_id, p_name)`, `admin_add_kit_piece(p_kit_id, p_product_id, p_asset_id, p_quantity)`, `admin_remove_kit_piece(p_kit_item_id)`, `admin_set_kit_published(p_kit_id, p_published)` (`empty_kit` si no tiene piezas) y `admin_delete_kit(p_kit_id)` (`in_use` si ya se reservó). La pantalla lee `kits` y `kit_items` con el SELECT público.
+
 **Editar los artículos de una solicitud** ([spec 02c](specs/02-catalogo-e-inventario/spec-editar-solicitud.md), DE-24). Migración `20261215120000_catalogo_admin_update_reservation_items.sql`:
 
 | Nombre | Argumentos | Retorno | Quién la usa |

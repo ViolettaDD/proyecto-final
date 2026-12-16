@@ -174,3 +174,126 @@
   color: var(--msg-error);
   font: var(--texto-pequeno);
 }
+
+/* ---------- Agregar y quitar (spec 02d) ---------- */
+.aviso:empty {
+  display: none;
+}
+
+.aviso {
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio-m);
+  background: var(--msg-exito-fondo);
+  color: var(--msg-exito);
+  font: var(--texto-pequeno);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-l);
+  background: var(--color-blanco);
+  box-shadow: var(--sombra-1);
+}
+
+.grupoOpciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--tactil-min);
+  font: var(--texto-cuerpo);
+}
+
+.opcion input {
+  width: var(--esp-5);
+  height: var(--esp-5);
+  accent-color: var(--color-rojo-usfq);
+}
+
+.acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.filaAccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--esp-2);
+}
+
+.filaAccion .campoEstado {
+  flex: 1 1 10rem;
+}
+
+.noPublicado {
+  align-self: flex-start;
+  padding: var(--esp-1) var(--esp-3);
+  border-radius: var(--radio-m);
+  background: var(--msg-aviso-fondo);
+  color: var(--msg-aviso);
+  font: var(--texto-pequeno);
+}
+
+/* ---------- Kits y espacios (spec 02e) ---------- */
+.alternar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+/* El botón activo se distingue por borde y peso, además de aria-pressed (no solo color). */
+.alternarActivo {
+  border-color: var(--color-texto);
+  font-weight: 700;
+}
+
+.piezas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pieza {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding-top: var(--esp-2);
+  border-top: 1px solid var(--color-borde);
+}
+
+.pieza .filaAccion {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.textoPieza {
+  font: var(--texto-cuerpo);
+  overflow-wrap: anywhere;
+}
+
+.grupoPieza {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: var(--esp-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-m);
+}
