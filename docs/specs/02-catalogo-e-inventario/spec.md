@@ -137,6 +137,7 @@ Cada pantalla tiene sus estados cargando, vacío, error y éxito (`EstadosPantal
 
 ## 8. Fuera de alcance
 - Pantallas **Solicitudes** y **Hoy**: van en su propia spec, [spec-solicitudes-hoy.md](spec-solicitudes-hoy.md) (2.ª tarea).
+- Editar los artículos de una solicitud (H-E4-02): va en su propia spec, [spec-editar-solicitud.md](spec-editar-solicitud.md).
 - CRUD de equipos, kits y espacios. Subir o editar fotos. Carga desde Excel (P-29).
 - Horarios editables por artículo (`item_schedules`) y días laborables configurables (`business_days`).
 - Favoritos (P-44), campana, chatbot, carrito y solicitud (C), login (A), modo oscuro (P-43).

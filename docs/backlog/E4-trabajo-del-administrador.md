@@ -3,7 +3,7 @@
 Aprobar y ver conflictos, editar solicitudes, notas internas, retiros y devoluciones, bloqueos, panel del día y reportes en Excel ([PRD §8](../prd/prd.md#8-épicas-del-mvp)).
 
 - **Specs:** las funciones de la base son del carril C ([spec 03](../specs/03-reservas/spec.md)). Las pantallas Solicitudes y Hoy son la segunda tarea del carril B ([spec 02](../specs/02-catalogo-e-inventario/spec.md), §8, y su [README](../specs/02-catalogo-e-inventario/README.md)).
-- **Estado:** lo que hay en `main` al 2 dic 2026, revisado en el código. En `main`, Solicitudes (`/admin/solicitudes`) y Hoy (`/admin/hoy`) todavía muestran un marcador; sus pantallas están en el PR #9, que no se ha unido.
+- **Estado:** lo que hay en `main`, revisado en el código. Solicitudes (`/admin/solicitudes`) y Hoy (`/admin/hoy`) están en `main` desde el PR #9.
 - Índice y trazabilidad: [README.md](README.md).
 
 
@@ -27,10 +27,10 @@ Aprobar y ver conflictos, editar solicitudes, notas internas, retiros y devoluci
 
 - **Historia:** Como administrador, quiero agregar, cambiar y quitar artículos de los carritos y de las reservas de los estudiantes, aunque ya estén en espera o aprobadas, para arreglar una solicitud sin pedirle al estudiante que la haga de nuevo.
 - **Prioridad:** Después (alcance 13). El cliente lo volvió a pedir el 2 dic (D-45).
-- **Estado en `main`:** Pendiente. La base deja al administrador leer y actualizar carritos, pero no hay función para cambiar los artículos de una reserva ni pantalla para hacerlo.
+- **Estado en `main`:** Parcial. Con la spec 02c el administrador agrega, quita y cambia artículos de una reserva En espera o Aprobada. Falta editar los carritos (fuera de alcance de la spec 02c).
 - **Reglas:** RN-21 · D-29, D-45 · P-37.
-- **Spec:** todavía no tiene: la [spec 03](../specs/03-reservas/spec.md) la deja fuera de alcance (§8).
-- **Pantalla:** por definir (desde el detalle de una solicitud).
+- **Spec:** [spec 02c, editar los artículos de una solicitud](../specs/02-catalogo-e-inventario/spec-editar-solicitud.md).
+- **Pantalla:** `/admin/solicitudes/:id/editar`, desde "Editar artículos" en el detalle de la solicitud.
 - **Criterios:**
   - DADO una reserva En espera o Aprobada, CUANDO el administrador le agrega un artículo libre y guarda, ENTONCES la reserva tiene el artículo nuevo.
   - DADO una reserva, CUANDO el administrador le quita un artículo, ENTONCES ese artículo queda libre para esa franja.
