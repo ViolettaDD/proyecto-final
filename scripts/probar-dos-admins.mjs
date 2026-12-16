@@ -12,8 +12,8 @@
 // Sale con código 0 si todas las rondas dan lo esperado, 1 si no.
 //
 // LÍMITE: si las dos llamadas llegan a la base una detrás de otra, la segunda también da conflicto
-// sin necesidad del candado. Por eso se corren varias rondas (5 por defecto) y se muestra si las dos
-// llamadas se solaparon en el tiempo. El ✔ es necesario pero no basta: la prueba manual de abajo sigue.
+// sin necesidad del candado, y desde afuera no se puede ver si se cruzaron en la base. Por eso se corren
+// varias rondas (5 por defecto). El ✔ es necesario pero no basta: la prueba manual de abajo es obligatoria.
 //
 // Cuentas (tienen que existir y estar dadas de alta; el script no crea usuarios, RN-02):
 //   admin 1:      demo.admin@<DEMO_DOMINIO>
@@ -26,6 +26,7 @@
 // persona: la base las trata como `authenticated`. La service_role solo lee, abre las sesiones y
 // guarda y devuelve los carritos. Antes de correrlo: `npm install` en app/ (de ahí sale supabase-js).
 //
+// No uses las cuentas demo en la página mientras corre: al final se devuelve el carrito guardado al empezar.
 // Avisa en el grupo antes de correrlo: crea y cambia reservas en la base alojada (AGENTS.md, anti-choque 5).
 // Enviar una solicitud vacía el carrito del estudiante: el script guarda el carrito de los dos estudiantes
 // demo antes de empezar y lo devuelve al terminar (RN-08).
@@ -152,7 +153,7 @@ async function pedir(estudiante, unidadId, f) {
   return data[0].reservation_id
 }
 
-/** Aprueba y anota cuándo salió y cuándo volvió la llamada (ms desde el inicio de la ronda). */
+/** Aprueba y anota cuándo salió y cuándo volvió la llamada, en el cliente (ms desde el inicio de la ronda). */
 async function aprobar(admin, id, t0) {
   const sale = performance.now() - t0
   const r = await admin.rpc('change_request_status', { p_reservation_id: id, p_status: 'approved' })
@@ -169,7 +170,6 @@ async function ronda(n, s) {
     // Las dos aprobaciones salen juntas: cada una en su conexión y su transacción.
     const t0 = performance.now()
     const [a1, a2] = await Promise.all([aprobar(s.admin1.cliente, ids[0], t0), aprobar(s.admin2.cliente, ids[1], t0)])
-    const seSolaparon = a1.sale < a2.vuelve && a2.sale < a1.vuelve
     const { data: estados, error } = await servicio.from('reservations').select('id, status').in('id', ids)
     if (error) throw new Error(`No se pudo leer reservations: ${error.message}`)
     const aprobadas = estados.filter((e) => e.status === 'approved').length
@@ -177,9 +177,11 @@ async function ronda(n, s) {
     const ok = aprobadas === 1 && resultados.filter((r) => r === 'approved').length === 1 && resultados.includes('reservas.conflict')
     const ms = (a) => `${a.sale.toFixed(0)}–${a.vuelve.toFixed(0)} ms`
     console.log(`  admin 1 → ${a1.resultado} (${ms(a1)}) · admin 2 → ${a2.resultado} (${ms(a2)}) · Aprobadas en la base: ${aprobadas}`)
-    console.log(`  Las dos llamadas ${seSolaparon ? 'se solaparon' : 'NO se solaparon (esta ronda no prueba el candado)'}.`)
+    // Pista (no prueba): si la que dio conflicto volvió después que la Aprobada, cuadra con que esperó el candado.
+    const [aprobada, rechazada] = a1.resultado === 'approved' ? [a1, a2] : [a2, a1]
+    if (ok) console.log(`  La que dio conflicto volvió ${rechazada.vuelve > aprobada.vuelve ? 'después' : 'antes'} que la Aprobada (medido en el cliente; no prueba que se cruzaran en la base).`)
     console.log(ok ? '  ✔ Una quedó Aprobada y la otra dio reservas.conflict.' : '  ✘ No es lo esperado.')
-    return { ok, seSolaparon }
+    return ok
   } finally {
     await limpiar(s, ids)
   }
@@ -225,16 +227,12 @@ try {
   console.log(`Sesiones abiertas: ${correos.admin1}, ${segundo}, ${correos.estudiante1}, ${correos.estudiante2}.`)
   guardados = await guardarCarritos([s.estudiante1.id, s.estudiante2.id])
   let todas = true
-  let solapadas = 0
-  for (let n = 1; n <= rondas; n++) {
-    const r = await ronda(n, s)
-    todas = todas && r.ok
-    if (r.seSolaparon) solapadas++
-  }
-  console.log(`\nRondas que dieron lo esperado: ${todas ? rondas : 'no todas'} de ${rondas}; con las llamadas solapadas: ${solapadas}.`)
-  if (todas && solapadas > 0) console.log('✔ T10 (script): el candado aguantó aprobaciones al mismo tiempo. Falta la prueba manual.')
-  else if (todas) console.log('? Todo dio lo esperado, pero ninguna ronda se solapó: vuelve a correrlo con más rondas.')
-  else console.log('✘ T10: revisar change_request_status.')
+  for (let n = 1; n <= rondas; n++) todas = (await ronda(n, s)) && todas
+  console.log(
+    todas
+      ? `\n✔ T10 (script): en las ${rondas} rondas una quedó Aprobada y la otra dio reservas.conflict. Falta la prueba manual.`
+      : '\n✘ T10: revisar change_request_status.',
+  )
   codigo = todas ? 0 : 1
 } catch (e) {
   console.error(`✘ ${e instanceof Error ? e.message : e}`)
