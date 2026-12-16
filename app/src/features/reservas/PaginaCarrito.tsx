@@ -24,7 +24,9 @@ export function PaginaCarrito() {
 
   return (
     <div className={estilos.pagina}>
-      <h1>{t('carrito.titulo', { count: total })}</h1>
+      <header className={estilos.cabeceraPagina}>
+        <h1>{t('carrito.titulo', { count: total })}</h1>
+      </header>
       {estado === 'cargando' && <Cargando tarjetas={2} />}
       {estado === 'error' && <ErrorPantalla mensaje={t('carrito.error')} onReintentar={() => void recargarCarrito()} />}
       {estado === 'listo' &&
@@ -80,6 +82,7 @@ function Contenido({ carrito, total }: { carrito: Carrito; total: number }) {
     <div className={estilos.dosColumnas}>
       <div className={estilos.columna}>
         <section className={estilos.caja} aria-label={t('reservas:periodo')}>
+          <h2 className={estilos.tituloSeccion}>{t('reservas:periodo')}</h2>
           <div className={estilos.entre}>
             <p className="numeros">
               {franja ? formatearFranja(franja, idiomaDe(i18n.resolvedLanguage), t) : t('reservas:carrito.faltaFecha')}
@@ -106,7 +109,7 @@ function Contenido({ carrito, total }: { carrito: Carrito; total: number }) {
           </p>
         )}
 
-        <ul className={estilos.lista} aria-busy={carga.estado === 'cargando'}>
+        <ul className={estilos.listaCarrito} aria-busy={carga.estado === 'cargando'}>
           {vistas.map((linea) => (
             <Linea key={`${linea.item.kind}-${linea.item.id}`} linea={linea} cambiar={cambiar} />
           ))}
@@ -138,8 +141,10 @@ function Contenido({ carrito, total }: { carrito: Carrito; total: number }) {
       </div>
 
       <aside className={estilos.resumen} aria-label={t('reservas:resumen')}>
-        <h2>{t('reservas:resumen')}</h2>
-        <p className="numeros">{t('reservas:articulos', { count: total })}</p>
+        <div className={estilos.cabeceraResumen}>
+          <h2>{t('reservas:resumen')}</h2>
+          <p className="numeros">{t('reservas:articulos', { count: total })}</p>
+        </div>
         <label className={estilos.campoNota}>
           <span>{t('reservas:nota.etiqueta')}</span>
           <textarea

@@ -1,0 +1,561 @@
+--- a/app/src/app/Layout.module.css
++++ b/app/src/app/Layout.module.css
+@@ -31,3 +31,11 @@
+     padding: var(--esp-5) var(--esp-6);
+   }
+ }
++
++.vistaPrevia {
++  margin-block-end: var(--esp-5);
++  padding-block-end: var(--esp-2);
++  border-block-end: 1px solid var(--color-borde);
++  color: var(--color-gris);
++  font: var(--texto-pequeno);
++}
+--- a/app/src/app/Layout.tsx
++++ b/app/src/app/Layout.tsx
+@@ -34,6 +34,7 @@
+     <div className={conMenu ? `${estilos.marco} ${estilos.marcoConMenu}` : estilos.marco}>
+       <BarraSuperior titulo={t('app.nombre')} acciones={rol === 'student' ? <AccionesBarra /> : undefined} />
+       <main className={conMenu ? `${estilos.contenido} ${estilos.conMenu}` : estilos.contenido}>
++        {rol === 'student' && <p className={estilos.vistaPrevia}>{t('vistaPrevia')}</p>}
+         <Outlet />
+       </main>
+       <MenuInferior items={items} />
+--- a/app/src/components/BarraSuperior.module.css
++++ b/app/src/components/BarraSuperior.module.css
+@@ -44,3 +44,11 @@
+   outline: none;
+   box-shadow: var(--anillo-foco);
+ }
++
++@media (max-width: 599px) {
++  .titulo {
++    font: var(--texto-pequeno);
++    white-space: normal;
++    text-wrap: balance;
++  }
++}
+--- a/app/src/components/MenuInferior.module.css
++++ b/app/src/components/MenuInferior.module.css
+@@ -83,3 +83,9 @@
+     font-weight: 500;
+   }
+ }
++
++@media (min-width: 1024px) {
++  a[aria-current='page'] {
++    font-weight: 700;
++  }
++}
+--- a/app/src/features/acceso/PaginaAcceso.module.css
++++ b/app/src/features/acceso/PaginaAcceso.module.css
+@@ -60,3 +60,13 @@
+   font: var(--texto-pequeno);
+   color: var(--color-gris);
+ }
++
++.pagina {
++  padding-block: var(--esp-7);
++}
++
++.formulario {
++  padding-block: var(--esp-5);
++  border-block: 1px solid var(--color-borde);
++  gap: var(--esp-5);
++}
+--- a/app/src/features/acceso/PaginaEstudiantes.module.css
++++ b/app/src/features/acceso/PaginaEstudiantes.module.css
+@@ -100,3 +100,16 @@
+   color: var(--msg-error);
+   font: var(--texto-pequeno);
+ }
++
++.cabecera h1 {
++  font: var(--texto-marca);
++  text-wrap: balance;
++}
++
++.bloque {
++  gap: var(--esp-5);
++}
++
++.fila {
++  box-shadow: none;
++}
+--- a/app/src/features/acceso/PaginaPerfil.module.css
++++ b/app/src/features/acceso/PaginaPerfil.module.css
+@@ -40,3 +40,13 @@
+   color: var(--msg-aviso);
+   font: var(--texto-pequeno);
+ }
++
++.pagina h1 {
++  font: var(--texto-marca);
++}
++
++.datos {
++  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
++  gap: var(--esp-5);
++  padding: var(--esp-5);
++}
+--- a/app/src/features/catalogo/MarcoDetalle.module.css
++++ b/app/src/features/catalogo/MarcoDetalle.module.css
+@@ -60,3 +60,13 @@
+   color: var(--msg-error);
+   font: var(--texto-pequeno);
+ }
++
++.nombre {
++  font: var(--texto-marca);
++  text-wrap: balance;
++}
++
++.franja {
++  padding-block: var(--esp-3);
++  border-block: 1px solid var(--color-borde);
++}
+--- a/app/src/features/catalogo/PaginaDetalle.module.css
++++ b/app/src/features/catalogo/PaginaDetalle.module.css
+@@ -30,3 +30,28 @@
+   margin: 0;
+   padding-left: var(--esp-5);
+ }
++
++@media (min-width: 850px) {
++  .pagina {
++    display: grid;
++    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
++    align-items: start;
++    max-width: none;
++    gap: var(--esp-4) var(--esp-6);
++  }
++
++  .pagina > a:first-child {
++    grid-column: 1 / -1;
++    justify-self: start;
++  }
++
++  .pagina > :nth-child(2) {
++    grid-column: 1;
++    grid-row: 2 / span 6;
++  }
++
++  .pagina > :nth-child(n + 3) {
++    grid-column: 2;
++    min-inline-size: 0;
++  }
++}
+--- a/app/src/features/catalogo/PaginaExplorar.module.css
++++ b/app/src/features/catalogo/PaginaExplorar.module.css
+@@ -138,3 +138,56 @@
+     grid-template-columns: repeat(4, minmax(0, 1fr));
+   }
+ }
++
++.pagina {
++  min-inline-size: 0;
++  gap: var(--esp-5);
++}
++
++.pagina h1 {
++  font: var(--texto-marca);
++}
++
++.chips {
++  padding: var(--esp-2);
++  margin-inline: calc(-1 * var(--esp-2));
++}
++
++.chip {
++  flex: none;
++  display: inline-flex;
++  align-items: center;
++  gap: var(--esp-2);
++}
++
++.chip:has(.miniaturaChip) {
++  padding-inline-start: var(--esp-2);
++}
++
++.miniaturaChip {
++  position: relative;
++  display: grid;
++  place-items: center;
++  flex: none;
++  width: var(--esp-6);
++  aspect-ratio: 1;
++  border-radius: var(--radio-pill);
++  background: var(--color-blanco);
++  color: var(--color-texto);
++  overflow: hidden;
++}
++
++.miniaturaChip img {
++  position: absolute;
++  inset: 0;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++  background: var(--color-blanco);
++}
++
++@media (max-width: 599px) {
++  .rejilla {
++    gap: var(--esp-2);
++  }
++}
+--- a/app/src/features/catalogo/PaginaExplorar.tsx
++++ b/app/src/features/catalogo/PaginaExplorar.tsx
+@@ -13,7 +13,7 @@
+ import { conFranja, leerFranja, type Franja } from './fechaUrl'
+ import { detalleKit, formatearFranja, idiomaDe } from './formato'
+ import { fotosDe } from './fotos'
+-import { IconoBuscar, IconoCalendario } from './Iconos'
++import { IconoArticulo, IconoBuscar, IconoCalendario, type TipoIcono } from './Iconos'
+ import { validarFranja } from './horario'
+ import { SelectorFecha } from './SelectorFecha'
+ import { TarjetaArticulo } from './TarjetaArticulo'
+@@ -136,9 +136,15 @@
+   const visibles = vista === 'productos' ? equipos.length : kits.length
+
+   const categoriasConEquipos = catalogo.categorias.filter((c) => catalogo.equipos.some((e) => e.category_id === c.id))
+-  const chips =
++  const chips: { valor: string | null; texto: string; foto?: string | null; icono?: TipoIcono }[] =
+     vista === 'productos'
+-      ? [{ valor: null, texto: t('explorar.todo') }, ...categoriasConEquipos.map((c) => ({ valor: String(c.id), texto: c.name }))]
++      ? [{ valor: null, texto: t('explorar.todo') }, ...categoriasConEquipos.map((c) => ({
++          valor: String(c.id),
++          texto: c.name,
++          foto: catalogo.equipos.filter((equipo) => equipo.category_id === c.id)
++            .flatMap((equipo) => fotosDe(equipo.images, equipo.image_url).slice(0, 1))[0],
++          icono: tipoIconoDeCategoria(c.name),
++        }))]
+       : [
+           { valor: null, texto: t('explorar.todo') },
+           { valor: 'kit' as TipoKit, texto: t('explorar.soloKits') },
+@@ -190,6 +196,12 @@
+             aria-pressed={(chipActivo ?? null) === chip.valor}
+             onClick={() => cambiarParams({ [claveChip]: chip.valor })}
+           >
++            {chip.icono && (
++              <span className={estilos.miniaturaChip}>
++                <IconoArticulo tipo={chip.icono} tamano={20} />
++                {chip.foto && <img src={chip.foto} alt="" loading="lazy" onError={(e) => { e.currentTarget.hidden = true }} />}
++              </span>
++            )}
+             {chip.texto}
+           </button>
+         ))}
+--- a/app/src/features/catalogo/PaginaInicio.module.css
++++ b/app/src/features/catalogo/PaginaInicio.module.css
+@@ -107,3 +107,96 @@
+ .categoria svg {
+   color: var(--color-rojo-usfq);
+ }
++
++.cabecera h1 {
++  font: var(--texto-marca);
++  max-inline-size: 22ch;
++  text-wrap: balance;
++}
++
++.saludo {
++  color: var(--color-gris);
++}
++
++.filaFecha {
++  box-shadow: none;
++  border-color: var(--color-texto);
++}
++
++.banner {
++  display: grid;
++  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
++  align-items: stretch;
++  min-block-size: 10rem;
++  padding: 0;
++  overflow: hidden;
++}
++
++.banner p {
++  align-self: end;
++  padding: var(--esp-4);
++  text-wrap: balance;
++}
++
++.fotoBanner,
++.miniatura {
++  position: relative;
++  display: grid;
++  place-items: center;
++  min-inline-size: 0;
++  overflow: hidden;
++  background: var(--color-gris-claro);
++  color: var(--color-texto);
++}
++
++.fotoBanner img,
++.miniatura img {
++  position: absolute;
++  inset: 0;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++  background: var(--color-blanco);
++}
++
++.categoria {
++  border-color: transparent;
++  box-shadow: none;
++}
++
++.categoria:hover {
++  border-color: var(--color-borde);
++}
++
++.miniatura {
++  width: min(100%, 5rem);
++  aspect-ratio: 1;
++  border: 1px solid var(--color-borde);
++  border-radius: var(--radio-pill);
++}
++
++@media (min-width: 600px) {
++  .banner {
++    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
++    min-block-size: 16rem;
++  }
++
++  .banner p {
++    max-inline-size: 24ch;
++    padding: var(--esp-6);
++    font: var(--texto-marca);
++  }
++
++  .categoria {
++    flex-direction: row;
++    justify-content: flex-start;
++    gap: var(--esp-4);
++    padding: var(--esp-3) var(--esp-4);
++    font: var(--texto-h3);
++    text-align: start;
++  }
++}
++
++.fotoBanner img {
++  object-fit: contain;
++}
+--- a/app/src/features/catalogo/PaginaInicio.tsx
++++ b/app/src/features/catalogo/PaginaInicio.tsx
+@@ -4,6 +4,10 @@
+ import { Link, useNavigate, useSearchParams } from 'react-router'
+ import { useTranslation } from 'react-i18next'
+ import { useSession } from '../../app/AuthProvider'
++import { cargarCatalogo } from './api'
++import { fotosDe } from './fotos'
++import { normalizar } from './estadoArticulo'
++import { useCarga } from './useCarga'
+ import { conFranja, leerFranja } from './fechaUrl'
+ import { formatearFranja, idiomaDe } from './formato'
+ import { IconoArticulo, IconoCalendario, IconoFlecha, type TipoIcono } from './Iconos'
+@@ -25,10 +29,18 @@
+   const [abierto, setAbierto] = useState(false)
+   const nombre = nombreDe(usuario?.user_metadata)
+
+-  const categorias: { clave: string; extra: Record<string, string>; icono: TipoIcono }[] = [
+-    { clave: 'equipos', extra: { vista: 'productos' }, icono: 'camara' },
+-    { clave: 'kits', extra: { vista: 'kits', tipo: 'kit' }, icono: 'kit' },
+-    { clave: 'espacios', extra: { vista: 'kits', tipo: 'space' }, icono: 'espacio' },
++  const carga = useCarga('fotos-inicio', cargarCatalogo)
++  const catalogo = carga.estado === 'listo' ? carga.datos : null
++  const camaras = catalogo?.equipos.filter((equipo) => normalizar(equipo.category ?? '') === 'camaras') ?? []
++  const fotosCamaras = camaras.flatMap((equipo) => fotosDe(equipo.images, equipo.image_url).slice(0, 1))
++  const destacada = camaras.find((equipo) => /canon eos|sony alpha|sony fx|lumix/i.test(equipo.name ?? '') && equipo.image_url)
++  const fotoBanner = destacada?.image_url ?? fotosCamaras[0]
++  const fotosKits = catalogo?.kits.filter((kit) => kit.kind === 'kit' && kit.image_url) ?? []
++  const fotoEspacio = catalogo?.kits.find((kit) => kit.kind === 'space' && kit.image_url)?.image_url
++  const categorias: { clave: string; extra: Record<string, string>; icono: TipoIcono; foto?: string | null }[] = [
++    { clave: 'equipos', extra: { vista: 'productos' }, icono: 'camara', foto: fotosCamaras[1] ?? fotosCamaras[0] },
++    { clave: 'kits', extra: { vista: 'kits', tipo: 'kit' }, icono: 'kit', foto: fotosKits[0]?.image_url },
++    { clave: 'espacios', extra: { vista: 'kits', tipo: 'space' }, icono: 'espacio', foto: fotoEspacio },
+   ]
+
+   return (
+@@ -60,6 +72,10 @@
+       {/* Banner fijo (no rota; DESIGN.md §10 reducir movimiento). */}
+       <div className={estilos.banner}>
+         <p>{t('inicio.banner')}</p>
++        <span className={estilos.fotoBanner}>
++          <IconoArticulo tipo="camara" tamano={96} />
++          {fotoBanner && <img src={fotoBanner} alt="" onError={(e) => { e.currentTarget.hidden = true }} />}
++        </span>
+       </div>
+
+       <section className={estilos.categorias} aria-labelledby="titulo-categorias">
+@@ -68,7 +84,10 @@
+           {categorias.map((c) => (
+             <li key={c.clave}>
+               <Link className={estilos.categoria} to={conFranja('/explorar', franja, c.extra)}>
+-                <IconoArticulo tipo={c.icono} tamano={32} />
++                <span className={estilos.miniatura}>
++                  <IconoArticulo tipo={c.icono} tamano={32} />
++                  {c.foto && <img src={c.foto} alt="" loading="lazy" onError={(e) => { e.currentTarget.hidden = true }} />}
++                </span>
+                 <span>{t(`inicio.${c.clave}`)}</span>
+               </Link>
+             </li>
+--- a/app/src/features/catalogo/TarjetaArticulo.module.css
++++ b/app/src/features/catalogo/TarjetaArticulo.module.css
+@@ -51,3 +51,41 @@
+   font: var(--texto-pequeno);
+   color: var(--color-gris);
+ }
++
++.tarjeta {
++  box-shadow: none;
++}
++
++.tarjeta:hover {
++  border-color: var(--color-texto);
++}
++
++.foto {
++  position: relative;
++  aspect-ratio: 4 / 3;
++  background: var(--color-gris-claro);
++  padding-block-end: var(--esp-6);
++}
++
++.foto img {
++  position: absolute;
++  inset: 0;
++  object-fit: cover;
++  background: var(--color-blanco);
++}
++
++.disponibilidad {
++  position: absolute;
++  inset-inline-start: var(--esp-2);
++  inset-inline-end: var(--esp-2);
++  inset-block-end: var(--esp-2);
++}
++
++.disponibilidad > * {
++  max-inline-size: 100%;
++  white-space: normal;
++}
++
++.cuerpo {
++  min-inline-size: 0;
++}
+--- a/app/src/features/catalogo/TarjetaArticulo.tsx
++++ b/app/src/features/catalogo/TarjetaArticulo.tsx
+@@ -20,10 +20,11 @@
+   return (
+     <Link to={href} className={estilos.tarjeta}>
+       <span className={estilos.foto}>
+-        {foto ? <img src={foto} alt={nombre} loading="lazy" /> : <IconoArticulo tipo={icono} tamano={56} />}
++        <IconoArticulo tipo={icono} tamano={56} />
++        {foto && <img src={foto} alt={nombre} loading="lazy" onError={(e) => { e.currentTarget.hidden = true }} />}
++        <span className={estilos.disponibilidad}><EtiquetaUnidad estado={estado} /></span>
+       </span>
+       <span className={estilos.cuerpo}>
+-        <EtiquetaUnidad estado={estado} />
+         <span className={estilos.nombre}>{nombre}</span>
+         {detalle && <span className={estilos.detalle}>{detalle}</span>}
+       </span>
+--- a/app/src/features/reservas/api.ts
++++ b/app/src/features/reservas/api.ts
+@@ -1,6 +1,7 @@
+ // Carril C. Único archivo que habla con las tablas y funciones de reservas.
+ import type { SupabaseClient } from '@supabase/supabase-js'
+ import { supabase } from '../../lib/supabase'
++import { reservasMuestra } from './reservasMuestra'
+ import type { ArticuloReserva, Carrito, ItemCarrito, MotivoProblema, Solicitud, SolicitudConArticulos } from './tipos'
+
+ // Lo de C todavía no está en database.ts (se genera al aplicar las migraciones): cliente sin tipos.
+@@ -60,6 +61,10 @@
+ }
+
+ export async function cancelarReserva(id: number): Promise<void> {
++  if (import.meta.env.VITE_SESION_SIMULADA === 'student') {
++    sessionStorage.setItem('muestra-cancelada-' + id, 'true')
++    return
++  }
+   const { error } = await bd.rpc('change_request_status', { p_reservation_id: id, p_status: 'cancelled' })
+   if (error) throw error
+ }
+@@ -78,6 +83,7 @@
+
+ /** Filtra por dueño además de RLS: un admin también pasaría la política y vería las de todos. */
+ export async function cargarMisReservas(usuarioId: string): Promise<SolicitudConArticulos[]> {
++  if (usuarioId === 'simulado-student') return reservasMuestra()
+   const { data, error } = await bd
+     .from('reservations')
+     .select(COLUMNAS)
+@@ -97,6 +103,10 @@
+ /** null si no existe o es de otra persona (RLS no la devuelve). */
+ export async function cargarReserva(id: number, usuarioId: string): Promise<DetalleReserva | null> {
+   if (!Number.isInteger(id) || id <= 0) return null
++  if (usuarioId === 'simulado-student') {
++    const reserva = (await reservasMuestra()).find((fila) => fila.id === id)
++    return reserva ? { reserva, minutosParaCancelar: 60, minutosDeTolerancia: 30 } : null
++  }
+   const [fila, ajustes] = await Promise.all([
+     bd.from('reservations').select(COLUMNAS).eq('id', id).eq('profile_id', usuarioId).maybeSingle(),
+     bd.from('reservation_settings').select('cancel_min_minutes, pickup_tolerance_minutes').single(),
+--- /dev/null
++++ b/app/src/features/reservas/reservasMuestra.ts
+@@ -0,0 +1,35 @@
++import type { EstadoReserva } from '../../lib/estados'
++import { cargarCatalogo } from '../catalogo/api'
++import type { SolicitudConArticulos } from './tipos'
++
++export async function reservasMuestra(): Promise<SolicitudConArticulos[]> {
++  const { equipos } = await cargarCatalogo()
++  const equipo = equipos.find((item) => item.image_url && /canon|sony/i.test(item.name ?? ''))
++  const ejemplos: { estado: EstadoReserva; dias: number }[] = [
++    { estado: 'pending', dias: 2 },
++    { estado: 'approved', dias: 4 },
++    { estado: 'in_progress', dias: 0 },
++    { estado: 'completed', dias: -5 },
++    { estado: 'cancelled', dias: -8 },
++  ]
++  return ejemplos.map(({ estado, dias }, indice) => {
++    const fecha = new Date()
++    fecha.setDate(fecha.getDate() + dias)
++    const inicio = fecha.toISOString()
++    const fin = new Date(fecha.getTime() + 3_600_000).toISOString()
++    const id = indice + 1
++    const cancelada = estado === 'cancelled' || sessionStorage.getItem('muestra-cancelada-' + id) === 'true'
++    return {
++      id, code: 10458 + indice, status: cancelada ? 'cancelled' : estado,
++      starts_at: inicio, ends_at: fin, student_note: null,
++      created_at: new Date(Date.now() - 10 * 86_400_000).toISOString(),
++      status_changed_at: inicio, approved_at: estado === 'approved' ? inicio : null,
++      returned_at: estado === 'completed' ? fin : null,
++      cancelled_by: cancelada ? 'student' : null, cancel_reason: null,
++      articulos: equipo && indice !== 4 ? [{
++        id, reservation_id: id, kind: 'asset', asset_id: null, stock_item_id: null, kit_id: null,
++        quantity: 1, name: equipo.name ?? '', unit_label: '1', image_url: equipo.image_url,
++      }] : [],
++    }
++  })
++}
+--- a/app/src/i18n/locales/en/common.json
++++ b/app/src/i18n/locales/en/common.json
+@@ -1,4 +1,5 @@
+ {
++  "vistaPrevia": "Preview · Sample reservations",
+   "app": {
+     "nombre": "USFQ Reserva COCOA",
+     "subtitulo": "Audiovisual equipment and spaces"
+--- a/app/src/i18n/locales/es/common.json
++++ b/app/src/i18n/locales/es/common.json
+@@ -1,4 +1,5 @@
+ {
++  "vistaPrevia": "Vista previa · Reservas de ejemplo",
+   "app": {
+     "nombre": "USFQ Reserva COCOA",
+     "subtitulo": "Equipos y espacios audiovisuales"

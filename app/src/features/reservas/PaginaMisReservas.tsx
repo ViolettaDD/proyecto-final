@@ -27,7 +27,9 @@ export function PaginaMisReservas() {
 
   return (
     <div className={estilos.pagina}>
-      <h1>{t('mis.titulo')}</h1>
+      <header className={estilos.cabeceraPagina}>
+        <h1>{t('mis.titulo')}</h1>
+      </header>
       <div className={estilos.pestanas} role="group" aria-label={t('mis.titulo')}>
         {PESTANAS.map((p) => (
           <button key={p} type="button" className={estilos.pestana} aria-pressed={p === pestana}
@@ -50,7 +52,7 @@ export function PaginaMisReservas() {
       <ul className={estilos.lista}>
         {visibles.map((r) => (
           <li key={r.id}>
-            <Link className={estilos.tarjetaReserva} to={`/reservas/${r.id}`}>
+            <Link className={estilos.tarjetaReserva} data-estado={r.status} to={`/reservas/${r.id}`}>
               <span className={estilos.fotos}>
                 {r.articulos.slice(0, 3).map((a) => (
                   <FotoArticulo key={a.id} foto={a.image_url} alt={a.name} />
@@ -63,7 +65,7 @@ export function PaginaMisReservas() {
                   {t('articulos', { count: contarArticulos(r.articulos) })}
                 </span>
               </span>
-              <EtiquetaEstado estado={r.status} />
+              <span className={estilos.estadoTarjeta}><EtiquetaEstado estado={r.status} /></span>
               <span className={estilos.flecha} aria-hidden="true">›</span>
             </Link>
           </li>

@@ -1,7 +1,7 @@
 # Spec 03 — Reservas
 
 > Estado: **En revisión**. El código se escribió antes de la aprobación, por encargo de la dueña del carril el 2 dic 2026. Falta que otra integrante apruebe esta spec en el PR. La actualización del 15 dic incluye la confirmación de cancelación y la propuesta visual de §9.
-> Se confirmó la aprobación del cambio de cancelación del 15 dic. La propuesta visual sigue en revisión.
+> Se confirmó la aprobación del cambio de cancelación y de la dirección visual del 15 dic. La revisión por carril se conserva para integrar los cambios.
 
 - **Carril / dueña:** C / Ariana Puerta
 - **Rama:** `feature/reservas-ariana` (nombre pedido por la dueña). Incluye `feat/acceso-demo` y `feat/catalogo-inventario`, que todavía no están en `main`.
@@ -77,7 +77,9 @@ Se verifican en `app/tests/unit/reservas/` (`sql.test.ts` ejecuta las migracione
 ## 8. Fuera de alcance
 Pantallas Solicitudes y Hoy (B), correos (A), edición de una solicitud ya enviada por el admin (RN-21) y chatbot (P-17).
 
-## 9. Propuesta del 15 dic para revisión
+## 9. Rediseño del 15 dic
+
+Las capturas y el parche para volver a abrir la vista previa están en [docs/diseno/rediseno-2026-12-15](../../diseno/rediseno-2026-12-15/README.md).
 
 ### Cancelación del estudiante
 
