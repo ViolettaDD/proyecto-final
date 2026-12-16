@@ -11,19 +11,19 @@ Las historias de usuario del MVP, ordenadas por las cinco épicas del [PRD §8](
 
 | Épica | Historias | Hechas | Parciales | Pendientes |
 |---|---|---|---|---|
-| [E1. Acceso y cuentas](E1-acceso-y-cuentas.md) | 7 | 4 | 1 | 2 |
+| [E1. Acceso y cuentas](E1-acceso-y-cuentas.md) | 7 | 5 | 0 | 2 |
 | [E2. Catálogo e inventario](E2-catalogo-e-inventario.md) | 10 | 6 | 1 | 3 |
 | [E3. Reserva del estudiante](E3-reserva-del-estudiante.md) | 7 | 6 | 0 | 1 |
 | [E4. Trabajo del administrador](E4-trabajo-del-administrador.md) | 7 | 0 | 5 | 2 |
 | [E5. Avisos y experiencia](E5-avisos-y-experiencia.md) | 7 | 4 | 0 | 3 |
-| **Total** | **38** | **20** | **7** | **11** |
+| **Total** | **38** | **21** | **6** | **11** |
 
 ## Trazabilidad
 
 | Historia | Prioridad | Estado | Reglas del PRD | Spec | Pantalla / ruta |
 |---|---|---|---|---|---|
 | [H-E1-01](E1-acceso-y-cuentas.md#h-e1-01-entrar-con-el-correo-de-la-usfq) Entrar con el correo de la USFQ | Núcleo | Hecha en la rama; falta desplegar | RN-01–03, D-48, P-05, P-30 | [01](../specs/01-acceso-y-cuentas/spec.md) H-1 | Login `/acceso`, Crear contraseña `/acceso/clave` |
-| [H-E1-02](E1-acceso-y-cuentas.md#h-e1-02-que-la-sesión-no-se-cierre-sola) Que la sesión no se cierre sola | Núcleo | Parcial | RN-08, P-07, P-33 | [01](../specs/01-acceso-y-cuentas/spec.md) H-2 | Todas; `/acceso?motivo=inactividad` |
+| [H-E1-02](E1-acceso-y-cuentas.md#h-e1-02-que-la-sesión-no-se-cierre-sola) Que la sesión no se cierre sola | Núcleo | Hecha | RN-08, P-07, P-33 | [01](../specs/01-acceso-y-cuentas/spec.md) H-2 | Todas; `/acceso?motivo=inactividad` |
 | [H-E1-03](E1-acceso-y-cuentas.md#h-e1-03-ver-mi-perfil-y-el-estado-de-mi-cuenta) Ver mi perfil y mi estado | Después | Hecha | RN-37, P-24 | [01](../specs/01-acceso-y-cuentas/spec.md) H-3 | Perfil `/perfil` |
 | [H-E1-04](E1-acceso-y-cuentas.md#h-e1-04-dar-de-alta-a-un-estudiante) Dar de alta a un estudiante | Núcleo | Hecha; el correo de acceso y "Reenviar acceso" están en la rama, falta desplegar | RN-01, RN-02, D-03, DE-23 | [01](../specs/01-acceso-y-cuentas/spec.md) H-4 | Estudiantes `/admin/estudiantes` |
 | [H-E1-05](E1-acceso-y-cuentas.md#h-e1-05-bloquear-y-desbloquear-a-un-estudiante) Bloquear y desbloquear | Núcleo | Hecha | RN-22, RN-23, RN-37, P-38 | [01](../specs/01-acceso-y-cuentas/spec.md) H-5 | Estudiantes `/admin/estudiantes` |

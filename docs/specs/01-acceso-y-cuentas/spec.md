@@ -92,7 +92,7 @@ Se quitan el campo del código, `verifyOtp` y `codigo.ts`; quedan en el historia
 
 ## 6. Sesión
 - **Persistencia y renovación:** `persistSession: true`, `autoRefreshToken: true` y `detectSessionInUrl: true` ya están en `lib/supabase.ts`. Se escucha `onAuthStateChange` (`TOKEN_REFRESHED`, `SIGNED_OUT`) y **no** se borra la sesión por un error de red al renovar: solo con `SIGNED_OUT`. En Auth > Sessions se deja la expiración del JWT en 3600 s y los refresh tokens rotando, como vienen. La queja de que "se reinicia sola" se cubre porque el token se renueva antes de vencer y la sesión se guarda en `localStorage`.
-- **Cierre por inactividad (1 h):** el hook `useCierrePorInactividad` guarda la última actividad (toques, teclas, scroll, volver a la pestaña) en `localStorage` (`acceso.ultimaActividad`), así funciona entre pestañas. Revisa cada minuto y al volver a la pestaña. Si pasaron 60 min: `signOut()` y lleva a `/acceso?motivo=inactividad`, donde se ve "Cerramos tu sesión después de 1 hora sin actividad. Tu carrito sigue guardado." **No** toca el carrito. *[PROVISIONAL P-07, P-33]*: se cuenta desde la última actividad en la página, no desde el último cambio del carrito.
+- **Cierre por inactividad (1 h):** el hook `useCierrePorInactividad` guarda la última actividad (toques, teclas, scroll, volver a la pestaña) en `localStorage` (`acceso.ultimaActividad`), así funciona entre pestañas. Revisa cada minuto y al volver a la pestaña. Si pasaron 60 min: `signOut()` local; el login muestra el motivo de la sesión (`motivoCierre`, también acepta `/acceso?motivo=inactividad`): "Cerramos tu sesión después de 1 hora sin actividad. Tu carrito sigue guardado." **No** toca el carrito. *[PROVISIONAL P-07, P-33]*: se cuenta desde la última actividad en la página, no desde el último cambio del carrito. La última actividad es la más reciente entre la marca guardada y `last_sign_in_at`, así un inicio de sesión nuevo no se cierra por una marca vieja. Al volver a la pestaña primero se revisa y después se registra: volver tras más de 1 h cierra la sesión. También guarda la marca en memoria, así funciona aunque `localStorage` falle. Solo aplica al estudiante: el admin puede dejar "Hoy" abierto en el mostrador. Código: `app/src/features/acceso/inactividad.ts`.
 - **`useSession()` real:**
   - `rol` sale de `app_metadata.role` (la misma fuente que `is_admin()`).
   - `estadoCuenta` sale de `effective_status`. Se agrega `perfil: { nombre, correo, codigoBanner, bloqueadoHasta, motivoBloqueo } | null`.
@@ -108,7 +108,7 @@ Se quitan el campo del código, `verifyOtp` y `codigo.ts`; quedan en el historia
 - **CA-6 (bloqueo).** Dado un estudiante activo, cuando el admin lo bloquea por daño, entonces la lista dice "Bloqueada hasta el mar 15 dic", el estudiante ve en Perfil "Tu cuenta está bloqueada hasta el mar 15 dic por un daño en un equipo." y `is_blocked` da `true`. Al desbloquear vuelve a "Activa".
 - **CA-7 (bloqueado entra).** Dado un estudiante bloqueado, cuando entra, entonces entra y navega normalmente (P-24).
 - **CA-8 (baja, después).** Dado un estudiante dado de baja, cuando pide el enlace, entonces ve el mensaje genérico y no puede entrar; si tenía sesión abierta, al recargar se cierra con "Tu cuenta fue dada de baja…".
-- **CA-9 (inactividad, después).** Dado un estudiante sin tocar la página por 60 min, entonces la sesión se cierra, ve el mensaje de inactividad y, al volver a entrar, su carrito sigue.
+- **CA-9 (inactividad).** Dado un estudiante sin tocar la página por 60 min, entonces la sesión se cierra, ve el mensaje de inactividad y, al volver a entrar, su carrito sigue.
 - **CA-10 (persistencia).** Dado un estudiante con sesión, cuando cierra y abre el navegador antes de 1 h, entonces sigue dentro.
 - **CA-11 (error).** Dado un fallo de red en cualquier pantalla, entonces se ve un mensaje de DESIGN.md §7 con "Reintentar", sin códigos técnicos.
 - **CA-12 (vacío).** Dado que no hay estudiantes, cuando el admin abre Estudiantes, entonces ve "Todavía no hay estudiantes." con el botón "Dar de alta".
@@ -179,7 +179,6 @@ Instrucciones paso a paso en `docs/specs/01-acceso-y-cuentas/despliegue.md` (tar
 | Qué | Razón |
 |---|---|
 | Baja con ban | No está en el recorrido; el ban necesita la Edge Function ya desplegada y probada. **Programada el 12 dic (T19); falta desplegarla.** |
-| Cierre por inactividad | No se puede mostrar en la demo (1 h). Es lo primero después. |
 | Correos (`enviar-correo`, webhook, plantillas) | Dependen de la tabla `reservations` de C y de un dominio verificado en Resend. |
 | Recordatorios y fin de bloqueos con pg_cron | Dependen de los correos y de C; `effective_status` ya cubre el bloqueo vencido. |
 | `account_blocks`, `settings`, plantillas en inglés | Mejoras; la demo funciona con env vars y secretos. |

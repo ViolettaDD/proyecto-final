@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AuthProvider, useSession } from '../../../src/app/AuthProvider'
@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   getSession: vi.fn(),
   signOut: vi.fn(),
   maybeSingle: vi.fn(),
+  from: vi.fn(),
 }))
 vi.mock('../../../src/lib/supabase', () => ({
   supabaseConfigurado: true,
@@ -21,7 +22,7 @@ vi.mock('../../../src/lib/supabase', () => ({
         return { data: { subscription: { unsubscribe: () => {} } } }
       },
     },
-    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: h.maybeSingle }) }) }),
+    from: h.from,
   },
 }))
 
@@ -61,6 +62,11 @@ beforeEach(() => {
   vi.clearAllMocks()
   h.getSession.mockResolvedValue({ data: { session: { user: usuario } } })
   h.signOut.mockResolvedValue({ error: null })
+  h.from.mockImplementation(() => ({ select: () => ({ eq: () => ({ maybeSingle: h.maybeSingle }) }) }))
+})
+
+afterEach(() => {
+  localStorage.clear()
 })
 
 describe('AuthProvider (spec 01 §6)', () => {
@@ -104,6 +110,56 @@ describe('AuthProvider (spec 01 §6)', () => {
     await waitFor(() => expect(h.signOut).toHaveBeenCalledWith({ scope: 'local' }))
     act(() => h.alCambiar?.('SIGNED_OUT', null))
     await waitFor(() => expect(texto()).toBe('fuera:baja'))
+  })
+
+  it('una sesión guardada sin uso por más de 1 h se cierra local y el login dice por qué (CA-9)', async () => {
+    const hace = (min: number) => Date.now() - min * 60_000
+    localStorage.setItem('acceso.ultimaActividad', String(hace(120)))
+    h.getSession.mockResolvedValue({
+      data: { session: { user: { ...usuario, last_sign_in_at: new Date(hace(180)).toISOString() } } },
+    })
+    h.maybeSingle.mockResolvedValue({ data: fila, error: null })
+    render(
+      <AuthProvider>
+        <Ver />
+      </AuthProvider>,
+    )
+    await waitFor(() => expect(h.signOut).toHaveBeenCalledWith({ scope: 'local' }))
+    act(() => h.alCambiar?.('SIGNED_OUT', null))
+    await waitFor(() => expect(texto()).toBe('fuera:inactividad'))
+    // RN-08: el cierre solo lee el perfil y cierra local; no toca el carrito ni escribe nada.
+    expect(h.from.mock.calls.map((c) => c[0])).toEqual(['profiles'])
+    expect(h.signOut).toHaveBeenCalledTimes(1)
+  })
+
+  it('una sesión recién iniciada no se cierra por inactividad', async () => {
+    localStorage.setItem('acceso.ultimaActividad', String(Date.now() - 300 * 60_000))
+    h.getSession.mockResolvedValue({
+      data: { session: { user: { ...usuario, last_sign_in_at: new Date().toISOString() } } },
+    })
+    h.maybeSingle.mockResolvedValue({ data: fila, error: null })
+    render(
+      <AuthProvider>
+        <Ver />
+      </AuthProvider>,
+    )
+    await waitFor(() => expect(texto()).toBe('dentro:Ana'))
+    expect(h.signOut).not.toHaveBeenCalled()
+  })
+
+  it('un admin no se cierra por inactividad (H-2 y CA-9 son del estudiante)', async () => {
+    localStorage.setItem('acceso.ultimaActividad', String(Date.now() - 120 * 60_000))
+    h.getSession.mockResolvedValue({
+      data: { session: { user: { id: 'a-1', app_metadata: { role: 'admin' }, last_sign_in_at: new Date(Date.now() - 180 * 60_000).toISOString() } } },
+    })
+    h.maybeSingle.mockResolvedValue({ data: { ...fila, role: 'admin' }, error: null })
+    render(
+      <AuthProvider>
+        <Ver />
+      </AuthProvider>,
+    )
+    await waitFor(() => expect(texto()).toBe('dentro:Ana'))
+    expect(h.signOut).not.toHaveBeenCalled()
   })
 
   it('si falla la red al recargar, conserva el perfil anterior (revisor)', async () => {

@@ -6,6 +6,7 @@ import { supabase, supabaseConfigurado } from '../lib/supabase'
 import { ESTADOS_CUENTA, ROLES, type EstadoCuenta, type Rol } from '../lib/estados'
 import { estadoEfectivo } from '../features/acceso/estadoCuenta'
 import { necesitaClave } from '../features/acceso/clave'
+import { useCierrePorInactividad } from '../features/acceso/inactividad'
 
 /** Datos del perfil que muestran las pantallas (Perfil, avisos de bloqueo). */
 export interface PerfilSesion {
@@ -222,6 +223,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       data.subscription.unsubscribe()
     }
   }, [simulada, aplicar])
+
+  // Spec 01 §5: 1 h sin actividad → cierre local; el login muestra el motivo. El carrito sigue en la base.
+  // Solo estudiantes (H-2, CA-9): el admin puede dejar "Hoy" abierto en el mostrador.
+  const cerrarPorInactividad = useCallback(async () => {
+    setEstado((e) => ({ ...e, motivoCierre: 'inactividad' }))
+    await supabase.auth.signOut({ scope: 'local' })
+  }, [])
+  useCierrePorInactividad({
+    activa: !simulada && estado.usuario !== null && estado.rol === 'student',
+    inicioSesion: estado.usuario?.last_sign_in_at,
+    alCerrar: cerrarPorInactividad,
+  })
 
   const valor = useMemo<Sesion>(() => {
     if (simulada) return simulada

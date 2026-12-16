@@ -224,6 +224,12 @@ describe('Login con enlace al correo: primera vez y "olvidé mi contraseña" (sp
     expect(screen.getByText(/1 hora sin actividad. Tu carrito sigue guardado/)).toBeInTheDocument()
   })
 
+  it('CA-9: después del cierre por inactividad el login dice por qué', () => {
+    sesion = { ...sinSesion, motivoCierre: 'inactividad' }
+    pintar(authFalso())
+    expect(screen.getByText(/1 hora sin actividad. Tu carrito sigue guardado/)).toBeInTheDocument()
+  })
+
   it('CA-13: en inglés no queda nada en español', async () => {
     await i18n.changeLanguage('en')
     pintar(authFalso())
