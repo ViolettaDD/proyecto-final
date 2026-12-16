@@ -2,7 +2,7 @@
 
 La vista previa del 15 de diciembre muestra Inicio, Explorar y las fichas con el inventario de Supabase. El historial usa reservas de ejemplo. El carrito de demostración se guarda en la pestaña.
 
-El carrito, el historial y el detalle del carril C ya están en la aplicación. El [parche de la vista previa](vista-previa.patch) contiene los cambios adicionales de catálogo, acceso y navegación, junto con los datos de ejemplo. Se aplica sobre una copia del frontend para revisar el conjunto antes de integrar los cambios por carril. [Spec de reservas](../../specs/03-reservas/spec.md#9-rediseño-del-15-dic)
+El rediseño de catálogo, acceso, navegación y reservas está en la aplicación. El [parche de la vista previa](vista-previa.patch) añade el rótulo de demostración y las reservas de ejemplo a una copia local de la aplicación. [Spec de reservas](../../specs/03-reservas/spec.md#9-rediseño-del-15-dic)
 
 ## Capturas
 
