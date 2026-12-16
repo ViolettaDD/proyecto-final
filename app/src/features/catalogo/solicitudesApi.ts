@@ -4,6 +4,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '../../lib/supabase'
 import type { EstadoReserva } from '../../lib/estados'
+import { errorDeEdicion, type ArticuloPayload } from './editarSolicitud'
 import { errorDeSolicitud, type SolicitudAdmin, type SolicitudHoy } from './solicitudes'
 
 // Lo de C todavía no está en database.ts (se regenera con npm run db:types): cliente sin tipos, igual que reservas/api.ts.
@@ -34,6 +35,44 @@ export async function leerSolicitud(id: number, bd: SupabaseClient = clientePorD
   const { data, error } = await bd.from('v_admin_requests').select(COLUMNAS).eq('id', id).maybeSingle()
   if (error) throw error
   return (data as unknown as SolicitudAdmin | null) ?? null
+}
+
+/**
+ * Spec 02c: reemplaza los artículos de una reserva En espera o Aprobada por la lista final.
+ * Lanza un ErrorEdicion tipado (not_allowed, not_found, not_editable, invalid_items, empty_items,
+ * unavailable con su detalle, o red).
+ */
+export async function cambiarArticulos(
+  id: number,
+  items: readonly ArticuloPayload[],
+  bd: SupabaseClient = clientePorDefecto,
+): Promise<void> {
+  const { error } = await bd.rpc('admin_update_reservation_items', { p_reservation_id: id, p_items: items })
+  if (error) throw errorDeEdicion(error)
+}
+
+/** Una fila de search_availability (C). */
+export interface FilaDisponible {
+  kind: 'product' | 'kit' | 'space'
+  item_id: number
+  name: string
+  free_units: number
+  units: { asset_id: number; status: string }[] | null
+}
+
+/** Spec 02c: busca qué agregar, en la franja de la reserva (search_availability de C, con p_query). */
+export async function buscarParaAgregar(
+  franja: { inicio: string; fin: string },
+  texto: string | null,
+  bd: SupabaseClient = clientePorDefecto,
+): Promise<FilaDisponible[]> {
+  const { data, error } = await bd.rpc('search_availability', {
+    p_starts_at: franja.inicio,
+    p_ends_at: franja.fin,
+    p_query: texto?.trim() || null,
+  })
+  if (error) throw error
+  return (data ?? []) as FilaDisponible[]
 }
 
 /** La nota interna (P-12) solo se guarda junto con un cambio de estado: C no ofrece guardarla sola. */
