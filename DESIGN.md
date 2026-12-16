@@ -230,7 +230,7 @@ Arriba "Hola, [nombre]" y el título "¿Qué necesitas reservar?". Después la f
 
 ### Pantalla de en espera
 
-Después de mandar la solicitud aparece el logo, un círculo rosado con un reloj de arena rojo, el título "Tu reserva está en espera de aprobación" y el texto "Hemos recibido tu solicitud. Te notificaremos por correo institucional cuando sea aprobada o rechazada." (RN-27, RN-28, RN-29). Debajo, una caja con el código de solicitud, la fecha de uso y cuántos equipos son, y el botón secundario "Ver mis reservas".
+Después de mandar la solicitud aparece el logo, un círculo rosado con un reloj de arena rojo, el título "Tu reserva está en espera de aprobación" y el texto "Hemos recibido tu solicitud. Cuando sea aprobada o rechazada lo verás en Mis reservas y en Notificaciones." (RN-27, RN-28, RN-29; no promete correo porque, mientras se use el dominio de prueba de Resend, no le llega a todos, DT-A3). Debajo, una caja con el código de solicitud, la fecha de uso y cuántos equipos son, y el botón secundario "Ver mis reservas".
 
 ### Mis reservas
 
@@ -287,7 +287,7 @@ En inglés (RN-34) las fechas quedan como "Wed, Dec 2" o "Nov 15 – 17, 2026", 
 
 El nombre del estado es igual para el estudiante y para el administrador. Lo que cambia es la frase de ayuda del detalle:
 
-- En espera (en inglés, Pending). El estudiante ve: "Tu reserva está en espera de aprobación. Te notificaremos por correo institucional." El administrador ve: "Revisa y aprueba o rechaza."
+- En espera (en inglés, Pending). El estudiante ve: "Tu reserva está en espera de aprobación. Lo verás en Mis reservas y en Notificaciones." El administrador ve: "Revisa y aprueba o rechaza."
 - Aprobada (Approved). El estudiante ve: "Tu solicitud ha sido aprobada. Retira en bodega COCOA el mié 2 dic desde las 10:00; tienes 30 min de margen." El administrador ve: "Lista para entregar."
 - Rechazada (Declined). El estudiante ve: "Tu solicitud no fue aprobada. Puedes buscar otra fecha o equipo." El administrador ve: "Rechazada."
 - Cancelada (Cancelled). El estudiante ve "Cancelaste esta reserva." o "La bodega canceló esta reserva." El administrador ve "Cancelada por el estudiante." o "Cancelada por administración."
@@ -304,7 +304,7 @@ Somos directas, cercanas y útiles. Al estudiante lo tuteamos ("¿Qué necesitas
 
 Algunos ejemplos de así sí y así no:
 
-- Así sí: "Hemos recibido tu solicitud. Te notificaremos por correo institucional cuando sea aprobada o rechazada." Así no: "¡Su solicitud ha sido procesada exitosamente!" Decimos qué sigue, sin frases de robot.
+- Así sí: "Hemos recibido tu solicitud. Cuando sea aprobada o rechazada lo verás en Mis reservas y en Notificaciones." Así no: "¡Su solicitud ha sido procesada exitosamente!" Decimos qué sigue, sin frases de robot.
 - Así sí: "Esta unidad está en mantenimiento. Elige otra." Así no: "Error: ítem no disponible (code 409)." Explicamos y damos una salida, sin códigos.
 - Así sí: "Puedes cancelar hasta las 09:00 (1 h antes)." Así no: "Las cancelaciones están sujetas a la política vigente." Damos la hora exacta en vez de mandar a leer una norma.
 - Así sí: "Tu cuenta está bloqueada hasta el mié 9 dic por una devolución atrasada." Así no: "Usted ha sido penalizado." Decimos hasta cuándo y por qué, sin regañar.

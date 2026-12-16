@@ -55,7 +55,7 @@
   },
   "enviada": {
     "titulo": "Your reservation is pending approval",
-    "texto": "We received your request. We'll notify you at your university email when it's approved or declined.",
+    "texto": "We received your request. When it's approved or declined, you'll see it in My reservations and in Notifications.",
     "codigo": "Reservation code",
     "articulos": "Items",
     "verReservas": "See my reservations",
@@ -87,7 +87,7 @@
     "motivo": "Cancellation reason"
   },
   "frases": {
-    "pending": "Your reservation is pending approval. We'll notify you by university email.",
+    "pending": "Your reservation is pending approval. You'll see updates in My reservations and in Notifications.",
     "approved": "Your request was approved. Pick up at the COCOA storeroom: {{retiro}}; you have a {{minutos}} min margin.",
     "declined": "Your request wasn't approved. You can look for another date or item.",
     "cancelled": "You cancelled this reservation.",
