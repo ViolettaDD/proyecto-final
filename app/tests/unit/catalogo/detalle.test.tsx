@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import i18n from '../../../src/i18n'
@@ -107,6 +107,16 @@ describe('Detalle de equipo (CA-11 a CA-15)', () => {
   afterEach(async () => {
     vi.useRealTimers()
     await i18n.changeLanguage('es')
+  })
+
+  it('muestra el ícono si falla una foto y permite pasar a una foto válida', async () => {
+    const usuario = userEvent.setup()
+    montar(conFranja('/explorar/equipo/1', franja))
+    const primera = await screen.findByRole('img', { name: 'Cámara Sony FX6, foto 1' })
+    fireEvent.error(primera)
+    expect(screen.queryByRole('img', { name: 'Cámara Sony FX6, foto 1' })).not.toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Ver foto 2' }))
+    expect(screen.getByRole('img', { name: 'Cámara Sony FX6, foto 2' })).toBeVisible()
   })
 
   it('máximo 2 fotos, nombre, estado y descripción (CA-11, RN-26)', async () => {

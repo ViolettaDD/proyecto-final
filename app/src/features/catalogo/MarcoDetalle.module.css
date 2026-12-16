@@ -60,3 +60,13 @@
   color: var(--msg-error);
   font: var(--texto-pequeno);
 }
+
+.nombre {
+  font: var(--texto-marca);
+  text-wrap: balance;
+}
+
+.franja {
+  padding-block: var(--esp-3);
+  border-block: 1px solid var(--color-borde);
+}

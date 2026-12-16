@@ -51,3 +51,41 @@
   font: var(--texto-pequeno);
   color: var(--color-gris);
 }
+
+.tarjeta {
+  box-shadow: none;
+}
+
+.tarjeta:hover {
+  border-color: var(--color-texto);
+}
+
+.foto {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--color-gris-claro);
+  padding-block-end: var(--esp-6);
+}
+
+.foto img {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  background: var(--color-blanco);
+}
+
+.disponibilidad {
+  position: absolute;
+  inset-inline-start: var(--esp-2);
+  inset-inline-end: var(--esp-2);
+  inset-block-end: var(--esp-2);
+}
+
+.disponibilidad > * {
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+.cuerpo {
+  min-inline-size: 0;
+}

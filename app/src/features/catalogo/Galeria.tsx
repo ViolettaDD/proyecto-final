@@ -9,13 +9,18 @@ import estilos from './Galeria.module.css'
 export function Galeria({ fotos, nombre, icono }: { fotos: readonly string[]; nombre: string; icono: TipoIcono }) {
   const { t } = useTranslation('catalogo')
   const [actual, setActual] = useState(0)
+  const [fotosFallidas, setFotosFallidas] = useState<readonly string[]>([])
   const lista = fotos.slice(0, 2)
   const foto = lista[actual] ?? lista[0]
   return (
     <div className={estilos.galeria}>
       <div className={estilos.marco}>
-        {foto ? (
-          <img src={foto} alt={t('detalle.altFoto', { nombre, numero: actual + 1 })} />
+        {foto && !fotosFallidas.includes(foto) ? (
+          <img
+            src={foto}
+            alt={t('detalle.altFoto', { nombre, numero: actual + 1 })}
+            onError={() => setFotosFallidas((anteriores) => [...anteriores, foto])}
+          />
         ) : (
           <IconoArticulo tipo={icono} tamano={96} />
         )}

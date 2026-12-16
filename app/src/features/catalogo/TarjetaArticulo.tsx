@@ -20,10 +20,11 @@ export function TarjetaArticulo({ href, nombre, foto, icono, estado, detalle }: 
   return (
     <Link to={href} className={estilos.tarjeta}>
       <span className={estilos.foto}>
-        {foto ? <img src={foto} alt={nombre} loading="lazy" /> : <IconoArticulo tipo={icono} tamano={56} />}
+        <IconoArticulo tipo={icono} tamano={56} />
+        {foto && <img src={foto} alt={nombre} loading="lazy" onError={(e) => { e.currentTarget.hidden = true }} />}
+        <span className={estilos.disponibilidad}><EtiquetaUnidad estado={estado} /></span>
       </span>
       <span className={estilos.cuerpo}>
-        <EtiquetaUnidad estado={estado} />
         <span className={estilos.nombre}>{nombre}</span>
         {detalle && <span className={estilos.detalle}>{detalle}</span>}
       </span>
