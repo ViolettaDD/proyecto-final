@@ -88,3 +88,7 @@ Plan: [docs/superpowers/plans/2026-12-02-solicitudes-hoy.md](../../superpowers/p
 ### T18. Armar y cambiar kits y espacios desde Inventario (spec 02e)
 - **Criterios:** spec 02e CA-1 a CA-8
 - [x] Hecho (`kitsSql.test.ts` y `kitsPantalla.test.tsx` en verde). Falta aplicar `20261216150000_catalogo_kits_write.sql`.
+
+### T19. Rediseño de Hoy con acciones en cada reserva (spec 02b CA-4 y CA-8)
+- **Criterios:** spec 02b CA-4 y CA-8
+- [ ] Pendiente
