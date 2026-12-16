@@ -56,7 +56,8 @@
     "sigueCargando": "Sigue cargando...",
     "errorGenerico": "No pudimos cargar esta página. Revisa tu conexión e inténtalo otra vez.",
     "reintentar": "Reintentar",
-    "enviando": "Enviando..."
+    "enviando": "Enviando...",
+    "cerrar": "Cerrar"
   },
   "sesion": {
     "cerrar": "Cerrar sesión"

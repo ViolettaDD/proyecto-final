@@ -157,7 +157,22 @@
       "not_found": "That equipment no longer exists. Reload the page.",
       "sin_permiso": "We couldn't save the change. Make sure you signed in with an admin account.",
       "red": "We couldn't save the change. Check your connection and try again."
-    }
+    },
+    "equipos_one": "{{count}} item",
+    "equipos_other": "{{count}} items",
+    "filtroCategoria": "Filter by category",
+    "todo": "All",
+    "sinCategoria": "No category",
+    "conNumero": "Numbered",
+    "sinNumero": "Not numbered",
+    "columnas": {
+      "equipo": "Equipment",
+      "total": "Total",
+      "disponibles": "Available",
+      "mantenimiento": "In maintenance"
+    },
+    "unidadesN": "Units ({{count}})",
+    "volver": "Inventory"
   },
   "admin": {
     "pestanas": {
@@ -179,14 +194,22 @@
       "historial": "No history yet."
     },
     "errorCarga": "We couldn't load the requests. Check your connection and try again.",
-    "retiroA": "Pickup {{hora}}",
-    "devolucionA": "Return {{hora}}",
     "hoy": {
-      "atrasadas": "Overdue",
-      "retiros": "Today's pickups",
-      "devoluciones": "Today's returns",
-      "grupo": "{{nombre}} ({{count}})",
-      "vacio": "No pickups or returns today.",
+      "resumen": "Today at a glance",
+      "contador": {
+        "retiros": "Pickups",
+        "devoluciones": "Returns",
+        "atrasadas": "Overdue",
+        "porRevisar": "To review"
+      },
+      "panel": {
+        "retiros": "Pickups",
+        "devoluciones": "Returns"
+      },
+      "reservas_one": "{{count}} booking",
+      "reservas_other": "{{count}} bookings",
+      "vacioRetiros": "No pickups today.",
+      "vacioDevoluciones": "No returns today.",
       "errorCarga": "We couldn't load today's list. Check your connection and try again."
     },
     "frases": {
@@ -218,7 +241,10 @@
       "verSolicitudes": "See requests",
       "conflicto": "Conflicts with {{codigo}}, sent earlier. The earlier one has priority.",
       "verConflicto": "See {{codigo}}",
-      "hecho": "Done. The request is now {{estado}}."
+      "hecho": "Done. The request is now {{estado}}.",
+      "retiroDevolucion": "Pickup and return",
+      "retira": "Pickup {{momento}}",
+      "devuelve": "Return {{momento}}"
     },
     "acciones": {
       "aprobar": "Approve",
@@ -366,6 +392,11 @@
     },
     "capacidad_one": "Capacity: {{count}} person",
     "capacidad_other": "Capacity: {{count}} people",
-    "sinEquipos": "We couldn't load the equipment to choose pieces. Go back to \"Equipment\" and try again."
+    "sinEquipos": "We couldn't load the equipment to choose pieces. Go back to \"Equipment\" and try again.",
+    "total_one": "{{count}} kit or space",
+    "total_other": "{{count}} kits and spaces",
+    "columna": "Kit or space",
+    "piezasTitulo": "Pieces",
+    "tituloQuitarPieza": "Remove piece"
   }
 }

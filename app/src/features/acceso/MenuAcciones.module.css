@@ -1,0 +1,60 @@
+/* Carril A (spec 01 CA-15). Menú ⋮ de cada estudiante. Solo tokens. */
+.caja {
+  position: relative;
+}
+
+.boton {
+  display: grid;
+  place-items: center;
+  width: var(--tactil-min);
+  height: var(--tactil-min);
+  border: 0;
+  border-radius: var(--radio-pill);
+  background: transparent;
+  color: var(--color-negro);
+  cursor: pointer;
+}
+
+.boton:focus-visible,
+.opcion:focus-visible {
+  box-shadow: var(--anillo-foco);
+  outline: none;
+}
+
+.menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 20;
+  min-width: 14rem;
+  margin: var(--esp-1) 0 0;
+  padding: var(--esp-2) 0;
+  list-style: none;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-m);
+  background: var(--color-blanco);
+  box-shadow: var(--sombra-2);
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  width: 100%;
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-4);
+  border: 0;
+  background: transparent;
+  color: var(--color-negro);
+  font: var(--texto-cuerpo);
+  text-align: left;
+  cursor: pointer;
+}
+
+.opcion:hover {
+  background: var(--color-gris-claro);
+}
+
+.peligro {
+  color: var(--color-rojo);
+}

@@ -88,3 +88,19 @@ Plan: [docs/superpowers/plans/2026-12-02-solicitudes-hoy.md](../../superpowers/p
 ### T18. Armar y cambiar kits y espacios desde Inventario (spec 02e)
 - **Criterios:** spec 02e CA-1 a CA-8
 - [x] Hecho (`kitsSql.test.ts` y `kitsPantalla.test.tsx` en verde). Falta aplicar `20261216150000_catalogo_kits_write.sql`.
+
+### T19. Rediseño de Hoy con acciones en cada reserva (spec 02b CA-4 y CA-8)
+- **Criterios:** spec 02b CA-4 y CA-8
+- [x] Hecha. `PaginaHoy` con contadores y paneles; `FilaHoy` registra retiro y devolución (confirma si bloquea). Pruebas en `hoy.test.tsx`, `solicitudes.test.ts` y `solicitudesApi.test.ts`.
+
+### T20. Rediseño de Solicitudes: lista y detalle lado a lado (spec 02b CA-5b y CA-9)
+- **Criterios:** spec 02b CA-5b y CA-9
+- [x] Hecha. Una sola ruta `/admin/solicitudes/:id?`; en la compu `PaginaSolicitudes` muestra lista y `DetalleSolicitud` lado a lado (`useEsCompu`). Detalle con columnas, caja de conflicto, nota con ícono y botones con ícono. Pruebas en `solicitudesPantalla.test.tsx` y `detalleSolicitud.test.tsx`.
+
+### T21. Rediseño de Inventario: lista y detalle lado a lado (spec 02 CA-19b)
+- **Criterios:** spec 02 CA-19b
+- [x] Hecha. `PaginaInventario` con filtro por categoría, tabla y `DetalleEquipo`; diálogos con `components/Dialogo`. Pruebas en `inventario.test.tsx` e `inventarioEditable.test.tsx`.
+
+### T22. Rediseño de Kits y espacios: lista y detalle lado a lado (spec 02e CA-9)
+- **Criterios:** spec 02e CA-9
+- [x] Hecha. `SeccionKits` con tabla y detalle (`TarjetaKit` como sección); alta en `components/Dialogo` lateral desde la cabecera; confirmaciones en diálogo; ícono `edit` nuevo. Pruebas en `kitsPantalla.test.tsx`.

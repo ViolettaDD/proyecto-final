@@ -20,6 +20,12 @@
   white-space: nowrap;
 }
 
+.logo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
 .acciones {
   display: flex;
   align-items: center;

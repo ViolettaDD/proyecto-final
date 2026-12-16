@@ -171,6 +171,7 @@ Cómo cambia según la pantalla: hasta 599 px (celular) el catálogo va en dos c
 - La campana abre la lista de avisos de la reserva (los mismos que llegan por correo, más "en espera de aprobación", que solo se ve en la página, RN-27). No manda notificaciones push.
 - Abajo, para el estudiante: Inicio, Explorar, Reservas y Perfil. El que está activo va en rojo, con el ícono relleno.
 - Abajo, para el administrador: Hoy, Solicitudes, Inventario y Estudiantes.
+- Los íconos son de Material Symbols Outlined (DE-27), con el componente `<Icono>` de `app/src/components/`. Para sumar uno: `npm run iconos`.
 - El botón ES / EN es una pastilla con dos partes; la que está activa va en rojo con texto blanco (RN-34).
 
 ### Botones

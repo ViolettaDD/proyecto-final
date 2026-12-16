@@ -157,7 +157,22 @@
       "not_found": "Ese equipo ya no existe. Recarga la página.",
       "sin_permiso": "No pudimos guardar el cambio. Revisa que entraste con una cuenta de administrador.",
       "red": "No pudimos guardar el cambio. Revisa tu conexión e inténtalo otra vez."
-    }
+    },
+    "equipos_one": "{{count}} equipo",
+    "equipos_other": "{{count}} equipos",
+    "filtroCategoria": "Filtrar por categoría",
+    "todo": "Todo",
+    "sinCategoria": "Sin categoría",
+    "conNumero": "Con número",
+    "sinNumero": "Sin número",
+    "columnas": {
+      "equipo": "Equipo",
+      "total": "Total",
+      "disponibles": "Disponibles",
+      "mantenimiento": "En mantenimiento"
+    },
+    "unidadesN": "Unidades ({{count}})",
+    "volver": "Inventario"
   },
   "admin": {
     "pestanas": {
@@ -179,14 +194,22 @@
       "historial": "Todavía no hay historial."
     },
     "errorCarga": "No pudimos cargar las solicitudes. Revisa tu conexión e inténtalo otra vez.",
-    "retiroA": "Retiro {{hora}}",
-    "devolucionA": "Devolución {{hora}}",
     "hoy": {
-      "atrasadas": "Atrasadas",
-      "retiros": "Retiros de hoy",
-      "devoluciones": "Devoluciones de hoy",
-      "grupo": "{{nombre}} ({{count}})",
-      "vacio": "Hoy no hay retiros ni devoluciones.",
+      "resumen": "Resumen de hoy",
+      "contador": {
+        "retiros": "Retiros",
+        "devoluciones": "Devoluciones",
+        "atrasadas": "Atrasadas",
+        "porRevisar": "Por revisar"
+      },
+      "panel": {
+        "retiros": "Retiros",
+        "devoluciones": "Devoluciones"
+      },
+      "reservas_one": "{{count}} reserva",
+      "reservas_other": "{{count}} reservas",
+      "vacioRetiros": "No hay retiros hoy.",
+      "vacioDevoluciones": "No hay devoluciones hoy.",
       "errorCarga": "No pudimos cargar lo de hoy. Revisa tu conexión e inténtalo otra vez."
     },
     "frases": {
@@ -218,7 +241,10 @@
       "verSolicitudes": "Ver solicitudes",
       "conflicto": "Choca con {{codigo}}, enviada antes. Tiene prioridad la anterior.",
       "verConflicto": "Ver {{codigo}}",
-      "hecho": "Listo. La solicitud quedó {{estado}}."
+      "hecho": "Listo. La solicitud quedó {{estado}}.",
+      "retiroDevolucion": "Retiro y devolución",
+      "retira": "Retira {{momento}}",
+      "devuelve": "Devuelve {{momento}}"
     },
     "acciones": {
       "aprobar": "Aprobar",
@@ -366,6 +392,11 @@
     },
     "capacidad_one": "Capacidad: {{count}} persona",
     "capacidad_other": "Capacidad: {{count}} personas",
-    "sinEquipos": "No pudimos cargar los equipos para elegir piezas. Vuelve a \"Equipos\" e inténtalo otra vez."
+    "sinEquipos": "No pudimos cargar los equipos para elegir piezas. Vuelve a \"Equipos\" e inténtalo otra vez.",
+    "total_one": "{{count}} kit o espacio",
+    "total_other": "{{count}} kits y espacios",
+    "columna": "Kit o espacio",
+    "piezasTitulo": "Piezas",
+    "tituloQuitarPieza": "Quitar pieza"
   }
 }

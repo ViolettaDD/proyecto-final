@@ -43,6 +43,10 @@ describe('Detalle de solicitud del admin (spec 02b CA-5, CA-6)', () => {
     )
     expect(await screen.findByRole('heading', { level: 1, name: 'Solicitud #R-10401' })).toBeInTheDocument()
     expect(screen.getByText('Revisa y aprueba o rechaza.')).toBeInTheDocument()
+    // CA-5b: columna Retiro y devolución (14:00Z = 09:00, 20:00Z = 15:00 en Guayaquil).
+    expect(screen.getByText('Retiro y devolución')).toBeInTheDocument()
+    expect(screen.getByText('Retira 09:00')).toBeInTheDocument()
+    expect(screen.getByText('Devuelve 15:00')).toBeInTheDocument()
     expect(screen.getByText('Estudiante 1')).toBeInTheDocument()
     expect(screen.getByText('e1@estud.usfq.edu.ec')).toBeInTheDocument()
     expect(screen.getByText('Para el corto de fin de semestre')).toBeInTheDocument()

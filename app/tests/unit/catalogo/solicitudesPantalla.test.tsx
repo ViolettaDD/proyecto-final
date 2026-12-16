@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import '../../../src/i18n'
 import { solicitud } from './fixturesSolicitudes'
 import { ErrorSolicitud } from '../../../src/features/catalogo/solicitudes'
 
-const api = vi.hoisted(() => ({ listarSolicitudes: vi.fn(), cambiarEstado: vi.fn() }))
+const api = vi.hoisted(() => ({ listarSolicitudes: vi.fn(), cambiarEstado: vi.fn(), leerSolicitud: vi.fn() }))
 vi.mock('../../../src/features/catalogo/solicitudesApi', async (original) => ({
   ...(await original<typeof import('../../../src/features/catalogo/solicitudesApi')>()),
   ...api,
@@ -111,5 +111,69 @@ describe('Solicitudes del administrador (spec 02b CA-1 a CA-3)', () => {
     montar()
     expect(await screen.findByText('#R-10401')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Aprobar' })).not.toBeInTheDocument()
+  })
+})
+
+describe('Solicitudes en la compu: lista y detalle lado a lado (spec 02b CA-9)', () => {
+  const compu = (ruta = '/admin/solicitudes') =>
+    render(
+      <MemoryRouter initialEntries={[ruta]}>
+        <Routes>
+          <Route path="/admin/solicitudes/:id?" element={<PaginaSolicitudes />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-01T15:00:00Z'))
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('1024'),
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    api.listarSolicitudes.mockReset().mockResolvedValue(datos())
+    api.leerSolicitud.mockReset().mockImplementation(async (id: number) => datos().find((x) => x.id === id) ?? null)
+    api.cambiarEstado.mockReset().mockResolvedValue(undefined)
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('sin una elegida abre la primera de la pestaña, marcada', async () => {
+    compu()
+    expect(await screen.findByRole('heading', { level: 2, name: 'Solicitud #R-10401' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /#R-10401/ })).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByRole('link', { name: /#R-10402/ })).not.toHaveAttribute('aria-current')
+    // El Aprobar rápido no va en las tarjetas: está en el detalle.
+    expect(screen.getAllByRole('button', { name: 'Aprobar' })).toHaveLength(1)
+  })
+
+  it('tocar otra tarjeta cambia el detalle sin perder la pestaña', async () => {
+    compu()
+    await userEvent.click(await screen.findByRole('button', { name: 'Aprobadas (1)' }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'Solicitud #R-10404' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Por revisar (3)' }))
+    await userEvent.click(screen.getByText('#R-10402'))
+    expect(await screen.findByRole('heading', { level: 2, name: 'Solicitud #R-10402' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Por revisar (3)' })).toHaveAttribute('aria-pressed', 'true')
+    expect(api.listarSolicitudes).toHaveBeenCalledTimes(1)
+  })
+
+  it('si la dirección trae una solicitud, se abre su pestaña', async () => {
+    compu('/admin/solicitudes/5')
+    expect(await screen.findByRole('heading', { level: 2, name: 'Solicitud #R-10405' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Historial (1)' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('una acción en el detalle recarga la lista', async () => {
+    compu()
+    await screen.findByRole('heading', { level: 2, name: 'Solicitud #R-10401' })
+    await userEvent.click(screen.getByRole('button', { name: 'Aprobar' }))
+    expect(api.cambiarEstado).toHaveBeenCalledWith(1, 'approved', '')
+    await vi.waitFor(() => expect(api.listarSolicitudes).toHaveBeenCalledTimes(2))
   })
 })

@@ -29,6 +29,16 @@ export async function listarHoy(bd: SupabaseClient = clientePorDefecto): Promise
   return data as unknown as SolicitudHoy[]
 }
 
+/** CA-4. Cuántas solicitudes están En espera (contador Por revisar). */
+export async function contarPorRevisar(bd: SupabaseClient = clientePorDefecto): Promise<number> {
+  const { count, error } = await bd
+    .from('v_admin_requests')
+    .select('id', { count: 'exact', head: true })
+    .eq('status', 'pending')
+  if (error) throw error
+  return count ?? 0
+}
+
 /** null si el id no es válido o la solicitud no existe. */
 export async function leerSolicitud(id: number, bd: SupabaseClient = clientePorDefecto): Promise<SolicitudAdmin | null> {
   if (!Number.isInteger(id) || id <= 0) return null

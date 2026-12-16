@@ -4,9 +4,10 @@ import {
   MAX_HISTORIAL,
   accionesDe,
   aprobacionVencida,
-  agruparHoy,
+  contarHoy,
   devolucionBloquea,
   errorDeSolicitud,
+  repartirHoy,
   repartirPestanas,
   type SolicitudAdmin,
   type SolicitudHoy,
@@ -65,22 +66,27 @@ describe('repartirPestanas (CA-1)', () => {
   })
 })
 
-describe('agruparHoy (CA-4)', () => {
-  it('atrasadas, retiros de hoy y devoluciones de hoy; lo terminado no aparece', () => {
-    const g = agruparHoy([
-      hoy(1, 'overdue', { ends_at: '2026-12-02T18:00:00Z' }),
-      hoy(2, 'overdue', { ends_at: '2026-12-01T18:00:00Z' }),
-      hoy(3, 'approved', { picks_up_today: true, starts_at: '2026-12-02T16:00:00Z' }),
-      hoy(4, 'approved', { picks_up_today: true, starts_at: '2026-12-02T14:00:00Z' }),
-      hoy(5, 'approved', { picks_up_today: false, returns_today: true }),
-      hoy(6, 'in_progress', { returns_today: true, ends_at: '2026-12-02T21:00:00Z' }),
-      hoy(7, 'in_progress', { returns_today: true, ends_at: '2026-12-02T19:00:00Z' }),
-      hoy(8, 'completed', { returns_today: true }),
-      hoy(9, 'not_picked_up', { picks_up_today: true }),
-    ])
-    expect(g.atrasadas.map((s) => s.id)).toEqual([2, 1])
-    expect(g.retiros.map((s) => s.id)).toEqual([4, 3])
-    expect(g.devoluciones.map((s) => s.id)).toEqual([7, 6])
+describe('repartirHoy y contarHoy (CA-4)', () => {
+  const lista = () => [
+    hoy(1, 'overdue', { ends_at: '2026-12-02T18:00:00Z' }),
+    hoy(2, 'overdue', { ends_at: '2026-12-01T18:00:00Z' }),
+    hoy(3, 'approved', { picks_up_today: true, starts_at: '2026-12-02T16:00:00Z' }),
+    hoy(4, 'approved', { picks_up_today: true, starts_at: '2026-12-02T14:00:00Z' }),
+    hoy(5, 'approved', { picks_up_today: false, returns_today: true }),
+    hoy(6, 'in_progress', { returns_today: true, ends_at: '2026-12-02T21:00:00Z' }),
+    hoy(7, 'in_progress', { returns_today: true, ends_at: '2026-12-02T19:00:00Z' }),
+    hoy(8, 'completed', { returns_today: true }),
+    hoy(9, 'not_picked_up', { picks_up_today: true }),
+    hoy(10, 'in_progress', { returns_today: false }),
+    hoy(11, 'pending', { picks_up_today: true }),
+  ]
+  it('retiros por inicio; devoluciones (atrasadas y en curso de hoy) por fin; nada más entra', () => {
+    const p = repartirHoy(lista())
+    expect(p.retiros.map((s) => s.id)).toEqual([4, 3])
+    expect(p.devoluciones.map((s) => s.id)).toEqual([2, 1, 7, 6])
+  })
+  it('las devoluciones cuentan las atrasadas; atrasadas aparte', () => {
+    expect(contarHoy(repartirHoy(lista()))).toEqual({ retiros: 2, devoluciones: 4, atrasadas: 2 })
   })
 })
 

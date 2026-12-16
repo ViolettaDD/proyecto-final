@@ -1,22 +1,40 @@
 // Carril B, 2.ª tarea (spec 02b CA-1 a CA-3; RN-11, RN-18, RN-36, P-32).
 // Pestañas Por revisar / Aprobadas / Historial. Aprobar desde la lista solo si NO hay conflicto:
 // con conflicto se abre el detalle para ver la advertencia antes [PROVISIONAL P-32].
+// CA-9: en la compu, lista a la izquierda y detalle a la derecha con la misma dirección
+// (/admin/solicitudes/:id); en el celular, /admin/solicitudes/:id es el detalle a pantalla completa.
 import { useRef, useState } from 'react'
+import { useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
 import { Cargando, ErrorPantalla, Vacio } from '../../components/EstadosPantalla'
 import { Aviso } from './Aviso'
 import { PESTANAS, aprobacionVencida, errorDeSolicitud, mensajeDeError, repartirPestanas, type Pestana, type SolicitudAdmin } from './solicitudes'
 import { cambiarEstado, listarSolicitudes } from './solicitudesApi'
+import { DetalleSolicitud, PaginaDetalleSolicitud } from './PaginaDetalleSolicitud'
 import { TarjetaSolicitud } from './TarjetaSolicitud'
+import { useEsCompu } from './useEsCompu'
 import { useCarga } from './useCarga'
 import estilos from './Solicitudes.module.css'
 
 export function PaginaSolicitudes() {
+  const textoId = useParams().id
+  const esCompu = useEsCompu()
+  if (textoId !== undefined && !esCompu) return <PaginaDetalleSolicitud />
+  return <ListaSolicitudes idEnRuta={textoId === undefined ? null : Number(textoId)} esCompu={esCompu} />
+}
+
+function ListaSolicitudes({ idEnRuta, esCompu }: { idEnRuta: number | null; esCompu: boolean }) {
   const { t } = useTranslation('catalogo')
   const carga = useCarga('solicitudes', listarSolicitudes)
-  const [pestana, setPestana] = useState<Pestana>('por_revisar')
+  // null: el admin no eligió pestaña; se usa la de la solicitud de la ruta o Por revisar.
+  const [pestanaElegida, setPestana] = useState<Pestana | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  const grupos = carga.estado === 'listo' ? repartirPestanas(carga.datos) : null
+  const pestanaDeRuta = grupos && idEnRuta !== null ? PESTANAS.find((p) => grupos[p].some((s) => s.id === idEnRuta)) : undefined
+  const pestana = pestanaElegida ?? pestanaDeRuta ?? 'por_revisar'
+  // En la compu, sin una elegida se abre la primera de la pestaña.
+  const idElegido = esCompu ? (idEnRuta ?? grupos?.[pestana][0]?.id ?? null) : null
 
   return (
     <div className={estilos.pagina}>
@@ -24,31 +42,39 @@ export function PaginaSolicitudes() {
       {aviso && <Aviso mensaje={aviso} onCerrar={() => setAviso(null)} />}
       {carga.estado === 'cargando' && <Cargando tarjetas={3} />}
       {carga.estado === 'error' && <ErrorPantalla mensaje={t('admin.errorCarga')} onReintentar={carga.reintentar} />}
-      {carga.estado === 'listo' && (
-        <Contenido
-          solicitudes={carga.datos}
-          pestana={pestana}
-          onPestana={setPestana}
-          onAprobada={() => {
-            setAviso(t('admin.aprobada'))
-            carga.reintentar()
-          }}
-        />
+      {grupos && (
+        <div className={esCompu ? estilos.dosColumnas : undefined}>
+          <div className={estilos.pagina}>
+            <Contenido
+              grupos={grupos}
+              pestana={pestana}
+              onPestana={setPestana}
+              esCompu={esCompu}
+              idElegido={idElegido}
+              onAprobada={() => {
+                setAviso(t('admin.aprobada'))
+                carga.reintentar()
+              }}
+            />
+          </div>
+          {idElegido !== null && <DetalleSolicitud key={idElegido} id={idElegido} enPanel onCambio={carga.reintentar} />}
+        </div>
       )}
     </div>
   )
 }
 
 interface ContenidoProps {
-  solicitudes: SolicitudAdmin[]
+  grupos: Record<Pestana, SolicitudAdmin[]>
   pestana: Pestana
   onPestana: (p: Pestana) => void
+  esCompu: boolean
+  idElegido: number | null
   onAprobada: () => void
 }
 
-function Contenido({ solicitudes, pestana, onPestana, onAprobada }: ContenidoProps) {
+function Contenido({ grupos, pestana, onPestana, esCompu, idElegido, onAprobada }: ContenidoProps) {
   const { t } = useTranslation('catalogo')
-  const grupos = repartirPestanas(solicitudes)
   const visibles = grupos[pestana]
   return (
     <>
@@ -67,7 +93,10 @@ function Contenido({ solicitudes, pestana, onPestana, onAprobada }: ContenidoPro
             <TarjetaSolicitud
               key={s.id}
               solicitud={s}
-              accion={s.status === 'pending' && !s.has_conflict && !aprobacionVencida(s, new Date()) ? <AprobarRapido id={s.id} onAprobada={onAprobada} /> : undefined}
+              elegida={s.id === idElegido}
+              conFlecha={esCompu}
+              // En la compu, Aprobar está en el detalle de al lado (CA-9).
+              accion={!esCompu && s.status === 'pending' && !s.has_conflict && !aprobacionVencida(s, new Date()) ? <AprobarRapido id={s.id} onAprobada={onAprobada} /> : undefined}
             />
           ))}
         </ul>

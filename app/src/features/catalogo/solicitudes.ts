@@ -62,14 +62,33 @@ export function repartirPestanas(solicitudes: SolicitudAdmin[]): Record<Pestana,
   }
 }
 
-/** CA-4. Lo que hay que atender hoy. Lo ya terminado (Finalizada, No retirada) no aparece. */
-export function agruparHoy(solicitudes: SolicitudHoy[]) {
+export interface PanelesHoy {
+  retiros: SolicitudHoy[]
+  devoluciones: SolicitudHoy[]
+}
+
+/** CA-4. Retiros: Aprobadas de hoy por inicio. Devoluciones: Atrasadas y En curso de hoy, por fin. */
+export function repartirHoy(solicitudes: SolicitudHoy[]): PanelesHoy {
   return {
-    atrasadas: solicitudes.filter((s) => s.status === 'overdue').sort(ascPor((s) => s.ends_at)),
     retiros: solicitudes.filter((s) => s.status === 'approved' && s.picks_up_today).sort(ascPor((s) => s.starts_at)),
     devoluciones: solicitudes
-      .filter((s) => s.status === 'in_progress' && s.returns_today)
+      .filter((s) => s.status === 'overdue' || (s.status === 'in_progress' && s.returns_today))
       .sort(ascPor((s) => s.ends_at)),
+  }
+}
+
+export interface ContadoresHoy {
+  retiros: number
+  devoluciones: number
+  atrasadas: number
+}
+
+/** CA-4. Las devoluciones incluyen las atrasadas. */
+export function contarHoy(p: PanelesHoy): ContadoresHoy {
+  return {
+    retiros: p.retiros.length,
+    devoluciones: p.devoluciones.length,
+    atrasadas: p.devoluciones.filter((s) => s.status === 'overdue').length,
   }
 }
 

@@ -36,39 +36,6 @@
   color: var(--color-texto);
 }
 
-.lista {
-  display: grid;
-  gap: var(--esp-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (min-width: 1024px) {
-  .lista {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-}
-
-.tarjeta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-3);
-  padding: var(--esp-4);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-l);
-  background: var(--color-blanco);
-  box-shadow: var(--sombra-1);
-  min-width: 0;
-}
-
-.encabezado {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-1);
-}
-
 .nombre {
   font: var(--texto-h3);
   overflow-wrap: anywhere;
@@ -144,17 +111,6 @@
   border-color: var(--color-texto);
 }
 
-.confirmar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-3);
-  padding: var(--esp-3);
-  border-radius: var(--radio-m);
-  background: var(--msg-aviso-fondo);
-  color: var(--msg-aviso);
-  font: var(--texto-pequeno);
-}
-
 .conIcono {
   display: inline-flex;
   align-items: center;
@@ -222,12 +178,6 @@
   accent-color: var(--color-rojo-usfq);
 }
 
-.acciones {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-3);
-}
-
 .filaAccion {
   display: flex;
   flex-wrap: wrap;
@@ -253,12 +203,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--esp-2);
-}
-
-/* El botón activo se distingue por borde y peso, además de aria-pressed (no solo color). */
-.alternarActivo {
-  border-color: var(--color-texto);
-  font-weight: 700;
 }
 
 .piezas {
@@ -296,4 +240,310 @@
   padding: var(--esp-3);
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-m);
+}
+
+/* ---------- Rediseño de Inventario (lista y detalle) ---------- */
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+
+.cabecera h1 {
+  margin: 0;
+}
+
+.pastilla {
+  flex: none;
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-4);
+  border: 0;
+  border-radius: var(--radio-pill);
+  background: var(--color-gris-claro);
+  color: var(--color-negro);
+  font: var(--texto-pequeno);
+  cursor: pointer;
+}
+
+.pastilla[aria-pressed='true'] {
+  background: var(--color-rojo-suave);
+  color: var(--color-rojo);
+  font-weight: 700;
+}
+
+.pastilla:focus-visible {
+  box-shadow: var(--anillo-foco);
+  outline: none;
+}
+
+.herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+.herramientas .buscador {
+  flex: 1 1 16rem;
+}
+
+.categorias {
+  display: flex;
+  gap: var(--esp-2);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.dosColumnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--esp-4);
+}
+
+/* Lista: tarjetas en el celular, tabla desde 1024 px. */
+.tabla {
+  min-width: 0;
+}
+
+.encabezadoTabla {
+  display: none;
+}
+
+.listaEquipos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filaEquipo {
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-l);
+  background: var(--color-blanco);
+}
+
+.elegida {
+  background: var(--color-rojo-suave);
+}
+
+.enlaceFila,
+.encabezadoTabla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 3.5rem);
+  align-items: center;
+  gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-4);
+}
+
+.enlaceFila {
+  min-height: var(--tactil-min);
+  color: var(--color-negro);
+  text-decoration: none;
+}
+
+.enlaceFila:focus-visible {
+  border-radius: var(--radio-l);
+  box-shadow: var(--anillo-foco);
+  outline: none;
+}
+
+.celdaEquipo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.numero {
+  font: var(--texto-h3);
+  text-align: center;
+}
+
+.disponibles {
+  color: var(--unidad-disponible);
+}
+
+.apagado {
+  color: var(--color-gris);
+}
+
+.noPublicado {
+  display: inline-block;
+  margin-left: var(--esp-2);
+  padding: 0 var(--esp-2);
+  border-radius: var(--radio-pill);
+}
+
+.celdaEquipo .noPublicado {
+  margin-left: 0;
+}
+
+@media (min-width: 1024px) {
+  .tabla {
+    overflow: hidden;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-l);
+    background: var(--color-blanco);
+    box-shadow: var(--sombra-1);
+  }
+
+  .encabezadoTabla {
+    display: grid;
+    background: var(--color-gris-claro);
+    font: var(--texto-pequeno);
+    font-weight: 700;
+  }
+
+  .encabezadoTabla span:not(:first-child) {
+    text-align: center;
+  }
+
+  .listaEquipos {
+    gap: 0;
+  }
+
+  .filaEquipo {
+    border: 0;
+    border-top: 1px solid var(--color-borde);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .listaEquipos > .filaEquipo:first-child {
+    border-top: 0;
+  }
+
+  .filaEquipo.elegida {
+    background: var(--color-rojo-suave);
+  }
+}
+
+/* Detalle del equipo. */
+.detalle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-width: 0;
+  padding: var(--esp-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-l);
+  background: var(--color-blanco);
+  box-shadow: var(--sombra-1);
+}
+
+.cabeceraDetalle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  padding-bottom: var(--esp-4);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.textoDetalle {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  gap: var(--esp-1);
+  min-width: 0;
+}
+
+.textoDetalle p {
+  margin: 0;
+}
+
+.subtitulo {
+  margin: 0 0 var(--esp-2);
+  font: var(--texto-h3);
+}
+
+.detalle .unidad {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--esp-2);
+  padding: var(--esp-3) 0;
+}
+
+@media (min-width: 640px) {
+  .detalle .unidad {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 12rem) auto;
+  }
+
+  .detalle .unidad > :nth-child(n + 4) {
+    grid-column: 1 / -1;
+  }
+}
+
+.detalle .datosUnidad {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-1);
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--tactil-min);
+  color: var(--color-rojo);
+  font: var(--texto-pequeno);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.pieFormulario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--esp-3);
+  margin-top: auto;
+}
+
+/* Dentro del panel lateral el formulario no lleva marco propio. */
+.formularioPanel {
+  flex: 1;
+  gap: var(--esp-4);
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+/* Kits y espacios: una sola columna en la lista; piezas y "Agregar pieza" en el detalle. */
+.enlaceFila.enlaceKit,
+.encabezadoTabla.encabezadoKits {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.accionesKit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.detalle .grupoPieza {
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border: 0;
+  background: var(--color-gris-claro);
+}
+
+.filaPieza {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+.filaPieza .campoEstado {
+  flex: 1 1 9rem;
 }
