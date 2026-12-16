@@ -308,9 +308,6 @@
     "agregado": "Kit o espacio agregado.",
     "piezas_one": "Incluye {{count}} pieza",
     "piezas_other": "Incluye {{count}} piezas",
-    "espacio_one": "Espacio · {{count}} persona",
-    "espacio_other": "Espacio · {{count}} personas",
-    "espacioSinCapacidad": "Espacio",
     "piezaCualquiera": "{{producto}} × {{cantidad}} (cualquier unidad)",
     "piezaUnidad": "{{producto}} · unidad {{numero}}",
     "sinPiezas": "Todavía no tiene piezas.",
@@ -356,9 +353,19 @@
       "duplicate_piece": "Esa unidad ya está en el kit.",
       "empty_kit": "Agrega al menos una pieza antes de publicarlo.",
       "in_use": "Este kit ya se reservó. Quítalo del catálogo en vez de borrarlo.",
-      "not_found": "Ese kit ya no existe. Recarga la página.",
+      "not_found": "Ese kit o equipo ya no existe. Recarga la página.",
       "sin_permiso": "No pudimos guardar el cambio. Revisa que entraste con una cuenta de administrador.",
-      "red": "No pudimos guardar el cambio. Revisa tu conexión e inténtalo otra vez."
-    }
+      "red": "No pudimos guardar el cambio. Revisa tu conexión e inténtalo otra vez.",
+      "last_piece": "Es la última pieza de un kit publicado. Quítalo del catálogo antes de quitarla.",
+      "invalid_capacity": "La capacidad va de 1 a 500 personas.",
+      "invalid_quantity": "La cantidad va de 1 a 20 (en total, para \"Cualquier unidad\")."
+    },
+    "tipo": {
+      "kit": "Kit",
+      "space": "Espacio"
+    },
+    "capacidad_one": "Capacidad: {{count}} persona",
+    "capacidad_other": "Capacidad: {{count}} personas",
+    "sinEquipos": "No pudimos cargar los equipos para elegir piezas. Vuelve a \"Equipos\" e inténtalo otra vez."
   }
 }

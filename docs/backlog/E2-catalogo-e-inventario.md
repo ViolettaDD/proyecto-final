@@ -87,7 +87,7 @@ Equipos, unidades numeradas, kits, espacios, fotos, estados, horarios por artíc
 
 - **Historia:** Como administrador, quiero agregar, cambiar y quitar las piezas de cada kit desde la página, para que los kits estén al día sin tocar la base de datos.
 - **Prioridad:** Después (alcance 8). El cliente lo volvió a pedir el 2 dic (D-43).
-- **Estado en `main`:** Hecha. En Inventario → "Kits y espacios" se crean kits y espacios, se cambia el nombre, se agregan y quitan piezas, se publican o se quitan del catálogo y se borran si nunca se reservaron ([spec 02e](../specs/02-catalogo-e-inventario/spec-kits.md)).
+- **Estado en `main`:** Hecha (falta aplicar `20261216150000_catalogo_kits_write.sql`). En Inventario → "Kits y espacios" se crean kits y espacios, se cambia el nombre, se agregan y quitan piezas, se publican o se quitan del catálogo y se borran si nunca se reservaron ([spec 02e](../specs/02-catalogo-e-inventario/spec-kits.md)).
 - **Reglas:** D-31, D-43 · P-18.
 - **Spec:** [02e](../specs/02-catalogo-e-inventario/spec-kits.md).
 - **Pantalla:** Inventario, `/admin/inventario`, vista "Kits y espacios".

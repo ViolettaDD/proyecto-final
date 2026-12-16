@@ -4,7 +4,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
-import type { EquipoInventario } from './inventarioApi'
+import { ErrorInventario, type EquipoInventario } from './inventarioApi'
 import { borrarKit, claveErrorKit, contarPiezas, publicarKit, renombrarKit, type KitInventario } from './kitsApi'
 import { PiezasKit } from './PiezasKit'
 import estilos from './PaginaInventario.module.css'
@@ -18,7 +18,7 @@ interface Props {
 }
 
 type Confirmar = 'despublicar' | 'borrar'
-type Accion = 'nombre' | 'publicar' | 'borrar'
+type Accion = 'nombre' | 'publicar' | 'borrar' | 'campoNombre'
 const accionDe = (c: Confirmar | null): Accion => (c === 'borrar' ? 'borrar' : 'publicar')
 
 export function TarjetaKit({ kit, equipos, onGuardado, onBorrado }: Props) {
@@ -26,6 +26,7 @@ export function TarjetaKit({ kit, equipos, onGuardado, onBorrado }: Props) {
   const id = useId()
   const refTitulo = useRef<HTMLHeadingElement>(null)
   const refAcciones = useRef<HTMLDivElement>(null)
+  const refCampoNombre = useRef<HTMLInputElement>(null)
   const [renombrando, setRenombrando] = useState(false)
   const [nombre, setNombre] = useState(kit.name)
   const [confirmar, setConfirmar] = useState<Confirmar | null>(null)
@@ -43,11 +44,12 @@ export function TarjetaKit({ kit, equipos, onGuardado, onBorrado }: Props) {
       refAcciones.current?.querySelector<HTMLButtonElement>('[data-accion="nombre"]')?.focus()
     }
   }, [renombrando])
-  // Si falla una acción confirmada, el foco vuelve a su botón cuando ya está habilitado otra vez.
+  // Al terminar de guardar (bien o mal) el foco vuelve a su botón, ya habilitado, o al campo del nombre si falló.
   const focoPendiente = useRef<Accion | null>(null)
   useEffect(() => {
     if (!guardando && focoPendiente.current) {
-      refAcciones.current?.querySelector<HTMLButtonElement>(`[data-accion="${focoPendiente.current}"]`)?.focus()
+      if (focoPendiente.current === 'campoNombre') refCampoNombre.current?.focus()
+      else refAcciones.current?.querySelector<HTMLButtonElement>(`[data-accion="${focoPendiente.current}"]`)?.focus()
       focoPendiente.current = null
     }
   }, [guardando])
@@ -62,7 +64,7 @@ export function TarjetaKit({ kit, equipos, onGuardado, onBorrado }: Props) {
       alTerminar()
     } catch (err) {
       setError(err)
-      focoPendiente.current = accionDe(confirmar)
+      focoPendiente.current = renombrando ? 'campoNombre' : accionDe(confirmar)
       setConfirmar(null)
     } finally {
       setGuardando(false)
@@ -86,8 +88,15 @@ export function TarjetaKit({ kit, equipos, onGuardado, onBorrado }: Props) {
     kit.kind === 'kit'
       ? t('kits.piezas', { count: contarPiezas(kit) })
       : kit.capacity
-        ? t('kits.espacio', { count: kit.capacity })
-        : t('kits.espacioSinCapacidad')
+        ? t('kits.capacidad', { count: kit.capacity })
+        : null
+  const nombreConError =
+    error instanceof ErrorInventario && (error.codigo === 'invalid_name' || error.codigo === 'duplicate_name')
+  /** Publicar o quitar del catálogo salió bien: el foco vuelve a ese botón. */
+  const publicado = (aviso: string) => {
+    focoPendiente.current = 'publicar'
+    onGuardado(aviso)
+  }
 
   return (
     <li className={estilos.tarjeta} aria-labelledby={`${id}-nombre`}>
@@ -95,7 +104,8 @@ export function TarjetaKit({ kit, equipos, onGuardado, onBorrado }: Props) {
         <h2 id={`${id}-nombre`} ref={refTitulo} tabIndex={-1} className={estilos.nombre}>
           {kit.name}
         </h2>
-        <p className={`numeros ${estilos.contador}`}>{resumen}</p>
+        <p className={estilos.categoria}>{t(`kits.tipo.${kit.kind}`)}</p>
+        {resumen && <p className={`numeros ${estilos.contador}`}>{resumen}</p>}
         {!kit.publicado && <p className={estilos.noPublicado}>{t('kits.noPublicado')}</p>}
       </div>
 
@@ -108,10 +118,12 @@ export function TarjetaKit({ kit, equipos, onGuardado, onBorrado }: Props) {
           <label className={estilos.campoEstado}>
             <span className={estilos.etiquetaEstado}>{t('kits.nombreKit')}</span>
             <input
+              ref={refCampoNombre}
               className={estilos.selectorEstado}
               value={nombre}
               maxLength={120}
               autoFocus
+              aria-invalid={nombreConError || undefined}
               aria-describedby={error !== null ? idError : undefined}
               onChange={(e) => setNombre(e.target.value)}
             />
@@ -154,7 +166,7 @@ export function TarjetaKit({ kit, equipos, onGuardado, onBorrado }: Props) {
             onClick={() =>
               kit.publicado
                 ? setConfirmar('despublicar')
-                : void ejecutar(() => publicarKit(kit.id, true), () => onGuardado(t('kits.publicado')))
+                : void ejecutar(() => publicarKit(kit.id, true), () => publicado(t('kits.publicado')))
             }
           >
             {t(kit.publicado ? 'kits.quitarCatalogo' : 'kits.publicar')}
@@ -178,7 +190,7 @@ export function TarjetaKit({ kit, equipos, onGuardado, onBorrado }: Props) {
               onClick={() =>
                 confirmar === 'borrar'
                   ? void ejecutar(() => borrarKit(kit.id), () => onBorrado(t('kits.borrado')))
-                  : void ejecutar(() => publicarKit(kit.id, false), () => onGuardado(t('kits.despublicado')))
+                  : void ejecutar(() => publicarKit(kit.id, false), () => publicado(t('kits.despublicado')))
               }
             >
               {t(confirmar === 'borrar' ? 'kits.siBorrar' : 'kits.siDespublicar')}

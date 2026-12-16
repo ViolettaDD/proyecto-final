@@ -14,11 +14,13 @@ import estilos from './PaginaInventario.module.css'
 interface Props {
   /** Equipos de Inventario, para elegir piezas. */
   equipos: EquipoInventario[]
+  /** No se pudieron cargar los equipos: "Agregar pieza" no tiene qué ofrecer. */
+  errorEquipos?: boolean
   /** Texto del aviso de arriba (role="status"); null lo borra. */
   onAviso: (texto: string | null) => void
 }
 
-export function SeccionKits({ equipos, onAviso }: Props) {
+export function SeccionKits({ equipos, errorEquipos = false, onAviso }: Props) {
   const { t } = useTranslation('catalogo')
   const carga = useCarga('kits', cargarKits)
   const [vistos, setVistos] = useState<KitInventario[] | null>(null)
@@ -65,6 +67,7 @@ export function SeccionKits({ equipos, onAviso }: Props) {
           </Boton>
         </div>
       )}
+      {errorEquipos && <p className={estilos.error}>{t('kits.sinEquipos')}</p>}
       {carga.estado === 'error' ? (
         <ErrorPantalla mensaje={t('kits.error')} onReintentar={carga.reintentar} />
       ) : vistos === null ? (

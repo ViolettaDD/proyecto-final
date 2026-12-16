@@ -109,6 +109,7 @@ export type CodigoInventario =
   | 'invalid_piece'
   | 'duplicate_piece'
   | 'empty_kit'
+  | 'last_piece'
   | 'sin_permiso'
   | 'red'
 
@@ -124,6 +125,7 @@ const CODIGOS_BASE = [
   'invalid_piece',
   'duplicate_piece',
   'empty_kit',
+  'last_piece',
 ] as const
 
 export class ErrorInventario extends Error {

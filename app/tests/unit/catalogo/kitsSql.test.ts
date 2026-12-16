@@ -67,7 +67,7 @@ beforeAll(async () => {
       ('${ANA}', 'ana@x.ec', 'Ana', 'student'), ('${ADMIN}', 'admin@x.ec', 'Admin', 'admin');
     insert into products (id, name, slug) values (1, 'Cámara Sony FX6', 'fx6'), (2, 'Trípode', 'tripode');
     insert into assets (id, product_id, name, status, published_on_web) values
-      (11, 1, 'FX6 #1', 'available', true), (12, 1, 'FX6 #2', 'available', true);
+      (11, 1, 'FX6 #1', 'available', true), (12, 1, 'FX6 #2', 'available', true), (13, 1, 'FX6 #3', 'damaged', false);
     insert into stock_items (id, product_id, name, quantity, published_on_web) values (21, 2, 'Trípode', 5, true);
     insert into kits (id, name, slug, kind, published_on_web) values (50, 'Kit reservado', 'kit-reservado', 'kit', true);
     insert into kit_items (kit_id, product_id, asset_id, quantity) values (50, 1, 12, 1);
@@ -137,6 +137,38 @@ describe('piezas (CA-2, CA-3)', () => {
     await como(ADMIN, 'select admin_remove_kit_piece($1)', [p?.id])
     expect(await piezas(k)).toEqual([])
     expect(await errorDe(como(ADMIN, 'select admin_remove_kit_piece(99999)'))).toBe('catalogo.not_found')
+  })
+
+  it('no acepta una unidad Dañada o Extraviada (RN-38) ni pasar de 20 al sumar "cualquier unidad"', async () => {
+    const k = await crearKit('Kit límites')
+    expect(await errorDe(agregar(k, 1, 13, null))).toBe('catalogo.invalid_piece')
+    await agregar(k, 2, null, 15)
+    expect(await errorDe(agregar(k, 2, null, 6))).toBe('catalogo.invalid_amount')
+    await agregar(k, 2, null, 5)
+    expect(await piezas(k)).toEqual([{ product_id: 2, asset_id: null, quantity: 20 }])
+  })
+
+  it('no deja un kit publicado sin piezas: la última no se quita', async () => {
+    const k = await crearKit('Kit publicado una pieza')
+    await agregar(k, 2, null, 1)
+    await como(ADMIN, 'select admin_set_kit_published($1, true)', [k])
+    const [p] = (await db.query<Fila>('select id from kit_items where kit_id = $1', [k])).rows
+    expect(await errorDe(como(ADMIN, 'select admin_remove_kit_piece($1)', [p?.id]))).toBe('catalogo.last_piece')
+    await como(ADMIN, 'select admin_set_kit_published($1, false)', [k])
+    await como(ADMIN, 'select admin_remove_kit_piece($1)', [p?.id])
+    expect(await piezas(k)).toEqual([])
+  })
+
+  it('ninguna función deja a un estudiante', async () => {
+    for (const sql of [
+      'select admin_rename_kit(50, $1)',
+      'select admin_add_kit_piece(50, 2, null, 1)',
+      'select admin_remove_kit_piece(1)',
+      'select admin_set_kit_published(50, false)',
+      'select admin_delete_kit(50)',
+    ]) {
+      expect(await errorDe(como(ANA, sql, sql.includes('$1') ? ['X'] : []))).toBe('catalogo.not_allowed')
+    }
   })
 })
 

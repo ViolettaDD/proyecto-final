@@ -1,6 +1,6 @@
 // Spec 02e: kits y espacios en Inventario, con la capa de datos simulada. El SQL está en kitsSql.test.ts.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import i18n from '../../../src/i18n'
@@ -79,10 +79,12 @@ describe('lista y crear (CA-1)', () => {
     await abrirKits()
     expect(screen.getByRole('button', { name: 'Kits y espacios' })).toHaveAttribute('aria-pressed', 'true')
     const kit = await screen.findByRole('listitem', { name: 'Kit entrevista' })
+    expect(within(kit).getByText('Kit')).toBeInTheDocument()
     expect(within(kit).getByText('Incluye 2 piezas')).toBeInTheDocument()
     expect(within(kit).getByText('Trípode Manfrotto × 2 (cualquier unidad)')).toBeInTheDocument()
     const sala = screen.getByRole('listitem', { name: 'Estudio de TV' })
-    expect(within(sala).getByText('Espacio · 12 personas')).toBeInTheDocument()
+    expect(within(sala).getByText('Espacio')).toBeInTheDocument()
+    expect(within(sala).getByText('Capacidad: 12 personas')).toBeInTheDocument()
     expect(within(sala).getByText('No publicado')).toBeInTheDocument()
     expect(within(sala).queryByRole('button', { name: 'Agregar pieza' })).not.toBeInTheDocument()
   })
@@ -119,6 +121,18 @@ describe('piezas (CA-2, CA-3)', () => {
     expect(within(despues).queryByLabelText('Cantidad')).not.toBeInTheDocument()
     await u.click(within(despues).getByRole('button', { name: 'Agregar pieza' }))
     expect(api.agregarPieza).toHaveBeenLastCalledWith(5, 1, 7, 1)
+    await waitFor(() => expect(within(despues).getByLabelText('Equipo')).toHaveFocus())
+  })
+
+  it('la última pieza de un kit publicado no se quita', async () => {
+    api.quitarPieza.mockRejectedValue(new ErrorInventario('last_piece'))
+    const u = await abrirKits()
+    const kit = await screen.findByRole('listitem', { name: 'Kit entrevista' })
+    await u.click(within(kit).getByRole('button', { name: 'Quitar Trípode Manfrotto × 2 (cualquier unidad)' }))
+    await u.click(within(kit).getByRole('button', { name: 'Sí, quitar' }))
+    expect(
+      await within(kit).findByText('Es la última pieza de un kit publicado. Quítalo del catálogo antes de quitarla.'),
+    ).toBeInTheDocument()
   })
 
   it('quita una pieza con confirmación; cancelar devuelve el foco', async () => {
@@ -144,6 +158,22 @@ describe('nombre, publicar y borrar (CA-4 a CA-6)', () => {
     await u.type(campo, 'Kit nuevo')
     await u.click(within(kit).getByRole('button', { name: 'Guardar nombre' }))
     expect(api.renombrarKit).toHaveBeenCalledWith(5, 'Kit nuevo')
+    await waitFor(() => expect(within(kit).getByRole('button', { name: 'Cambiar nombre' })).toHaveFocus())
+  })
+
+  it('si el nombre se repite, el campo queda marcado, con su error y con el foco', async () => {
+    api.renombrarKit.mockRejectedValue(new ErrorInventario('duplicate_name'))
+    const u = await abrirKits()
+    const kit = await screen.findByRole('listitem', { name: 'Kit entrevista' })
+    await u.click(within(kit).getByRole('button', { name: 'Cambiar nombre' }))
+    const campo = within(kit).getByLabelText('Nombre del kit')
+    await u.clear(campo)
+    await u.type(campo, 'Estudio de TV')
+    await u.click(within(kit).getByRole('button', { name: 'Guardar nombre' }))
+    expect(await within(kit).findByText('Ya hay un kit o espacio con ese nombre.')).toBeInTheDocument()
+    expect(campo).toHaveAttribute('aria-invalid', 'true')
+    expect(campo).toHaveValue('Estudio de TV')
+    await waitFor(() => expect(campo).toHaveFocus())
   })
 
   it('publicar un kit sin piezas muestra el aviso de la base', async () => {
@@ -162,6 +192,7 @@ describe('nombre, publicar y borrar (CA-4 a CA-6)', () => {
     await u.click(within(kit).getByRole('button', { name: 'Quitar del catálogo' }))
     await u.click(within(kit).getByRole('button', { name: 'Sí, quitar del catálogo' }))
     expect(api.publicarKit).toHaveBeenCalledWith(5, false)
+    await waitFor(() => expect(within(kit).getByRole('button', { name: 'Quitar del catálogo' })).toHaveFocus())
   })
 
   it('un kit ya reservado no se borra', async () => {

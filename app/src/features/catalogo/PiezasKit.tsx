@@ -127,7 +127,26 @@ function AgregarPieza({ kitId, equipos, onGuardado }: { kitId: number; equipos: 
   // Dañada o Extraviada no se ofrece: está fuera del catálogo (RN-38).
   const unidades = (equipo?.unidades ?? []).filter((u) => !(ESTADOS_QUE_SACAN as readonly string[]).includes(u.status))
   const cualquiera = unidadId === ''
-  const describir = error !== null ? `${id}-error` : undefined
+  // Cada error se conecta al campo que lo causó (DESIGN.md §10); los demás, a "Equipo".
+  const codigo = error instanceof ErrorInventario ? error.codigo : null
+  const campoConError =
+    error === null
+      ? null
+      : codigo === 'invalid_amount'
+        ? 'cantidad'
+        : (codigo === 'invalid_piece' || codigo === 'duplicate_piece') && !cualquiera
+          ? 'unidad'
+          : 'equipo'
+  const describir = (campo: 'equipo' | 'unidad' | 'cantidad') => (campoConError === campo ? `${id}-error` : undefined)
+  // Al agregar, el formulario se vacía y el botón se desactiva: el foco vuelve a "Equipo".
+  const refEquipo = useRef<HTMLSelectElement>(null)
+  const enfocarEquipo = useRef(false)
+  useEffect(() => {
+    if (!guardando && enfocarEquipo.current) {
+      enfocarEquipo.current = false
+      refEquipo.current?.focus()
+    }
+  }, [guardando])
 
   const agregar = async () => {
     if (guardando || !equipo) return
@@ -143,6 +162,7 @@ function AgregarPieza({ kitId, equipos, onGuardado }: { kitId: number; equipos: 
       setEquipoId('')
       setUnidadId('')
       setCantidad('1')
+      enfocarEquipo.current = true
       onGuardado(t('kits.piezaAgregada'))
     } catch (err) {
       setError(err)
@@ -157,9 +177,11 @@ function AgregarPieza({ kitId, equipos, onGuardado }: { kitId: number; equipos: 
       <label className={estilos.campoEstado}>
         <span className={estilos.etiquetaEstado}>{t('kits.pieza.equipo')}</span>
         <select
+          ref={refEquipo}
           className={estilos.selectorEstado}
           value={equipoId}
-          aria-describedby={describir}
+          aria-invalid={campoConError === 'equipo' || undefined}
+          aria-describedby={describir('equipo')}
           onChange={(e) => {
             setEquipoId(e.target.value)
             setUnidadId('')
@@ -176,7 +198,13 @@ function AgregarPieza({ kitId, equipos, onGuardado }: { kitId: number; equipos: 
       {unidades.length > 0 && (
         <label className={estilos.campoEstado}>
           <span className={estilos.etiquetaEstado}>{t('kits.pieza.unidad')}</span>
-          <select className={estilos.selectorEstado} value={unidadId} onChange={(e) => setUnidadId(e.target.value)}>
+          <select
+            className={estilos.selectorEstado}
+            value={unidadId}
+            aria-invalid={campoConError === 'unidad' || undefined}
+            aria-describedby={describir('unidad')}
+            onChange={(e) => setUnidadId(e.target.value)}
+          >
             <option value="">{t('kits.pieza.cualquiera')}</option>
             {unidades.map((u, i) => (
               <option key={u.id} value={u.id}>
@@ -196,7 +224,8 @@ function AgregarPieza({ kitId, equipos, onGuardado }: { kitId: number; equipos: 
             min={1}
             max={20}
             value={cantidad}
-            aria-describedby={describir}
+            aria-invalid={campoConError === 'cantidad' || undefined}
+            aria-describedby={describir('cantidad')}
             onChange={(e) => setCantidad(e.target.value)}
           />
         </label>
@@ -215,7 +244,7 @@ function AgregarPieza({ kitId, equipos, onGuardado }: { kitId: number; equipos: 
       {error !== null && (
         <p id={`${id}-error`} className={estilos.error} role="alert">
           <span aria-hidden="true">⚠ </span>
-          {t(claveErrorKit(error))}
+          {t(claveErrorKit(error, 'cantidad'))}
         </p>
       )}
     </fieldset>

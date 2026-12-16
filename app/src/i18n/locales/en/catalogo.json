@@ -308,9 +308,6 @@
     "agregado": "Kit or space added.",
     "piezas_one": "Includes {{count}} piece",
     "piezas_other": "Includes {{count}} pieces",
-    "espacio_one": "Space · {{count}} person",
-    "espacio_other": "Space · {{count}} people",
-    "espacioSinCapacidad": "Space",
     "piezaCualquiera": "{{producto}} × {{cantidad}} (any unit)",
     "piezaUnidad": "{{producto}} · unit {{numero}}",
     "sinPiezas": "No pieces yet.",
@@ -356,9 +353,19 @@
       "duplicate_piece": "That unit is already in the kit.",
       "empty_kit": "Add at least one piece before publishing it.",
       "in_use": "This kit has already been booked. Remove it from the catalog instead of deleting it.",
-      "not_found": "That kit no longer exists. Reload the page.",
+      "not_found": "That kit or equipment no longer exists. Reload the page.",
       "sin_permiso": "We couldn't save the change. Make sure you signed in with an administrator account.",
-      "red": "We couldn't save the change. Check your connection and try again."
-    }
+      "red": "We couldn't save the change. Check your connection and try again.",
+      "last_piece": "This is the last piece of a published kit. Remove the kit from the catalog before removing it.",
+      "invalid_capacity": "Capacity goes from 1 to 500 people.",
+      "invalid_quantity": "Quantity goes from 1 to 20 (in total, for \"Any unit\")."
+    },
+    "tipo": {
+      "kit": "Kit",
+      "space": "Space"
+    },
+    "capacidad_one": "Capacity: {{count}} person",
+    "capacidad_other": "Capacity: {{count}} people",
+    "sinEquipos": "We couldn't load the equipment to choose pieces. Go back to \"Equipment\" and try again."
   }
 }

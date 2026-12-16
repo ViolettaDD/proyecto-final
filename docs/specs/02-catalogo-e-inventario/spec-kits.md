@@ -29,8 +29,8 @@ Que el administrador cree kits y espacios y cambie las piezas de cada kit desde 
 
 ## 4. Criterios de aceptación
 - **CA-1 (crear).** DADO el administrador en Inventario → "Kits y espacios", CUANDO toca "Agregar kit o espacio", escribe "Kit entrevista", elige "Kit" y guarda, ENTONCES el kit aparece con "Incluye 0 piezas" y "No publicado". Un espacio puede llevar capacidad (personas, opcional, de 1 a 500).
-- **CA-2 (agregar pieza).** DADO un kit, CUANDO elige un equipo y "Cualquier unidad" con cantidad 2, o una unidad concreta, y toca "Agregar pieza", ENTONCES la pieza aparece y el kit dice "Incluye N piezas" con la suma nueva.
-- **CA-3 (quitar pieza).** DADO un kit con piezas, CUANDO toca "Quitar" en una pieza y confirma, ENTONCES la pieza desaparece y ya no cuenta para saber si el kit está libre (P-18).
+- **CA-2 (agregar pieza).** DADO un kit, CUANDO elige un equipo y "Cualquier unidad" con cantidad 2, o una unidad concreta, y toca "Agregar pieza", ENTONCES la pieza aparece y el kit dice "Incluye N piezas" con la suma nueva. "Cualquier unidad" suma hasta 20 en total; una unidad Dañada o Extraviada no se ofrece ni se acepta (RN-38).
+- **CA-3 (quitar pieza).** DADO un kit con piezas, CUANDO toca "Quitar" en una pieza y confirma, ENTONCES la pieza desaparece y ya no cuenta para saber si el kit está libre (P-18). Si es la última pieza de un kit publicado, ve "Es la última pieza de un kit publicado. Quítalo del catálogo antes de quitarla." (`catalogo.last_piece`).
 - **CA-4 (cambiar nombre).** DADO un kit, CUANDO cambia el nombre y guarda, ENTONCES se ve el nombre nuevo. Un nombre vacío o repetido da error junto al campo.
 - **CA-5 (publicar).** DADO un kit sin piezas, CUANDO toca "Publicar", ENTONCES ve "Agrega al menos una pieza antes de publicarlo." (`catalogo.empty_kit`). Con piezas, se publica y sale en el catálogo; "Quitar del catálogo" lo despublica con confirmación.
 - **CA-6 (borrar).** DADO un kit que nunca se reservó, CUANDO toca "Borrar" y confirma, ENTONCES desaparece con sus piezas. Si ya se reservó, ve "Este kit ya se reservó. Quítalo del catálogo en vez de borrarlo." (`catalogo.in_use`).
@@ -44,8 +44,8 @@ Migración `supabase/migrations/<ts>_catalogo_kits_write.sql`. No crea tablas ni
 |---|---|---|
 | `admin_create_kit(p_name text, p_kind text, p_capacity integer) returns bigint` | Crea el kit (`kind` = `kit` o `space`) sin publicar; la capacidad solo en espacios | `invalid_name`, `duplicate_name`, `invalid_kind`, `invalid_amount` |
 | `admin_rename_kit(p_kit_id bigint, p_name text) returns void` | Cambia el nombre | `not_found`, `invalid_name`, `duplicate_name` |
-| `admin_add_kit_piece(p_kit_id bigint, p_product_id bigint, p_asset_id bigint, p_quantity integer) returns void` | Agrega una pieza: con `p_asset_id`, esa unidad (cantidad 1); sin él, "cualquier unidad" con cantidad, sumada a la existente | `not_found`, `invalid_piece` (la unidad no es de ese equipo o el kit es un espacio), `duplicate_piece`, `invalid_amount` |
-| `admin_remove_kit_piece(p_kit_item_id bigint) returns void` | Quita la pieza | `not_found` |
+| `admin_add_kit_piece(p_kit_id bigint, p_product_id bigint, p_asset_id bigint, p_quantity integer) returns void` | Agrega una pieza: con `p_asset_id`, esa unidad (cantidad 1); sin él, "cualquier unidad" con cantidad, sumada a la existente (total de 1 a 20) | `not_found`, `invalid_piece` (la unidad no es de ese equipo, está Dañada o Extraviada, o el kit es un espacio), `duplicate_piece`, `invalid_amount` |
+| `admin_remove_kit_piece(p_kit_item_id bigint) returns void` | Quita la pieza; la última de un kit publicado no | `not_found`, `last_piece` |
 | `admin_set_kit_published(p_kit_id bigint, p_published boolean) returns void` | Publica o despublica | `not_found`, `empty_kit` |
 | `admin_delete_kit(p_kit_id bigint) returns void` | Borra el kit y sus piezas | `not_found`, `in_use` |
 
@@ -54,14 +54,15 @@ Los nombres de kit son únicos sin distinguir mayúsculas. El slug se arma igual
 ## 6. Pantallas (DESIGN.md §7)
 Inventario (`/admin/inventario`) tiene dos vistas con botones de alternancia (`aria-pressed`): "Equipos" (spec 02d) y "Kits y espacios".
 - "Agregar kit o espacio": "Nombre", "Qué es" ("Kit: varias piezas que se prestan juntas" / "Espacio: un lugar que se reserva"), "Capacidad (personas)" solo en espacio. Botones "Guardar" y "Cancelar".
-- Cada tarjeta: nombre, "Kit" o "Espacio", "Incluye N piezas" (o la capacidad), "No publicado" si corresponde, "Cambiar nombre", la lista de piezas con "Quitar", el formulario "Agregar pieza" (Equipo, Unidad con "Cualquier unidad" o una unidad, Cantidad), "Publicar" o "Quitar del catálogo" y "Borrar".
+- Cada tarjeta: nombre, "Kit" o "Espacio", "Incluye N piezas" (o "Capacidad: N personas"), "No publicado" si corresponde, "Cambiar nombre", la lista de piezas con "Quitar", el formulario "Agregar pieza" (Equipo, Unidad con "Cualquier unidad" o una unidad, Cantidad), "Publicar" o "Quitar del catálogo" y "Borrar".
 - Textos en `locales/{es,en}/catalogo.json`, `kits.*`.
 
 ## 7. [PROVISIONAL]
 | Qué | Mientras tanto |
 |---|---|
 | P-18 | El kit se reserva entero; sus piezas se recalculan con lo que tenga al momento de revisar la disponibilidad. |
-| Cantidad de una pieza (1 a 20) | Decisión del carril (DE-26). |
+| Cantidad de una pieza (1 a 20, en total) | Decisión del carril (DE-26). |
+| Capacidad de un espacio (1 a 500 personas, opcional) | Decisión del carril (DE-26). |
 
 ## 8. Fuera de alcance
 - Fotos y descripción del kit o espacio.

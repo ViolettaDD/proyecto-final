@@ -85,9 +85,12 @@ export async function borrarKit(kitId: number): Promise<void> {
   await llamar('admin_delete_kit', { p_kit_id: kitId })
 }
 
-/** Clave de i18n del error al guardar un kit (kits.errores.*). */
-export function claveErrorKit(err: unknown): string {
+/** Clave de i18n del error al guardar un kit (kits.errores.*). `contexto` dice qué número estaba mal en invalid_amount. */
+export function claveErrorKit(err: unknown, contexto?: 'capacidad' | 'cantidad'): string {
   if (!(err instanceof ErrorInventario)) return 'kits.errores.red'
+  if (err.codigo === 'invalid_amount' && contexto) {
+    return contexto === 'capacidad' ? 'kits.errores.invalid_capacity' : 'kits.errores.invalid_quantity'
+  }
   const propios = ['has_stock', 'invalid_category'] as const
   return (propios as readonly string[]).includes(err.codigo) ? 'kits.errores.red' : `kits.errores.${err.codigo}`
 }

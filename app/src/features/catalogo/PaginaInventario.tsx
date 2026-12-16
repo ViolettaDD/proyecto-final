@@ -88,7 +88,13 @@ export function PaginaInventario() {
       <p className={estilos.aviso} role="status">
         {aviso}
       </p>
-      {vista === 'kits' && <SeccionKits equipos={carga.estado === 'listo' ? carga.datos : []} onAviso={setAviso} />}
+      {vista === 'kits' && (
+        <SeccionKits
+          equipos={carga.estado === 'listo' ? carga.datos : []}
+          errorEquipos={carga.estado === 'error'}
+          onAviso={setAviso}
+        />
+      )}
       {vista === 'equipos' && (agregando ? (
         <FormularioEquipo
           onAgregado={() => guardado(t('inventario.nuevo.agregado'))}

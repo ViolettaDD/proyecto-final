@@ -16,6 +16,7 @@ begin
   end if;
   if p_kind is null or p_kind not in ('kit', 'space') then raise exception using message = 'catalogo.invalid_kind'; end if;
   -- La capacidad (personas) es solo de los espacios, y opcional.
+  -- [PROVISIONAL DE-26] capacidad de un espacio: opcional, de 1 a 500 personas.
   if p_capacity is not null and (p_kind <> 'space' or p_capacity not between 1 and 500) then
     raise exception using message = 'catalogo.invalid_amount';
   end if;
@@ -59,8 +60,9 @@ begin
   if v_tipo <> 'kit' then raise exception using message = 'catalogo.invalid_piece'; end if;   -- un espacio no lleva piezas
 
   if p_asset_id is not null then
-    -- Unidad concreta: tiene que ser de ese equipo, va de a una y no se repite en el kit.
-    if not exists (select 1 from public.assets a where a.id = p_asset_id and a.product_id = p_product_id) then
+    -- Unidad concreta: tiene que ser de ese equipo, no Dañada ni Extraviada (RN-38), va de a una y no se repite.
+    if not exists (select 1 from public.assets a where a.id = p_asset_id and a.product_id = p_product_id
+                     and a.status::text not in ('damaged', 'lost')) then
       raise exception using message = 'catalogo.invalid_piece';
     end if;
     if coalesce(p_quantity, 1) <> 1 then raise exception using message = 'catalogo.invalid_amount'; end if;
@@ -71,8 +73,13 @@ begin
     return;
   end if;
 
-  -- [PROVISIONAL DE-26] "Cualquier unidad" (P-18): de 1 a 20, sumada a la pieza que ya exista del mismo equipo.
+  -- [PROVISIONAL DE-26] "Cualquier unidad" (P-18): sumada a la pieza que ya exista del mismo equipo;
+  -- lo que se agrega y el total de la pieza van de 1 a 20.
   if p_quantity is null or p_quantity not between 1 and 20 then raise exception using message = 'catalogo.invalid_amount'; end if;
+  if exists (select 1 from public.kit_items ki where ki.kit_id = p_kit_id and ki.product_id = p_product_id
+               and ki.asset_id is null and ki.quantity + p_quantity > 20) then
+    raise exception using message = 'catalogo.invalid_amount';
+  end if;
   update public.kit_items ki set quantity = ki.quantity + p_quantity
   where ki.kit_id = p_kit_id and ki.product_id = p_product_id and ki.asset_id is null;
   if not found then
@@ -83,10 +90,19 @@ end $$;
 create or replace function public.admin_remove_kit_piece(p_kit_item_id bigint)
 returns void language plpgsql security definer set search_path = ''
 as $$
+declare
+  v_kit bigint;
 begin
   if not coalesce(public.is_admin(), false) then raise exception using message = 'catalogo.not_allowed'; end if;
-  delete from public.kit_items where id = p_kit_item_id;
+  select ki.kit_id into v_kit from public.kit_items ki where ki.id = p_kit_item_id;
   if not found then raise exception using message = 'catalogo.not_found'; end if;
+  -- Un kit publicado no se queda sin piezas (DE-26): se quita del catálogo antes de quitar la última.
+  perform 1 from public.kits k where k.id = v_kit for update;
+  if exists (select 1 from public.kits k where k.id = v_kit and k.published_on_web)
+     and (select count(*) from public.kit_items ki where ki.kit_id = v_kit) = 1 then
+    raise exception using message = 'catalogo.last_piece';
+  end if;
+  delete from public.kit_items where id = p_kit_item_id;
 end $$;
 
 create or replace function public.admin_set_kit_published(p_kit_id bigint, p_published boolean)

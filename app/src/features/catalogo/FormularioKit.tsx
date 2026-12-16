@@ -98,7 +98,7 @@ export function FormularioKit({ onAgregado, onCancelar }: Props) {
       {error !== null && (
         <p id={idError} className={estilos.error} role="alert">
           <span aria-hidden="true">⚠ </span>
-          {t(claveErrorKit(error))}
+          {t(claveErrorKit(error, 'capacidad'))}
         </p>
       )}
       <div className={estilos.botonesConfirmar}>
