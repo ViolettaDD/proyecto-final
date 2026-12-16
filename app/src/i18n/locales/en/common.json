@@ -56,7 +56,8 @@
     "sigueCargando": "Still loading...",
     "errorGenerico": "We couldn't load this page. Check your connection and try again.",
     "reintentar": "Try again",
-    "enviando": "Sending..."
+    "enviando": "Sending...",
+    "cerrar": "Close"
   },
   "sesion": {
     "cerrar": "Log out"

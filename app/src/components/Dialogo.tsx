@@ -1,8 +1,8 @@
-// Carril A (spec 01 CA-15). Diálogo modal: al centro (confirmaciones) o como panel a la derecha
+// Compartido (spec 01 CA-15, spec 02 inventario). Diálogo modal: al centro (confirmaciones) o como panel a la derecha
 // (Dar de alta). Escape y el fondo lo cierran; el foco entra al abrir, no sale con Tab y vuelve al cerrar.
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Icono } from '../../components/Icono'
+import { Icono } from './Icono'
 import estilos from './Dialogo.module.css'
 
 const ENFOCABLES = 'button:not([disabled]), input:not([disabled]), select, textarea, a[href], [tabindex]:not([tabindex="-1"])'
@@ -15,7 +15,7 @@ interface Props {
 }
 
 export function Dialogo({ titulo, onCerrar, lateral = false, children }: Props) {
-  const { t } = useTranslation('acceso')
+  const { t } = useTranslation('common')
   const idTitulo = useId()
   const caja = useRef<HTMLDivElement>(null)
   const cerrarRef = useRef(onCerrar)
@@ -65,7 +65,7 @@ export function Dialogo({ titulo, onCerrar, lateral = false, children }: Props) 
       >
         <div className={estilos.cabecera}>
           <h2 id={idTitulo}>{titulo}</h2>
-          <button type="button" className={estilos.cerrar} aria-label={t('estudiantes.cerrar')} onClick={onCerrar}>
+          <button type="button" className={estilos.cerrar} aria-label={t('pantalla.cerrar')} onClick={onCerrar}>
             <Icono nombre="close" />
           </button>
         </div>

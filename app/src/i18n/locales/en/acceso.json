@@ -94,7 +94,6 @@
     "masAcciones": "More actions for {{nombre}}",
     "introAlta": "We'll send a link to their university email so they can create a password.",
     "opcional": "Optional",
-    "cerrar": "Close",
     "tituloBloqueo": "Block {{nombre}}"
   },
   "cuenta": {
