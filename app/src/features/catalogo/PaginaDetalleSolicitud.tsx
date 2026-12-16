@@ -17,7 +17,9 @@ import {
   formatearRangoFechas,
   formatearRangoHoras,
 } from '../../lib/fechas'
+import { tieneComprobante } from '../reservas/reglas'
 import { Aviso } from './Aviso'
+import { BotonComprobante } from './BotonComprobante'
 import { esEditable } from './editarSolicitud'
 import { idiomaDe } from './formato'
 import { IconoArticulo, type TipoIcono } from './Iconos'
@@ -214,6 +216,8 @@ function Detalle({ solicitud: s, enPanel, onHecho, onError }: DetalleProps) {
           <p className={`numeros ${estilos.secundario}`}>{t('catalogo:admin.detalle.devuelve', { momento: momento(fin) })}</p>
         </section>
       </div>
+
+      {tieneComprobante(s) && <BotonComprobante solicitud={s} />}
 
       <section className={estilos.seccion}>
         <Sub className={estilos.rotulo}>{t('catalogo:admin.detalle.articulos', { count: s.items_count })}</Sub>

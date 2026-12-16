@@ -11,7 +11,7 @@ import { errorDeSolicitud, type SolicitudAdmin, type SolicitudHoy } from './soli
 const clientePorDefecto = supabase as unknown as SupabaseClient
 
 const COLUMNAS =
-  'id, code, status, starts_at, ends_at, created_at, status_changed_at, returned_at, student_note, cancelled_by, ' +
+  'id, code, status, starts_at, ends_at, created_at, status_changed_at, approved_at, returned_at, student_note, cancelled_by, ' +
   'full_name, email, admin_note, has_conflict, conflicts_with, conflicts_with_code, items_count, items'
 
 export async function listarSolicitudes(bd: SupabaseClient = clientePorDefecto): Promise<SolicitudAdmin[]> {

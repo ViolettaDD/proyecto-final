@@ -10,6 +10,7 @@ export function solicitud(id: number, extra: Partial<SolicitudAdmin> = {}): Soli
     ends_at: '2026-12-09T20:00:00Z',
     created_at: `2026-12-01T1${id}:00:00Z`,
     status_changed_at: '2026-12-01T10:00:00Z',
+    approved_at: null,
     returned_at: null,
     student_note: null,
     cancelled_by: null,
