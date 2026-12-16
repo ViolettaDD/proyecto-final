@@ -144,6 +144,24 @@ describe('en cada equipo (CA-4, CA-5, CA-7)', () => {
     expect(await within(tripode).findByText('No puedes bajar de 3: están reservados.')).toBeInTheDocument()
   })
 
+  it('una cantidad vacía no se guarda como 0', async () => {
+    const u = userEvent.setup()
+    montar()
+    const tripode = await tarjeta('Trípode Manfrotto')
+    await u.clear(within(tripode).getByLabelText('Cantidad'))
+    await u.click(within(tripode).getByRole('button', { name: 'Guardar cantidad' }))
+    expect(await within(tripode).findByText('Revisa el número: unidades de 1 a 50 y cantidad de 1 a 999.')).toBeInTheDocument()
+    expect(api.cambiarCantidad).not.toHaveBeenCalled()
+  })
+
+  it('cancelar el formulario devuelve el foco a "Agregar equipo"', async () => {
+    const u = userEvent.setup()
+    montar()
+    await u.click(await screen.findByRole('button', { name: 'Agregar equipo' }))
+    await u.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(screen.getByRole('button', { name: 'Agregar equipo' })).toHaveFocus()
+  })
+
   it('quita un equipo del catálogo con confirmación y lo puede volver a publicar', async () => {
     api.cargarInventario.mockResolvedValueOnce(inventario()).mockResolvedValue([{ ...inventario()[0]!, publicado: false }, inventario()[1]!])
     const u = userEvent.setup()
@@ -165,6 +183,17 @@ describe('en cada equipo (CA-4, CA-5, CA-7)', () => {
 })
 
 describe('quitar una unidad (CA-6)', () => {
+  it('cancelar devuelve el foco al botón Quitar', async () => {
+    const u = userEvent.setup()
+    montar()
+    const fx6 = await tarjeta('Cámara Sony FX6')
+    await u.click(within(fx6).getByRole('button', { name: /Ver unidades/ }))
+    const quitar = within(fx6).getByRole('button', { name: 'Quitar unidad 1' })
+    await u.click(quitar)
+    await u.click(within(within(fx6).getByRole('alertdialog')).getByRole('button', { name: 'Cancelar' }))
+    expect(quitar).toHaveFocus()
+  })
+
   it('pide confirmar y la quita', async () => {
     const u = userEvent.setup()
     montar()

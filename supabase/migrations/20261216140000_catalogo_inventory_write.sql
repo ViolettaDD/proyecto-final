@@ -74,10 +74,12 @@ begin
   if not found then raise exception using message = 'catalogo.not_found'; end if;
   if p_quantity is null or p_quantity not between 0 and 999 then raise exception using message = 'catalogo.invalid_amount'; end if;
 
-  -- Lo reservado: la suma de las reservas que ocupan (P-31) y todavía no terminan. Es una cota segura.
+  -- Lo reservado: la suma de las reservas que ocupan (P-31) y todavía no terminan o no se devolvieron
+  -- (En curso y Atrasada cuentan aunque su devolución ya pasó). Es una cota segura.
   select coalesce(sum(ri.quantity), 0)::integer into v_reservado
   from public.reservation_items ri join public.reservations r on r.id = ri.reservation_id
-  where ri.stock_item_id = p_stock_item_id and r.status in ('approved', 'in_progress', 'overdue') and r.ends_at > now();
+  where ri.stock_item_id = p_stock_item_id
+    and (r.status in ('in_progress', 'overdue') or (r.status = 'approved' and r.ends_at > now()));
   if p_quantity < v_reservado then
     raise exception using message = 'catalogo.in_use', detail = v_reservado::text;
   end if;

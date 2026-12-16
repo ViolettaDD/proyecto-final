@@ -41,7 +41,7 @@ export function FormularioEquipo({ onAgregado, onCancelar }: Props) {
     if (limpio === '' || limpio.length > 120) return setError('invalid_name')
     const numero = Number(cuantos)
     const [minimo, maximo] = tipo === 'unidades' ? [1, 50] : [1, 999]
-    if (!Number.isInteger(numero) || numero < minimo || numero > maximo) return setError('invalid_amount')
+    if (cuantos.trim() === '' || !Number.isInteger(numero) || numero < minimo || numero > maximo) return setError('invalid_amount')
     setGuardando(true)
     setError(null)
     try {

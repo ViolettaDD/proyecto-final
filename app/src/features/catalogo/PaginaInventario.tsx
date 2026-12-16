@@ -37,12 +37,24 @@ export function PaginaInventario() {
   const [cambios, setCambios] = useState<Record<number, EstadoUnidad>>({})
   const aplicarCambio = useCallback((id: number, estado: EstadoUnidad) => setCambios((c) => ({ ...c, [id]: estado })), [])
   const [agregando, setAgregando] = useState(false)
+  // Al cerrar el formulario (cancelar o guardar) el foco vuelve a "Agregar equipo" (DESIGN.md §10).
+  const refAgregar = useRef<HTMLDivElement>(null)
+  const cerroFormulario = useRef(false)
+  useEffect(() => {
+    if (!agregando && cerroFormulario.current) {
+      cerroFormulario.current = false
+      refAgregar.current?.querySelector('button')?.focus()
+    }
+  }, [agregando, carga.estado])
   const [aviso, setAviso] = useState<string | null>(null)
   const { reintentar } = carga
   const guardado = useCallback(
     (texto: string) => {
       setAviso(texto)
-      setAgregando(false)
+      setAgregando((a) => {
+        if (a) cerroFormulario.current = true
+        return false
+      })
       reintentar()
     },
     [reintentar],
@@ -55,16 +67,24 @@ export function PaginaInventario() {
         {aviso}
       </p>
       {agregando ? (
-        <FormularioEquipo onAgregado={() => guardado(t('inventario.nuevo.agregado'))} onCancelar={() => setAgregando(false)} />
-      ) : (
-        <Boton
-          onClick={() => {
-            setAviso(null)
-            setAgregando(true)
+        <FormularioEquipo
+          onAgregado={() => guardado(t('inventario.nuevo.agregado'))}
+          onCancelar={() => {
+            cerroFormulario.current = true
+            setAgregando(false)
           }}
-        >
-          {t('inventario.agregar')}
-        </Boton>
+        />
+      ) : (
+        <div ref={refAgregar}>
+          <Boton
+            onClick={() => {
+              setAviso(null)
+              setAgregando(true)
+            }}
+          >
+            {t('inventario.agregar')}
+          </Boton>
+        </div>
       )}
       {carga.estado === 'cargando' && <Cargando tarjetas={4} />}
       {carga.estado === 'error' && <ErrorPantalla mensaje={t('inventario.error')} onReintentar={carga.reintentar} />}
@@ -213,6 +233,14 @@ function FilaUnidad({
   // Quitar la unidad (spec 02d CA-6): pide confirmar; con historial o en un kit, la base no deja.
   const [quitando, setQuitando] = useState<'confirmar' | 'guardando' | null>(null)
   const refQuitar = useRef<HTMLDivElement>(null)
+  // Si falla al quitar, la confirmación se cierra: el foco vuelve a "Quitar" cuando ya está habilitado.
+  const devolverFocoQuitar = useRef(false)
+  useEffect(() => {
+    if (devolverFocoQuitar.current && quitando === null) {
+      devolverFocoQuitar.current = false
+      refQuitar.current?.querySelector('button')?.focus()
+    }
+  }, [quitando])
   const quitar = async () => {
     if (quitando === 'guardando') return
     setQuitando('guardando')
@@ -228,6 +256,7 @@ function FilaUnidad({
             ? 'sinPermiso'
             : 'generico',
       )
+      devolverFocoQuitar.current = true
       setQuitando(null)
     }
   }
@@ -276,7 +305,7 @@ function FilaUnidad({
         <Boton
           variante="texto"
           aria-label={t('catalogo:inventario.quitarUnidad', { numero })}
-          disabled={guardando || quitando !== null}
+          disabled={guardando || quitando === 'guardando'}
           onClick={() => setQuitando('confirmar')}
         >
           {t('catalogo:inventario.quitar')}

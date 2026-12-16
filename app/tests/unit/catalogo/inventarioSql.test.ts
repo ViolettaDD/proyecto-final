@@ -142,6 +142,16 @@ describe('admin_set_stock_quantity (CA-5)', () => {
     await como(ADMIN, 'select admin_set_stock_quantity(21, 3)')
     expect((await errorDe(como(ADMIN, 'select admin_set_stock_quantity(21, -1)'))).message).toBe('catalogo.invalid_amount')
   })
+
+  it('cuenta lo que está Atrasado aunque su devolución ya pasó', async () => {
+    await db.exec(`
+      insert into reservations (id, profile_id, status, starts_at, ends_at)
+        overriding system value values (2, '${ANA}', 'overdue', now() - interval '3 days', now() - interval '1 day');
+      insert into reservation_items (reservation_id, stock_item_id, quantity, starts_at, ends_at, item_name)
+        values (2, 21, 2, now() - interval '3 days', now() - interval '1 day', 'Trípode');
+    `)
+    expect(await errorDe(como(ADMIN, 'select admin_set_stock_quantity(21, 4)'))).toEqual({ message: 'catalogo.in_use', detail: '5' })
+  })
 })
 
 describe('admin_remove_asset (CA-6)', () => {

@@ -25,7 +25,7 @@ Que el administrador agregue y quite equipos y unidades desde Inventario, sin en
 1. "Agregar equipo" pide nombre, categoría y **o** cuántas unidades numeradas (1 a 50) **o** la cantidad sin número (1 a 999). Queda publicado.
 2. Las unidades nuevas se llaman "<nombre del equipo> #n", siguiendo el número más alto que ya tenga el equipo, y quedan Disponibles y publicadas.
 3. **Quitar una unidad** la borra solo si nunca se reservó y no es pieza de un kit. Si no, se pide cambiarle el estado.
-4. La cantidad de un equipo sin número no baja de lo que está reservado en reservas Aprobadas, En curso o Atrasadas que aún no terminan.
+4. La cantidad de un equipo sin número no baja de lo que está reservado: reservas Aprobadas que aún no terminan, y En curso o Atrasadas aunque su devolución ya pasó (no se devolvieron).
 5. **Quitar del catálogo** despublica todas las unidades y cantidades del equipo (no borra nada, el historial queda) y **Volver a publicar** lo revierte.
 6. Fuera de alcance: fotos (RN-26), editar nombre o categoría, crear categorías y kits (§8).
 

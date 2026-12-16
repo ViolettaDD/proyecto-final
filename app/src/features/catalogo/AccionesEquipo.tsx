@@ -56,7 +56,7 @@ function AgregarUnidades({ productoId, onGuardado }: { productoId: number; onGua
   const agregar = async () => {
     if (guardando) return
     const n = Number(cuantas)
-    if (!Number.isInteger(n) || n < 1 || n > 50) return setError(t('inventario.errores.invalid_amount'))
+    if (cuantas.trim() === '' || !Number.isInteger(n) || n < 1 || n > 50) return setError(t('inventario.errores.invalid_amount'))
     setGuardando(true)
     setError(null)
     try {
@@ -104,7 +104,8 @@ function CantidadLote({ lote, onGuardado }: { lote: { id: number; quantity: numb
   const guardar = async () => {
     if (guardando) return
     const n = Number(cantidad)
-    if (!Number.isInteger(n) || n < 0 || n > 999) return setError(t('inventario.errores.invalid_amount'))
+    // Un campo vacío no es 0 (Number('') === 0).
+    if (cantidad.trim() === '' || !Number.isInteger(n) || n < 0 || n > 999) return setError(t('inventario.errores.invalid_amount'))
     setGuardando(true)
     setError(null)
     try {
@@ -164,6 +165,7 @@ function Publicar({ equipo, onGuardado }: Props) {
       setError(t(...mensajeDe(err, 'unidad')))
       setGuardando(false)
       setConfirmando(false)
+      refContenedor.current?.querySelector('button')?.focus()
     }
   }
 
