@@ -37,7 +37,8 @@ Cinco migraciones, `20261202090000` a `20261202090300` (`*_reservas_*`). Solo cr
 | Tabla | select | escritura |
 |---|---|---|
 | `reservations`, `reservation_items` | propias; admin todas | solo funciones |
-| `reservation_admin_notes`, `reservation_events` | admin | solo funciones |
+| `reservation_admin_notes` | admin | solo funciones |
+| `reservation_events` | propios (sin `changed_by`); admin todos | solo funciones (y `admin_update_reservation_items`, de B) |
 | `carts` | propio; admin todos | propio (insert y update); admin update |
 | `reservation_settings` | autenticados | admin (update) |
 
@@ -59,6 +60,7 @@ Cada uno tiene prueba en `app/tests/unit/reservas/` (`sql.test.ts` corre las mig
 - **CA-7.** Dada una reserva ajena, entonces responde igual que si no existiera.
 - **CA-8.** Dada una cuenta bloqueada, entonces no puede enviar.
 - **CA-9.** Dada una reserva sin aprobar, entonces no hay comprobante, ni por enlace directo.
+- **CA-10 (campana).** Dada una reserva cuyos artículos cambió el admin después de su último cambio de estado (evento `items_changed`, spec 02c CA-9), cuando el estudiante abre `/avisos`, entonces esa reserva aparece arriba, con su estado y "Cambiaron los artículos de tu reserva", y lleva al detalle. Un estudiante solo lee los eventos de sus reservas y nadie lee `changed_by` por la API. Migración `20261216130000_reservas_event_kind.sql` (columna `kind`, política y permisos por columna).
 
 ## 7. [PROVISIONAL] y cambios frente al PRD
 | Tema | Qué hace hoy | Qué falta validar |

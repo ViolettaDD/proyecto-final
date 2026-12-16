@@ -47,6 +47,7 @@ Correos y recordatorios, español e inglés, diseño para celular, identidad de 
 - **Criterios:**
   - DADO un estudiante con reservas, CUANDO abre Avisos, ENTONCES ve el último cambio de cada reserva con su estado.
   - DADO un estudiante sin reservas, CUANDO abre Avisos, ENTONCES ve un mensaje de vacío.
+  - DADO que el administrador cambió los artículos de una reserva, CUANDO el estudiante abre Avisos, ENTONCES esa reserva sale arriba con "Cambiaron los artículos de tu reserva" (spec 03 CA-10). Sin correo.
 
 
 ## H-E5-04. Español e inglés

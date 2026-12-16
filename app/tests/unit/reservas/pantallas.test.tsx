@@ -14,7 +14,7 @@ vi.mock('../../../src/app/AuthProvider', () => ({ useSession: () => sesion }))
 
 const api = {
   leerCarrito: vi.fn(), guardarCarrito: vi.fn(), enviarSolicitud: vi.fn(), cancelarReserva: vi.fn(),
-  cargarMisReservas: vi.fn(), cargarReserva: vi.fn(), revisarCarrito: vi.fn(),
+  cargarMisReservas: vi.fn(), cargarReserva: vi.fn(), revisarCarrito: vi.fn(), cargarCambiosDeArticulos: vi.fn(),
 }
 vi.mock('../../../src/features/reservas/api', () => api)
 const detallarCarrito = vi.fn()
@@ -151,6 +151,30 @@ describe('mis reservas', () => {
     const lista = screen.getByRole('list')
     expect(within(lista).getByText('Rechazada')).toBeInTheDocument()
     expect(within(lista).getByText('Cancelada')).toBeInTheDocument()
+  })
+})
+
+describe('avisos (CA-10)', () => {
+  it('si el admin cambió los artículos después del último cambio de estado, lo dice y la ordena por esa fecha', async () => {
+    api.cargarMisReservas.mockResolvedValue([
+      reserva({ status_changed_at: enDias(-3) }),
+      reserva({ id: 6, code: 10459, status: 'approved', status_changed_at: enDias(-1) }),
+    ])
+    api.cargarCambiosDeArticulos.mockResolvedValue(new Map([[5, enDias(-0.5)]]))
+    abrir('/avisos')
+    const filas = await screen.findAllByRole('link')
+    expect(filas[0]).toHaveTextContent('#R-10458')
+    expect(filas[0]).toHaveTextContent('Cambiaron los artículos de tu reserva')
+    expect(filas[1]).toHaveTextContent('#R-10459')
+    expect(filas[1]).not.toHaveTextContent('Cambiaron los artículos')
+  })
+
+  it('un cambio de artículos anterior al último cambio de estado no se muestra', async () => {
+    api.cargarMisReservas.mockResolvedValue([reserva({ status_changed_at: enDias(-1) })])
+    api.cargarCambiosDeArticulos.mockResolvedValue(new Map([[5, enDias(-2)]]))
+    abrir('/avisos')
+    expect(await screen.findByText('#R-10458')).toBeInTheDocument()
+    expect(screen.queryByText('Cambiaron los artículos de tu reserva')).not.toBeInTheDocument()
   })
 })
 

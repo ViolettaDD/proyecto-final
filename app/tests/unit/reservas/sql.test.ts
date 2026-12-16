@@ -343,14 +343,20 @@ describe('privacidad (RLS)', () => {
     await expect(pasarA(BETO, id, 'cancelled')).rejects.toThrow('reservas.not_found')
     await expect(como(BETO, 'insert into carts (profile_id) values ($1)', [ADMIN])).rejects.toThrow(/row-level security/)
   })
-  it('la nota interna, el historial y las vistas de admin no llegan al estudiante', async () => {
+  it('la nota interna y las vistas de admin no llegan al estudiante; del historial ve solo el suyo y sin quién lo hizo (CA-10)', async () => {
     const id = await solicitar(ANA, [unidad(11)])
     await pasarA(ADMIN, id, 'approved', 'Revisar batería')
     expect((await como(ADMIN, 'select admin_note from v_admin_requests'))[0]?.admin_note).toBe('Revisar batería')
-    for (const t of ['reservation_admin_notes', 'reservation_events', 'v_admin_requests', 'v_today_reservations']) {
+    for (const t of ['reservation_admin_notes', 'v_admin_requests', 'v_today_reservations']) {
       expect(await como(ANA, `select * from ${t}`), t).toEqual([])
     }
-    expect((await como(ADMIN, 'select * from reservation_events'))).toHaveLength(2)
+    expect(await como(ANA, 'select to_status, kind from reservation_events order by id')).toEqual([
+      { to_status: 'pending', kind: 'status' },
+      { to_status: 'approved', kind: 'status' },
+    ])
+    expect(await como(BETO, 'select id from reservation_events')).toEqual([])
+    await expect(como(ANA, 'select changed_by from reservation_events')).rejects.toThrow(/permission denied/)
+    expect((await como(ADMIN, 'select id from reservation_events'))).toHaveLength(2)
     expect((await como(ANA, 'select request_conflict($1) as c', [id]))[0]?.c).toBeNull()
   })
   it('sin sesión solo se puede consultar disponibilidad, no reservas', async () => {

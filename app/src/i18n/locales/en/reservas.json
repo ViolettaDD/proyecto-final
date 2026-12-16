@@ -108,7 +108,8 @@
   },
   "avisos": {
     "titulo": "Notifications",
-    "vacio": "Updates about your reservations will show up here."
+    "vacio": "Updates about your reservations will show up here.",
+    "articulosCambiados": "The items in your reservation changed"
   },
   "errores": {
     "generico": "We couldn't complete the action. Check your connection and try again.",

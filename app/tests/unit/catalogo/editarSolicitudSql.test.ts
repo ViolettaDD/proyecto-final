@@ -224,3 +224,33 @@ describe('admin_update_reservation_items (spec 02c)', () => {
     expect(e.detail).toEqual([{ kind: 'asset', id: 12, reason: 'schedule' }])
   })
 })
+
+describe('aviso al estudiante cuando cambian sus artículos (spec 02c CA-9, spec 03 CA-10)', () => {
+  const eventos = (quien: string, id: number) =>
+    como(quien, `select kind, to_status from reservation_events where reservation_id = $1 order by id`, [id])
+
+  it('registra items_changed solo si algo cambió, y el estudiante lo lee', async () => {
+    const id = await reserva('pending', [{ asset: 11 }])
+    await editar(ADMIN, id, [{ kind: 'asset', id: 11 }]) // misma lista: no cambia nada
+    expect((await eventos(ANA, id)).filter((e) => e.kind === 'items_changed')).toEqual([])
+    await editar(ADMIN, id, [{ kind: 'asset', id: 11 }, { kind: 'asset', id: 12 }])
+    expect((await eventos(ANA, id)).filter((e) => e.kind === 'items_changed')).toEqual([{ kind: 'items_changed', to_status: 'pending' }])
+  })
+
+  it('cada estudiante ve solo los eventos de sus reservas y nadie ve quién los hizo', async () => {
+    const deAna = await reserva('pending', [{ asset: 11 }])
+    const deBeto = await reserva('pending', [{ asset: 12 }], BETO)
+    await editar(ADMIN, deAna, [{ kind: 'asset', id: 13 }])
+    await editar(ADMIN, deBeto, [{ kind: 'stock_item', id: 21, quantity: 2 }])
+    expect(await eventos(ANA, deBeto)).toEqual([])
+    expect((await eventos(BETO, deBeto)).map((e) => e.kind)).toEqual(['status', 'items_changed'])
+    expect((await eventos(ADMIN, deAna)).map((e) => e.kind)).toEqual(['status', 'items_changed'])
+    await expect(como(ANA, 'select changed_by from reservation_events')).rejects.toThrow(/permission denied/)
+  })
+
+  it('los cambios de estado siguen como kind = status', async () => {
+    await db.exec(`insert into reservations (profile_id, status, starts_at, ends_at) values ('${ANA}', 'pending', now() + interval '2 days', now() + interval '3 days')`)
+    const [f] = (await db.query<Fila>(`select kind from reservation_events order by id desc limit 1`)).rows
+    expect(f?.kind).toBe('status')
+  })
+})
