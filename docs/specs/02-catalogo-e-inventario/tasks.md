@@ -95,4 +95,4 @@ Plan: [docs/superpowers/plans/2026-12-02-solicitudes-hoy.md](../../superpowers/p
 
 ### T20. Rediseño de Solicitudes: lista y detalle lado a lado (spec 02b CA-5b y CA-9)
 - **Criterios:** spec 02b CA-5b y CA-9
-- [ ] Pendiente
+- [x] Hecha. Una sola ruta `/admin/solicitudes/:id?`; en la compu `PaginaSolicitudes` muestra lista y `DetalleSolicitud` lado a lado (`useEsCompu`). Detalle con columnas, caja de conflicto, nota con ícono y botones con ícono. Pruebas en `solicitudesPantalla.test.tsx` y `detalleSolicitud.test.tsx`.

@@ -226,7 +226,10 @@
       "verSolicitudes": "Ver solicitudes",
       "conflicto": "Choca con {{codigo}}, enviada antes. Tiene prioridad la anterior.",
       "verConflicto": "Ver {{codigo}}",
-      "hecho": "Listo. La solicitud quedó {{estado}}."
+      "hecho": "Listo. La solicitud quedó {{estado}}.",
+      "retiroDevolucion": "Retiro y devolución",
+      "retira": "Retira {{momento}}",
+      "devuelve": "Devuelve {{momento}}"
     },
     "acciones": {
       "aprobar": "Aprobar",

@@ -226,7 +226,10 @@
       "verSolicitudes": "See requests",
       "conflicto": "Conflicts with {{codigo}}, sent earlier. The earlier one has priority.",
       "verConflicto": "See {{codigo}}",
-      "hecho": "Done. The request is now {{estado}}."
+      "hecho": "Done. The request is now {{estado}}.",
+      "retiroDevolucion": "Pickup and return",
+      "retira": "Pickup {{momento}}",
+      "devuelve": "Return {{momento}}"
     },
     "acciones": {
       "aprobar": "Approve",

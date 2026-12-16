@@ -136,9 +136,143 @@
   color: var(--color-negro);
 }
 
+/* Spec 02b CA-5b. */
 .cajaConflicto {
-  background: var(--msg-aviso-fondo);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-3);
+  padding: var(--esp-4);
+  border-radius: var(--radio-l);
+  background: var(--estado-conflicto-fondo);
+  color: var(--estado-conflicto-texto);
 }
+
+.cajaConflicto p {
+  margin: 0;
+}
+
+.cajaConflicto a {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tactil-min);
+  color: var(--estado-conflicto-texto);
+  font-weight: 700;
+}
+
+.cajaNota {
+  display: flex;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border-radius: var(--radio-l);
+  background: var(--msg-info-fondo);
+  color: var(--color-negro);
+}
+
+.cajaNota p {
+  margin: 0;
+}
+
+.iconoCaja {
+  flex: none;
+}
+
+.cabeceraDetalle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-3);
+}
+
+.codigo {
+  margin: 0;
+  font: var(--texto-h2);
+}
+
+.frase {
+  margin: 0;
+  font: var(--texto-cuerpo);
+  color: var(--color-texto);
+}
+
+.columnas {
+  display: grid;
+  gap: var(--esp-4);
+}
+
+.columnas > * {
+  min-width: 0;
+}
+
+.columnas p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dato {
+  font: var(--texto-cuerpo);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.cuadroIcono {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radio-m);
+  background: var(--color-gris-claro);
+  color: var(--color-negro);
+}
+
+.conIcono {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+/* CA-9: en la compu, lista a la izquierda y detalle a la derecha. */
+.dosColumnas {
+  display: grid;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.panelDetalle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-width: 0;
+  padding: var(--esp-5);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-l);
+  background: var(--color-blanco);
+  box-shadow: var(--sombra-1);
+}
+
+.elegida {
+  border-color: var(--color-rojo-suave);
+  background: var(--color-rojo-suave);
+}
+
+.conFlecha {
+  flex-direction: row;
+  align-items: center;
+}
+
+.conFlecha > a {
+  flex: 1;
+  min-width: 0;
+}
+
+.flecha {
+  align-self: center;
+  color: var(--color-texto);
+}
+
+
 
 .seccion {
   display: flex;
@@ -353,4 +487,37 @@
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+/* Al final: la vista de compu pisa las reglas de arriba. */
+@media (min-width: 1024px) {
+  .columnas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cajaConflicto {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .cajaConflicto a {
+    grid-column: 3;
+  }
+
+  .acciones {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+  }
+
+  .acciones button {
+    width: auto;
+  }
+
+  .dosColumnas {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+
+  .dosColumnas .lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
