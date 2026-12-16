@@ -36,7 +36,7 @@ function guardar(momento: number) {
   try {
     localStorage.setItem(CLAVE_ULTIMA_ACTIVIDAD, String(momento))
   } catch {
-    // Sin localStorage (modo privado estricto) la sesión no se cierra por inactividad.
+    // Sin localStorage (modo privado estricto) se usa solo la marca en memoria de esta pestaña.
   }
 }
 
@@ -58,10 +58,13 @@ export function useCierrePorInactividad({ activa, inicioSesion, alCerrar }: Opci
     if (!activa) return
     let cerrado = false
     let ultimaEscritura = 0
+    // Copia en memoria de la actividad de esta pestaña: sirve aunque localStorage falle.
+    let enMemoria = 0
 
     // Se revisa antes de registrar: volver tras más de 1 h cierra, no cuenta como actividad nueva.
     const revisar = () => {
-      if (!cerrado && inactivo(ultimaActividad(leer(), inicioSesion), Date.now())) {
+      const ultima = Math.max(ultimaActividad(leer(), inicioSesion) ?? 0, enMemoria) || null
+      if (!cerrado && inactivo(ultima, Date.now())) {
         cerrado = true
         void cerrar.current()
       }
@@ -70,6 +73,7 @@ export function useCierrePorInactividad({ activa, inicioSesion, alCerrar }: Opci
     const registrar = () => {
       if (revisar()) return
       const ahora = Date.now()
+      enMemoria = ahora
       if (ahora - ultimaEscritura < ESCRIBIR_CADA_MS) return
       ultimaEscritura = ahora
       guardar(ahora)

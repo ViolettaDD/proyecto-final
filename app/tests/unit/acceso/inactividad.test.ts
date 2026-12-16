@@ -95,6 +95,35 @@ describe('useCierrePorInactividad', () => {
     expect(alCerrar).toHaveBeenCalledTimes(1)
   })
 
+  it('sin localStorage la actividad en esta pestaña igual mantiene la sesión', () => {
+    const getItem = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('bloqueado')
+    })
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('bloqueado')
+    })
+    const { alCerrar } = montar()
+    for (let i = 0; i < 3; i++) {
+      act(() => vi.advanceTimersByTime(50 * MIN))
+      act(() => window.dispatchEvent(new Event('pointerdown')))
+    }
+    expect(alCerrar).not.toHaveBeenCalled()
+    act(() => vi.advanceTimersByTime(60 * MIN))
+    expect(alCerrar).toHaveBeenCalledTimes(1)
+    getItem.mockRestore()
+    setItem.mockRestore()
+  })
+
+  it('al cerrar la sesión o desmontar ya no revisa', () => {
+    const { alCerrar, rerender, unmount } = montar()
+    rerender({ activa: false })
+    act(() => vi.advanceTimersByTime(120 * MIN))
+    expect(alCerrar).not.toHaveBeenCalled()
+    unmount()
+    act(() => vi.advanceTimersByTime(120 * MIN))
+    expect(alCerrar).not.toHaveBeenCalled()
+  })
+
   it('sin sesión no hace nada', () => {
     const { alCerrar } = montar(null, false)
     act(() => vi.advanceTimersByTime(120 * MIN))
