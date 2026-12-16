@@ -67,7 +67,11 @@ export function SeccionKits({ equipos, errorEquipos = false, onAviso }: Props) {
           </Boton>
         </div>
       )}
-      {errorEquipos && <p className={estilos.error}>{t('kits.sinEquipos')}</p>}
+      {errorEquipos && (
+        <p className={estilos.error} role="alert">
+          {t('kits.sinEquipos')}
+        </p>
+      )}
       {carga.estado === 'error' ? (
         <ErrorPantalla mensaje={t('kits.error')} onReintentar={carga.reintentar} />
       ) : vistos === null ? (

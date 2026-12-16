@@ -103,6 +103,7 @@ begin
     raise exception using message = 'catalogo.last_piece';
   end if;
   delete from public.kit_items where id = p_kit_item_id;
+  if not found then raise exception using message = 'catalogo.not_found'; end if;   -- otra sesión ya la quitó
 end $$;
 
 create or replace function public.admin_set_kit_published(p_kit_id bigint, p_published boolean)

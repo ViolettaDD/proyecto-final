@@ -128,8 +128,10 @@ describe('piezas (CA-2, CA-3)', () => {
     api.quitarPieza.mockRejectedValue(new ErrorInventario('last_piece'))
     const u = await abrirKits()
     const kit = await screen.findByRole('listitem', { name: 'Kit entrevista' })
-    await u.click(within(kit).getByRole('button', { name: 'Quitar Trípode Manfrotto × 2 (cualquier unidad)' }))
+    const quitar = within(kit).getByRole('button', { name: 'Quitar Trípode Manfrotto × 2 (cualquier unidad)' })
+    await u.click(quitar)
     await u.click(within(kit).getByRole('button', { name: 'Sí, quitar' }))
+    await waitFor(() => expect(quitar).toHaveFocus())
     expect(
       await within(kit).findByText('Es la última pieza de un kit publicado. Quítalo del catálogo antes de quitarla.'),
     ).toBeInTheDocument()
