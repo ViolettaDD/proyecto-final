@@ -98,7 +98,9 @@ beforeAll(async () => {
       (11, 1, 'FX6 #1', 'available', true), (12, 1, 'FX6 #2', 'available', true), (13, 1, 'FX6 #3', 'available', true),
       (14, 1, 'FX6 #4', 'maintenance', true), (16, 1, 'FX6 #6', 'available', false);
     insert into stock_items (id, product_id, name, quantity, published_on_web) values (21, 2, 'Trípode', 5, true);
-    insert into kits (id, name, slug, kind, published_on_web) values (2, 'Sala H104', 'h104', 'space', true);
+    insert into kits (id, name, slug, kind, published_on_web) values
+      (2, 'Sala H104', 'h104', 'space', true), (3, 'Kit con pieza en mantenimiento', 'kit-mant', 'kit', true);
+    insert into kit_items (kit_id, product_id, asset_id, quantity) values (3, 1, 14, 1);
   `)
 }, 60_000)
 afterAll(() => db.close())
@@ -189,5 +191,30 @@ describe('admin_update_reservation_items (spec 02c)', () => {
     const id = await reserva('approved', [{ asset: 11 }])
     const e = await errorDe(editar(ADMIN, id, [{ kind: 'asset', id: 11 }, { kind: 'stock_item', id: 21, quantity: 2 }]))
     expect(e.detail).toEqual([{ kind: 'stock_item', id: 21, reason: 'insufficient' }])
+  })
+
+  it('un lote sin quantity vale 1, como en create_request (no escribe NULL)', async () => {
+    const id = await reserva('pending', [{ asset: 11 }, { stock: 21, q: 3 }])
+    await editar(ADMIN, id, [{ kind: 'asset', id: 11 }, { kind: 'stock_item', id: 21 }])
+    expect((await articulosDe(id)).find((f) => f.stock_item_id === 21)?.quantity).toBe(1)
+  })
+
+  it('un kit nuevo con una pieza fuera de servicio → not_bookable (RN-24, RN-25)', async () => {
+    const id = await reserva('pending', [{ asset: 11 }])
+    const e = await errorDe(editar(ADMIN, id, [{ kind: 'asset', id: 11 }, { kind: 'kit', id: 3 }]))
+    expect(e.message).toBe('catalogo.unavailable')
+    expect(e.detail).toEqual(expect.arrayContaining([{ kind: 'kit', id: 3, reason: 'not_bookable' }]))
+  })
+
+  it('fuera del horario laboral → schedule', async () => {
+    const [r] = (
+      await db.query<Fila>(
+        `insert into reservations (profile_id, status, starts_at, ends_at) values ($1, 'pending', $2, $3) returning id`,
+        [ANA, hora(18), hora(19)],
+      )
+    ).rows
+    const id = Number(r?.id)
+    const e = await errorDe(editar(ADMIN, id, [{ kind: 'asset', id: 12 }]))
+    expect(e.detail).toEqual([{ kind: 'asset', id: 12, reason: 'schedule' }])
   })
 })

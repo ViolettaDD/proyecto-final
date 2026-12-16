@@ -35,8 +35,8 @@ const ITEMS = [
 const base = (extra: Partial<SolicitudAdmin> = {}) => solicitud(1, { ...FRANJA, items: ITEMS, items_count: 2, ...extra })
 
 function Destino() {
-  const estado = useLocation().state as { aviso?: string } | null
-  return <p>destino {estado?.aviso}</p>
+  const estado = useLocation().state as { avisoClave?: string } | null
+  return <p>destino {estado?.avisoClave}</p>
 }
 
 function montar(s: SolicitudAdmin | null) {
@@ -108,12 +108,15 @@ describe('Editar artículos de una solicitud (spec 02c)', () => {
     await usuario.click(guardar)
     await usuario.click(screen.getByRole('button', { name: /Guardando/ }))
     expect(api.cambiarArticulos).toHaveBeenCalledTimes(1)
+    // Mientras guarda, la lista y el buscador no se pueden tocar.
+    expect(screen.getByRole('searchbox', { name: 'Buscar equipo, kit o espacio' })).toBeDisabled()
+    expect(within(tripode).getByRole('button', { name: 'Quitar uno' })).toBeDisabled()
     expect(api.cambiarArticulos).toHaveBeenCalledWith(1, [
       { kind: 'stock_item', id: 21, quantity: 2 },
       { kind: 'asset', id: 12, quantity: 1 },
     ])
     await act(async () => terminar())
-    expect(await screen.findByText('destino Artículos actualizados')).toBeInTheDocument()
+    expect(await screen.findByText('destino catalogo:admin.editar.actualizado')).toBeInTheDocument()
   })
 
   it('agrega un espacio directo', async () => {
@@ -228,7 +231,7 @@ describe('Botón "Editar artículos" en el detalle', () => {
   it('muestra el aviso que trae al volver de editar', async () => {
     api.leerSolicitud.mockResolvedValue(base())
     render(
-      <MemoryRouter initialEntries={[{ pathname: '/admin/solicitudes/1', state: { aviso: 'Artículos actualizados' } }]}>
+      <MemoryRouter initialEntries={[{ pathname: '/admin/solicitudes/1', state: { avisoClave: 'catalogo:admin.editar.actualizado' } }]}>
         <Routes>
           <Route path="/admin/solicitudes/:id" element={<PaginaDetalleSolicitud />} />
         </Routes>

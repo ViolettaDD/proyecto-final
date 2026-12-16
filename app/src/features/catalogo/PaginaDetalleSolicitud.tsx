@@ -1,8 +1,8 @@
 // Carril B, 2.ª tarea (spec 02b CA-5, CA-6; RN-18, RN-22, RN-35, RN-36, P-12, P-32, P-36).
 // Detalle de una solicitud para el admin: datos, artículos, conflicto, nota interna y botones según el estado.
 // Los cambios los valida change_request_status (C); aquí solo se ofrecen las transiciones posibles.
-import { useRef, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
 import { Cargando, ErrorPantalla, Vacio } from '../../components/EstadosPantalla'
@@ -47,8 +47,15 @@ function DetallePorId({ id }: { id: number }) {
   const { t } = useTranslation('catalogo')
   const carga = useCarga(`solicitud-${id}`, () => leerSolicitud(id))
   // Al volver de Editar artículos (spec 02c) llega el aviso "Artículos actualizados".
-  const avisoAlLlegar = (useLocation().state as { aviso?: unknown } | null)?.aviso
-  const [aviso, setAviso] = useState<string | null>(typeof avisoAlLlegar === 'string' ? avisoAlLlegar : null)
+  // Viaja la clave de i18n, no el texto: así sigue el idioma (RN-34). Se borra del historial al leerla.
+  const ubicacion = useLocation()
+  const navegar = useNavigate()
+  const claveAlLlegar = (ubicacion.state as { avisoClave?: unknown } | null)?.avisoClave
+  const [avisoClave, setAvisoClave] = useState<string | null>(typeof claveAlLlegar === 'string' ? claveAlLlegar : null)
+  useEffect(() => {
+    if (claveAlLlegar !== undefined) void navegar(ubicacion.pathname, { replace: true, state: null })
+  }, [claveAlLlegar, navegar, ubicacion.pathname])
+  const [aviso, setAviso] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   return (
@@ -57,6 +64,7 @@ function DetallePorId({ id }: { id: number }) {
         <span aria-hidden="true">←</span> {t('admin.detalle.verSolicitudes')}
       </Link>
       {aviso && <Aviso mensaje={aviso} onCerrar={() => setAviso(null)} />}
+      {!aviso && avisoClave && <Aviso mensaje={t(avisoClave)} onCerrar={() => setAvisoClave(null)} />}
       {error && (
         <p className={estilos.error} role="alert">
           {error}

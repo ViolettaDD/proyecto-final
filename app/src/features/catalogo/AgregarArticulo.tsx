@@ -6,6 +6,7 @@
 import { useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
+import { Cargando } from '../../components/EstadosPantalla'
 import { cargarEquipo, type DetalleEquipo } from './api'
 import { Contador } from './Contador'
 import { CuadrosUnidad, type CuadroUnidad } from './CuadrosUnidad'
@@ -130,6 +131,7 @@ export function AgregarArticulo({ franja, enLista, onAgregar }: Props) {
         </ul>
       )}
 
+      {elegido && !elegido.detalle && <Cargando tarjetas={1} />}
       {elegido?.detalle && (
         <ElegirEquipo
           key={elegido.fila.item_id}

@@ -19,7 +19,7 @@ Que el administrador arregle una solicitud sin pedirle al estudiante que la haga
 | RN-21, D-29, D-45 | El administrador cambia los artículos de cualquier reserva En espera o Aprobada. |
 | RN-10 | Las solicitudes En espera de otros no bloquean: solo ocupan las Aprobadas, En curso y Atrasadas (P-31). |
 | RN-12 | Las unidades numeradas se eligen una por una; los equipos sin número, por cantidad. |
-| RN-13 a RN-16 | Lo nuevo tiene que poder pedirse en la franja de la reserva (`is_schedule_allowed`, con la excepción de las computadoras). |
+| RN-13 a RN-16 | Todo lo de la lista tiene que poder pedirse en la franja de la reserva (`is_schedule_allowed`, con la excepción de las computadoras). |
 | RN-24, RN-25, RN-38 | No se agrega una unidad en mantenimiento, dañada, extraviada ni sin publicar. |
 | RN-11, P-32 | Usa el mismo candado que la aprobación: no se cruza con un administrador que está aprobando. |
 
@@ -31,7 +31,7 @@ Que el administrador arregle una solicitud sin pedirle al estudiante que la haga
 5. Fuera de alcance: editar carritos, avisar al estudiante e historial de cambios (§8 y deuda técnica).
 
 ## 4. Criterios de aceptación
-- **CA-1 (feliz).** DADO una reserva En espera o Aprobada, CUANDO el administrador agrega una unidad libre, quita otro artículo, cambia la cantidad de un equipo sin número y toca "Guardar cambios", ENTONCES se llama una sola vez a `admin_update_reservation_items` con la lista final, vuelve al detalle y ve "Artículos actualizados".
+- **CA-1 (feliz).** DADO una reserva En espera o Aprobada, CUANDO el administrador agrega una unidad libre, quita otro artículo, cambia la cantidad de un equipo sin número y toca "Guardar cambios", ENTONCES se llama una sola vez a `admin_update_reservation_items` con la lista final, vuelve al detalle y ve "Artículos actualizados". Mientras guarda, la lista y "Agregar artículo" no se pueden tocar.
 - **CA-2 (sin disponibilidad).** DADO una reserva Aprobada, CUANDO el administrador agrega una unidad que ya está en otra reserva Aprobada en la misma franja y guarda, ENTONCES la base responde `catalogo.unavailable`, la pantalla marca ese artículo con "No está libre en esta franja" y no se guarda nada.
 - **CA-3 (estado no editable).** DADO una reserva Rechazada, Cancelada, No retirada, En curso, Atrasada o Finalizada, CUANDO el administrador abre su detalle, ENTONCES no ve "Editar artículos"; y si entra a la dirección de edición, ve que esa solicitud ya no se puede editar. La base responde `catalogo.not_editable`.
 - **CA-4 (quitar el último).** DADO una reserva con un solo artículo, CUANDO el administrador lo quita, ENTONCES "Guardar cambios" se desactiva y dice "Tiene que quedar al menos un artículo. Para quitarlo todo, rechaza o cancela la solicitud.". La base responde `catalogo.empty_items` si le llega una lista vacía.
@@ -51,12 +51,12 @@ Migración nueva `supabase/migrations/20261215120000_catalogo_admin_update_reser
   2. Toma `pg_advisory_xact_lock(hashtextextended('reservation_approval', 0))`, el mismo candado de C al aprobar, y bloquea la reserva con `for update`.
   3. `catalogo.not_found`: la reserva no existe.
   4. `catalogo.not_editable`: su estado no es `pending` ni `approved`.
-  5. `catalogo.empty_items`: la lista está vacía.
-  6. `catalogo.invalid_items`: formato inválido (la misma validación que `create_request`).
+  5. `catalogo.invalid_items` si no es una lista; `catalogo.empty_items` si la lista está vacía.
+  6. `catalogo.invalid_items`: formato inválido (la misma validación que `create_request`) o un artículo repetido.
   7. `catalogo.unavailable`, con `detail` = lista JSON de `{kind, id, reason}`:
-     - `not_bookable`: un artículo **nuevo** no está publicado, o es una unidad en mantenimiento, dañada o extraviada;
+     - `not_bookable`: un artículo **nuevo** no está publicado, es una unidad en mantenimiento, dañada o extraviada, o es un kit nuevo con una pieza así;
      - `occupied` o `insufficient`: `reservation_private.shortages(lista, starts_at, ends_at, p_exclude => id)` encontró un choque, para **toda** la lista;
-     - `schedule`: `public.is_schedule_allowed` no deja ese equipo en la franja.
+     - `schedule`: `public.is_schedule_allowed` no deja ese equipo en la franja. Se revisa para **toda** la lista. Los feriados no se revisan, porque las fechas de la reserva no cambian (DE-24).
 - Aplica las diferencias sin borrar todo: las filas que siguen se quedan (en `stock_item` solo cambia `quantity`), las quitadas se borran y las nuevas se insertan con las fechas de la reserva y con `item_name` y `unit_label` calculados igual que `create_request` (lógica copiada de C, anotada en la deuda técnica).
 
 El frontend la llama con `cambiarArticulos(id, items)` en `features/catalogo/solicitudesApi.ts`, que devuelve un `ErrorEdicion` tipado con el código y el `detail`, o `red` para cualquier otro fallo.

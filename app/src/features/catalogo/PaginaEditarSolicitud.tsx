@@ -133,7 +133,7 @@ function Editor({ solicitud: s, topes }: Datos) {
     setError(null)
     try {
       await cambiarArticulos(s.id, aPayload(lista))
-      void navegar(volver, { state: { aviso: t('catalogo:admin.editar.actualizado') } })
+      void navegar(volver, { state: { avisoClave: 'catalogo:admin.editar.actualizado' } })
     } catch (e) {
       const err = errorDeEdicion(e)
       setProblemas(err.detalle)
@@ -148,6 +148,8 @@ function Editor({ solicitud: s, topes }: Datos) {
     <>
       {encabezado}
 
+      {/* Mientras guarda, nada de la lista ni de "Agregar artículo" se puede tocar (lo que salió ya no cambia). */}
+      <fieldset className={estilos.bloqueo} disabled={guardando}>
       <section className={estilos.seccion} aria-labelledby="titulo-articulos">
         <h2 id="titulo-articulos" className={estilos.rotulo}>
           {t('catalogo:admin.editar.articulos', { count: lista.length })}
@@ -211,6 +213,7 @@ function Editor({ solicitud: s, topes }: Datos) {
           actualizar([...lista, a])
         }}
       />
+      </fieldset>
 
       {/* Junto a los botones: en el celular, "Guardar cambios" queda al fondo de la página. */}
       {error && (

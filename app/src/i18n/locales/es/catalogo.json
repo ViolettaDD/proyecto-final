@@ -207,7 +207,7 @@
       "buscar": "Buscar equipo, kit o espacio",
       "buscarPlaceholder": "Nombre del equipo, kit o espacio...",
       "buscarBoton": "Buscar",
-      "ayudaBuscar": "Solo se muestra lo que hay para la fecha de esta solicitud.",
+      "ayudaBuscar": "Se muestra si cada uno está libre en la fecha de esta solicitud.",
       "sinResultados": "No encontramos nada con ese nombre para esta fecha.",
       "errorBusqueda": "No pudimos buscar. Revisa tu conexión e inténtalo otra vez.",
       "libres_one": "{{count}} libre",

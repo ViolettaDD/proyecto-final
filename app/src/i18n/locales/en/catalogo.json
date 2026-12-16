@@ -207,7 +207,7 @@
       "buscar": "Search equipment, kit or space",
       "buscarPlaceholder": "Name of the equipment, kit or space...",
       "buscarBoton": "Search",
-      "ayudaBuscar": "Only what's available for this request's date is shown.",
+      "ayudaBuscar": "Shows whether each one is available on this request's date.",
       "sinResultados": "We couldn't find anything with that name for this date.",
       "errorBusqueda": "We couldn't search. Check your connection and try again.",
       "libres_one": "{{count}} free",

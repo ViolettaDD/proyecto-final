@@ -50,20 +50,21 @@ begin
       case when i ->> 'kind' = 'stock_item' then (i ->> 'id')::bigint end as stock_item_id,
       case when i ->> 'kind' = 'kit' then (i ->> 'id')::bigint end as kit_id
     from jsonb_array_elements(p_items) i
-  ), nuevos as (   -- lo que la reserva todavía no tenía
-    select l.* from lista l
-    where not exists (
+  ), marcada as materialized (   -- nuevo = lo que la reserva todavía no tenía
+    select l.*, not exists (
       select 1 from public.reservation_items ri
       where ri.reservation_id = v.id
         and ri.asset_id is not distinct from l.asset_id
         and ri.stock_item_id is not distinct from l.stock_item_id
-        and ri.kit_id is not distinct from l.kit_id)
+        and ri.kit_id is not distinct from l.kit_id) as nuevo
+    from lista l
+  ), nuevos as (
+    select * from marcada m where m.nuevo
   ), faltan as materialized (   -- choques con lo que ya ocupa la franja, sin contar esta reserva (RN-10)
     select s.* from reservation_private.shortages(
       (select jsonb_agg(jsonb_build_object('asset_id', l.asset_id, 'stock_item_id', l.stock_item_id,
          'kit_id', l.kit_id, 'quantity', l.quantity)) from lista l),
       v.starts_at, v.ends_at, p_exclude => v.id) s
-    where s.reason <> 'not_bookable'   -- lo fuera de servicio se revisa abajo, solo para lo nuevo
   ), problemas as (
     -- 1. nuevo y no se puede pedir: sin publicar, o unidad en mantenimiento, dañada o extraviada (RN-24, RN-25)
     select n.kind, n.id, 'not_bookable' as reason from nuevos n
@@ -74,15 +75,19 @@ begin
        or (n.kind = 'kit' and not exists (select 1 from public.kits k
              where k.id = n.id and k.published_on_web))
     union all
-    -- 2. ocupado o sin cantidad suficiente en la franja (igual que check_cart, de C)
-    select l.kind, l.id, f.reason from lista l
+    -- 2. ocupado o sin cantidad suficiente en la franja (igual que check_cart, de C). Una pieza fuera de servicio
+    --    (not_bookable) solo cuenta en lo NUEVO: un kit nuevo con una pieza en mantenimiento no entra (RN-24, RN-25),
+    --    pero lo que la reserva ya tenía no impide editarla.
+    select l.kind, l.id, f.reason from marcada l
     cross join lateral reservation_private.expand_item(l.asset_id, l.stock_item_id, l.kit_id, l.quantity) e
     join faltan f on (f.asset_id is not null and f.asset_id = e.asset_id)
       or (f.kit_id is not null and f.kit_id = e.kit_id)
       or (f.stock_item_id is not null and f.stock_item_id = e.stock_item_id)
       or (f.asset_id is null and f.kit_id is null and f.stock_item_id is null and f.product_id = e.product_id)
+    where f.reason <> 'not_bookable' or l.nuevo
     union all
-    -- 3. horario del equipo en la franja (RN-13 a RN-16); un kit o un espacio sigue el horario laboral
+    -- 3. horario del equipo en la franja (RN-13 a RN-16), para TODA la lista; un kit o un espacio sigue el horario
+    --    laboral. Los feriados (touches_holiday) no se revisan: las fechas de la reserva no cambian (DE-24).
     select l.kind, l.id, 'schedule' from lista l
     where not public.is_schedule_allowed(
       coalesce((select a.product_id from public.assets a where a.id = l.asset_id),
@@ -108,7 +113,7 @@ begin
 
   -- Lo que sigue se queda; en un equipo sin número solo cambia la cantidad.
   update public.reservation_items ri
-  set quantity = (i ->> 'quantity')::integer
+  set quantity = coalesce((i ->> 'quantity')::integer, 1)   -- sin quantity vale 1, como en create_request
   from jsonb_array_elements(p_items) i
   where ri.reservation_id = v.id
     and i ->> 'kind' = 'stock_item' and ri.stock_item_id = (i ->> 'id')::bigint
