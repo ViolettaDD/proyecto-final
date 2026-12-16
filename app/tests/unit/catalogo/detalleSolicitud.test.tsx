@@ -11,6 +11,11 @@ vi.mock('../../../src/features/catalogo/solicitudesApi', async (original) => ({
   ...(await original<typeof import('../../../src/features/catalogo/solicitudesApi')>()),
   ...api,
 }))
+const pdf = vi.hoisted(() => ({ descargarComprobante: vi.fn() }))
+vi.mock('../../../src/features/reservas/comprobantePdf', async (original) => ({
+  ...(await original<typeof import('../../../src/features/reservas/comprobantePdf')>()),
+  ...pdf,
+}))
 const { PaginaDetalleSolicitud } = await import('../../../src/features/catalogo/PaginaDetalleSolicitud')
 
 const FUTURO = { starts_at: '2099-01-05T14:00:00Z', ends_at: '2099-01-05T20:00:00Z' }
@@ -167,5 +172,41 @@ describe('Detalle de solicitud del admin (spec 02b CA-5, CA-6)', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Ver #R-10439' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Solicitud #R-10407' })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('Aprobada: el admin descarga el comprobante con los datos del estudiante', async () => {
+    pdf.descargarComprobante.mockReset().mockResolvedValue(undefined)
+    montar(
+      solicitud(1, {
+        ...FUTURO,
+        status: 'approved',
+        approved_at: '2099-01-01T15:00:00Z',
+        items: [{ id: 9, kind: 'asset', name: 'Sony FX6', unit_label: '2', quantity: 1, image_url: null }],
+        items_count: 1,
+      }),
+    )
+    await userEvent.click(await screen.findByRole('button', { name: 'Comprobante electrónico' }))
+    expect(pdf.descargarComprobante).toHaveBeenCalledTimes(1)
+    const d = pdf.descargarComprobante.mock.calls[0]![0]
+    expect(d.archivo).toBe('reserva-cocoa-R-10401.pdf')
+    expect(d.datos).toEqual(
+      expect.arrayContaining([
+        ['Estudiante', 'Estudiante 1'],
+        ['Correo institucional', 'e1@estud.usfq.edu.ec'],
+        ['Estado', 'Aprobada'],
+      ]),
+    )
+    expect(d.articulos).toEqual(['Sony FX6 · Unidad: 2'])
+  })
+
+  it('si el PDF falla, avisa; En espera no tiene comprobante', async () => {
+    pdf.descargarComprobante.mockReset().mockRejectedValue(new Error('x'))
+    const { unmount } = montar(solicitud(1, { ...FUTURO, status: 'approved', approved_at: '2099-01-01T15:00:00Z' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Comprobante electrónico' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos generar el PDF')
+    unmount()
+    montar(solicitud(1, FUTURO))
+    await screen.findByRole('button', { name: 'Aprobar' })
+    expect(screen.queryByRole('button', { name: 'Comprobante electrónico' })).not.toBeInTheDocument()
   })
 })

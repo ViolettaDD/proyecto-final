@@ -23,6 +23,7 @@ function sol(id: number, status: EstadoReserva, extra: Partial<SolicitudAdmin> =
     ends_at: '2026-12-03T20:00:00Z',
     created_at: '2026-12-01T10:00:00Z',
     status_changed_at: '2026-12-01T10:00:00Z',
+    approved_at: null,
     returned_at: null,
     student_note: null,
     cancelled_by: null,

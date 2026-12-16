@@ -23,6 +23,7 @@ export interface SolicitudAdmin {
   ends_at: string
   created_at: string
   status_changed_at: string
+  approved_at: string | null
   returned_at: string | null
   student_note: string | null
   cancelled_by: 'student' | 'admin' | null

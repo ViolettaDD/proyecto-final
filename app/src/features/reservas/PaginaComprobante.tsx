@@ -7,12 +7,12 @@ import { useSession } from '../../app/AuthProvider'
 import { Boton } from '../../components/Boton'
 import { Cargando, ErrorPantalla } from '../../components/EstadosPantalla'
 import { EtiquetaEstado } from '../../components/EtiquetaEstado'
-import { formatearCodigoReserva, formatearFechaCompleta, formatearHora } from '../../lib/fechas'
 import { idiomaDe } from '../catalogo/formato'
 import { RUTA_LOGO, descargarComprobante } from './comprobantePdf'
+import { armarComprobante } from './comprobanteDatos'
 import { NoExisteReserva } from './NoExisteReserva'
 import { tieneComprobante } from './reglas'
-import { contarArticulos, type SolicitudConArticulos } from './tipos'
+import type { SolicitudConArticulos } from './tipos'
 import { useReserva } from './useReserva'
 import estilos from './Reservas.module.css'
 
@@ -33,33 +33,16 @@ function Contenido({ reserva }: { reserva: SolicitudConArticulos }) {
   const { perfil, usuario } = useSession()
   const [estado, setEstado] = useState<'listo' | 'generando' | 'error'>('listo')
   const [conLogo, setConLogo] = useState(true)
-  const codigo = formatearCodigoReserva(reserva.code)
-  const momento = (iso: string | null) =>
-    iso ? `${formatearFechaCompleta(new Date(iso), idioma)}, ${formatearHora(new Date(iso))}` : ''
-  const datos: [string, string][] = [
-    [t('enviada.codigo'), codigo],
-    [t('estado'), t(`common:estados.reserva.${reserva.status}`)],
-    [t('estudiante'), perfil?.nombre ?? ''],
-    [t('correo'), perfil?.correo ?? usuario?.email ?? ''],
-    [t('comprobante.aprobada'), momento(reserva.approved_at)],
-    [t('retiro'), momento(reserva.starts_at)],
-    [t('devolucion'), momento(reserva.ends_at)],
-  ]
-  const tituloArticulos = t('detalle.articulos', { total: contarArticulos(reserva.articulos) })
-  const articulos = reserva.articulos.map(
-    (a) => `${a.name} · ${a.unit_label ? t('unidad', { numero: a.unit_label }) : t('cantidad', { cantidad: a.quantity })}`,
-  )
+  const comprobante = armarComprobante(t, idioma, reserva, {
+    nombre: perfil?.nombre ?? '',
+    correo: perfil?.correo ?? usuario?.email ?? '',
+  })
+  const { datos, tituloArticulos, articulos } = comprobante
 
   const descargar = async () => {
     setEstado('generando')
     try {
-      await descargarComprobante({
-        archivo: `reserva-cocoa-R-${reserva.code}.pdf`,
-        titulo: t('common:app.nombre'),
-        subtitulo: t('comprobante.titulo'),
-        datos, tituloArticulos, articulos,
-        pie: t('comprobante.pie'),
-      })
+      await descargarComprobante(comprobante)
       setEstado('listo')
     } catch {
       setEstado('error')
