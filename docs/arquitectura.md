@@ -147,7 +147,7 @@ Pantallas admin de la 2.ª tarea (en `features/catalogo/`): **Solicitudes** y **
 ### Carril C. Reservas
 Spec: [docs/specs/03-reservas/spec.md](specs/03-reservas/spec.md). Migraciones `20261202090000`–`20261202090300` (`*_reservas_*`), **sin aplicar** en la base alojada.
 
-Tablas: `reservations`, `reservation_items`, `reservation_admin_notes` (nota interna, solo admin), `reservation_events` (con `kind`: `status` o `items_changed`; el estudiante lee los de sus reservas, sin `changed_by`), `carts`, `reservation_settings` (`preparation_minutes`, `cancel_min_minutes`, `pickup_tolerance_minutes`). El cliente no escribe en ellas, salvo `carts` y, el admin, `reservation_settings`.
+Tablas: `reservations`, `reservation_items`, `reservation_admin_notes` (nota interna, solo admin), `reservation_events` (con `kind`: `status` o `items_changed`; el estudiante lee los de sus reservas, sin `changed_by`; por eso nadie puede hacer `select('*')` sobre ella desde la API: hay que nombrar las columnas), `carts`, `reservation_settings` (`preparation_minutes`, `cancel_min_minutes`, `pickup_tolerance_minutes`). El cliente no escribe en ellas, salvo `carts` y, el admin, `reservation_settings`.
 
 | Nombre | Argumentos | Retorno | Quién la usa |
 |---|---|---|---|

@@ -163,6 +163,7 @@ describe('avisos (CA-10)', () => {
     api.cargarCambiosDeArticulos.mockResolvedValue(new Map([[5, enDias(-0.5)]]))
     abrir('/avisos')
     const filas = await screen.findAllByRole('link')
+    expect(api.cargarCambiosDeArticulos).toHaveBeenCalledWith([5, 6])
     expect(filas[0]).toHaveTextContent('#R-10458')
     expect(filas[0]).toHaveTextContent('Cambiaron los artículos de tu reserva')
     expect(filas[1]).toHaveTextContent('#R-10459')

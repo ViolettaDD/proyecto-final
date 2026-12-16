@@ -16,13 +16,12 @@ export function PaginaAvisos() {
   const { t, i18n } = useTranslation('reservas')
   const navegar = useNavigate()
   const usuarioId = useSession().usuario?.id ?? ''
-  const carga = useCarga(`avisos-${usuarioId}`, () =>
-    Promise.all([
-      cargarMisReservas(usuarioId),
-      // Si los cambios de artículos no se pueden leer, la campana sigue con los cambios de estado.
-      cargarCambiosDeArticulos().catch(() => new Map<number, string>()),
-    ]),
-  )
+  const carga = useCarga(`avisos-${usuarioId}`, async () => {
+    const reservas = await cargarMisReservas(usuarioId)
+    // Si los cambios de artículos no se pueden leer, la campana sigue con los cambios de estado.
+    const cambios = await cargarCambiosDeArticulos(reservas.map((r) => r.id)).catch(() => new Map<number, string>())
+    return [reservas, cambios] as const
+  })
   // CA-10: el último cambio de cada reserva, de estado o de artículos (este solo si es posterior).
   const avisos =
     carga.estado === 'listo'
