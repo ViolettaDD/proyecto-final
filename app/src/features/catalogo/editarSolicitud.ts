@@ -79,6 +79,10 @@ export function errorDeEdicion(error: unknown): ErrorEdicion {
   return new ErrorEdicion(codigo as CodigoEdicion, detalle)
 }
 
+/** DE-24: solo se editan las reservas En espera y las Aprobadas. */
+export const ESTADOS_EDITABLES = ['pending', 'approved'] as const
+export const esEditable = (estado: string) => (ESTADOS_EDITABLES as readonly string[]).includes(estado)
+
 export const claveDe = (a: Pick<ArticuloPayload, 'kind' | 'id'>) => `${a.kind}:${a.id}`
 
 /** Los artículos de la solicitud, en el formato que se edita. Si un lote viene repetido, se suma. */

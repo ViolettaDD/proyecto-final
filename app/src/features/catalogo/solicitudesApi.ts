@@ -75,6 +75,17 @@ export async function buscarParaAgregar(
   return (data ?? []) as FilaDisponible[]
 }
 
+/** Spec 02c: equipo y tamaño de cada lote sin número (stock_items, lectura pública), para el tope del contador. */
+export async function leerLotes(
+  ids: readonly number[],
+  bd: SupabaseClient = clientePorDefecto,
+): Promise<{ id: number; product_id: number; quantity: number }[]> {
+  if (ids.length === 0) return []
+  const { data, error } = await bd.from('stock_items').select('id, product_id, quantity').in('id', [...ids])
+  if (error) throw error
+  return (data ?? []) as { id: number; product_id: number; quantity: number }[]
+}
+
 /** La nota interna (P-12) solo se guarda junto con un cambio de estado: C no ofrece guardarla sola. */
 export async function cambiarEstado(
   id: number,

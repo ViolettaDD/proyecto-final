@@ -194,6 +194,49 @@
     "errores": {
       "conflict": "No se puede aprobar: choca con {{codigo}}, que ya está aprobada.",
       "conflictSinCodigo": "No se puede aprobar: una unidad no está disponible (mantenimiento o fuera de servicio)."
+    },
+    "editar": {
+      "boton": "Editar artículos",
+      "titulo": "Editar artículos de {{codigo}}",
+      "volver": "Volver a la solicitud",
+      "articulos_one": "Artículos ({{count}})",
+      "articulos_other": "Artículos ({{count}})",
+      "quitar": "Quitar",
+      "quitarNombre": "Quitar {{nombre}}",
+      "agregar": "Agregar artículo",
+      "buscar": "Buscar equipo, kit o espacio",
+      "buscarPlaceholder": "Nombre del equipo, kit o espacio...",
+      "buscarBoton": "Buscar",
+      "ayudaBuscar": "Solo se muestra lo que hay para la fecha de esta solicitud.",
+      "sinResultados": "No encontramos nada con ese nombre para esta fecha.",
+      "errorBusqueda": "No pudimos buscar. Revisa tu conexión e inténtalo otra vez.",
+      "libres_one": "{{count}} libre",
+      "libres_other": "{{count}} libres",
+      "noLibre": "No está libre en esta fecha",
+      "yaEsta": "Ya está en la solicitud",
+      "agregarEste": "Agregar a la solicitud",
+      "guardar": "Guardar cambios",
+      "guardando": "Guardando...",
+      "descartar": "Descartar",
+      "sinCambios": "Todavía no hay cambios.",
+      "minimoUno": "Tiene que quedar al menos un artículo. Para quitarlo todo, rechaza o cancela la solicitud.",
+      "actualizado": "Artículos actualizados",
+      "noEditable": "Esta solicitud ya no se puede editar: solo se editan las que están En espera o Aprobadas.",
+      "errores": {
+        "not_allowed": "No pudimos guardar los cambios. Revisa que entraste con una cuenta de administrador.",
+        "not_found": "Esta solicitud ya no existe.",
+        "not_editable": "Esta solicitud ya no se puede editar: solo se editan las que están En espera o Aprobadas.",
+        "invalid_items": "Hay un artículo que no se puede guardar. Recarga la página e inténtalo otra vez.",
+        "empty_items": "Tiene que quedar al menos un artículo. Para quitarlo todo, rechaza o cancela la solicitud.",
+        "unavailable": "Algunos artículos no están libres en esta franja. Están marcados en la lista.",
+        "red": "No pudimos guardar los cambios. Revisa tu conexión e inténtalo otra vez."
+      },
+      "motivos": {
+        "not_bookable": "No se puede reservar (fuera de servicio o sin publicar)",
+        "occupied": "No está libre en esta franja",
+        "insufficient": "No hay suficientes en esta franja",
+        "schedule": "No se puede pedir en este horario"
+      }
     }
   }
 }

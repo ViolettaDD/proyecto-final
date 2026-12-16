@@ -2,7 +2,7 @@
 // Detalle de una solicitud para el admin: datos, artículos, conflicto, nota interna y botones según el estado.
 // Los cambios los valida change_request_status (C); aquí solo se ofrecen las transiciones posibles.
 import { useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Boton } from '../../components/Boton'
 import { Cargando, ErrorPantalla, Vacio } from '../../components/EstadosPantalla'
@@ -15,6 +15,7 @@ import {
   formatearHora,
 } from '../../lib/fechas'
 import { Aviso } from './Aviso'
+import { esEditable } from './editarSolicitud'
 import { formatearFranja, idiomaDe } from './formato'
 import { IconoArticulo, type TipoIcono } from './Iconos'
 import {
@@ -45,7 +46,9 @@ export function PaginaDetalleSolicitud() {
 function DetallePorId({ id }: { id: number }) {
   const { t } = useTranslation('catalogo')
   const carga = useCarga(`solicitud-${id}`, () => leerSolicitud(id))
-  const [aviso, setAviso] = useState<string | null>(null)
+  // Al volver de Editar artículos (spec 02c) llega el aviso "Artículos actualizados".
+  const avisoAlLlegar = (useLocation().state as { aviso?: unknown } | null)?.aviso
+  const [aviso, setAviso] = useState<string | null>(typeof avisoAlLlegar === 'string' ? avisoAlLlegar : null)
   const [error, setError] = useState<string | null>(null)
 
   return (
@@ -163,6 +166,12 @@ function Detalle({ solicitud: s, onHecho, onError }: DetalleProps) {
             <FilaArticulo key={a.id} articulo={a} />
           ))}
         </ul>
+        {/* Spec 02c (RN-21, DE-24): solo En espera o Aprobada. */}
+        {esEditable(s.status) && (
+          <Link className={estilos.enlaceEditar} to={`/admin/solicitudes/${s.id}/editar`}>
+            {t('catalogo:admin.editar.boton')}
+          </Link>
+        )}
       </section>
 
       {s.student_note && (

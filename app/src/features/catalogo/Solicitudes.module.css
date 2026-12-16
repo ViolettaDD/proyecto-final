@@ -220,3 +220,127 @@
   font-weight: 700;
   text-decoration: none;
 }
+
+/* Spec 02c: editar los artículos de una solicitud. */
+.articuloEditable {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-l);
+  background: var(--color-blanco);
+  min-width: 0;
+}
+
+.articuloEditable .articulo > :nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.problema {
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio-m);
+  background: var(--msg-error-fondo);
+  color: var(--msg-error);
+  font: var(--texto-pequeno);
+}
+
+.conIcono {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.buscador {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.campoBuscar {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-4);
+  border-radius: var(--radio-pill);
+  background: var(--color-gris-claro);
+  color: var(--color-texto);
+}
+
+.campoBuscar:focus-within {
+  box-shadow: var(--anillo-foco);
+}
+
+.entradaBuscar {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tactil-min);
+  border: 0;
+  background: transparent;
+  font: var(--texto-cuerpo);
+}
+
+.entradaBuscar:focus-visible {
+  box-shadow: none;
+}
+
+.entradaBuscar::placeholder {
+  color: var(--color-texto);
+}
+
+.resultados {
+  display: grid;
+  gap: var(--esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resultado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+  width: 100%;
+  min-height: var(--tactil-min);
+  padding: var(--esp-2) var(--esp-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-m);
+  background: var(--color-blanco);
+  color: var(--color-texto);
+  font: var(--texto-cuerpo);
+  text-align: left;
+  cursor: pointer;
+}
+
+.resultado[aria-pressed='true'] {
+  border: 2px solid var(--color-rojo);
+}
+
+.resultado:disabled {
+  background: var(--color-gris-claro);
+  cursor: not-allowed;
+}
+
+.enlaceEditar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tactil-min);
+  padding: 0 var(--esp-5);
+  border: 2px solid var(--color-rojo);
+  border-radius: var(--radio-m);
+  background: var(--color-blanco);
+  color: var(--color-rojo);
+  font: var(--texto-cuerpo);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.enlaceEditar:hover {
+  background: var(--color-rojo-suave);
+}
