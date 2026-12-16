@@ -92,3 +92,7 @@ Plan: [docs/superpowers/plans/2026-12-02-solicitudes-hoy.md](../../superpowers/p
 ### T19. Rediseño de Hoy con acciones en cada reserva (spec 02b CA-4 y CA-8)
 - **Criterios:** spec 02b CA-4 y CA-8
 - [x] Hecha. `PaginaHoy` con contadores y paneles; `FilaHoy` registra retiro y devolución (confirma si bloquea). Pruebas en `hoy.test.tsx`, `solicitudes.test.ts` y `solicitudesApi.test.ts`.
+
+### T20. Rediseño de Solicitudes: lista y detalle lado a lado (spec 02b CA-5b y CA-9)
+- **Criterios:** spec 02b CA-5b y CA-9
+- [ ] Pendiente

@@ -42,6 +42,8 @@ Que el administrador, desde el celular o la compu de la bodega, vea de un vistaz
   - Aprobada: **Registrar retiro** (principal) y **Cancelar reserva** (peligro, confirma).
   - En curso o Atrasada: **Registrar devolución** (principal; si está atrasada, confirma con el aviso de bloqueo).
   - Estados finales: sin botones.
+- **CA-5b (detalle, rediseño).** Arriba, el código y las etiquetas de estado (con su punto, sin cambios); debajo, la frase del admin en gris. El conflicto va en una caja morada (`--estado-conflicto-*`) con su ícono y "Ver #R-…" a la derecha. Luego tres columnas (una debajo de otra en el celular): **Estudiante** (nombre y correo), **Fecha de uso** (día y horas) y **Retiro y devolución** ("Retira 10:00" / "Devuelve 12:00"; si son días distintos, con la fecha). Los artículos llevan su foto o el ícono de su tipo en un cuadro gris. La nota del estudiante va en una caja gris con el ícono `info`. Los botones llevan ícono (Aprobar `check`, Rechazar y Cancelar `close`, retiro `output`, devolución `input`); en la compu van a la derecha, con el principal al final. "Editar artículos" (spec 02c) sigue junto a los artículos.
+- **CA-9 (lista y detalle lado a lado).** En la compu (≥ 1024 px), Solicitudes muestra la lista a la izquierda y el detalle a la derecha, en la misma pantalla y con la misma dirección (`/admin/solicitudes/:id`). La tarjeta elegida queda marcada (`aria-current`) y lleva `›`. Sin una elegida, se abre la primera de la pestaña. Si la dirección trae una solicitud, se abre su pestaña. Tocar otra tarjeta cambia el detalle sin perder la pestaña. Tras una acción en el detalle se recargan la lista y el detalle. En la compu las tarjetas no llevan Aprobar rápido (está en el detalle). En el celular sigue lista → detalle en otra pantalla.
 - **CA-6 (errores).** Los errores de `change_request_status` se traducen con las claves de C (`reservas:errores.<codigo>`). Ante `invalid_transition` (otro admin ya la cambió), se recarga el detalle. Un id inexistente muestra "No encontramos esta solicitud".
 - **CA-7 (estados de pantalla).** Cargando, vacío y error con Reintentar, con `EstadosPantalla`. Sin scroll horizontal a 360 px. Botones de 48 px y foco visible.
 
@@ -61,5 +63,5 @@ Solo lectura de las vistas y una llamada RPC, todo con la sesión del admin (RLS
 - Sin atajo de Aprobar en tarjetas con conflicto, para que se vea la advertencia antes (P-32).
 
 ## 8. Fuera de alcance
-- Editar una solicitud o un carrito (RN-21), registrar daño (RN-23), guardar la nota interna sola, vista lado a lado en la compu, actualización en vivo (se recarga al volver a la pantalla y tras cada acción), correos (carril A).
+- Editar una solicitud o un carrito (RN-21), registrar daño (RN-23), guardar la nota interna sola, actualización en vivo (se recarga al volver a la pantalla y tras cada acción), correos (carril A).
 - Cambios en `features/acceso` o `features/reservas`: no se tocan.
