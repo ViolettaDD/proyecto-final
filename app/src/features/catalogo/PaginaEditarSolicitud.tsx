@@ -149,7 +149,7 @@ function Editor({ solicitud: s, topes }: Datos) {
       {encabezado}
 
       {/* Mientras guarda, nada de la lista ni de "Agregar artículo" se puede tocar (lo que salió ya no cambia). */}
-      <fieldset className={estilos.bloqueo} disabled={guardando}>
+      <fieldset className={estilos.bloqueo} disabled={guardando} aria-labelledby="titulo-articulos">
       <section className={estilos.seccion} aria-labelledby="titulo-articulos">
         <h2 id="titulo-articulos" className={estilos.rotulo}>
           {t('catalogo:admin.editar.articulos', { count: lista.length })}

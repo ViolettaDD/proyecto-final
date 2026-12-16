@@ -206,6 +206,12 @@ describe('admin_update_reservation_items (spec 02c)', () => {
     expect(e.detail).toEqual(expect.arrayContaining([{ kind: 'kit', id: 3, reason: 'not_bookable' }]))
   })
 
+  it('lo que la reserva ya tenía y pasó a mantenimiento no impide editar el resto', async () => {
+    const id = await reserva('approved', [{ asset: 14 }])
+    await editar(ADMIN, id, [{ kind: 'asset', id: 14 }, { kind: 'asset', id: 12 }])
+    expect((await articulosDe(id)).map((f) => f.asset_id)).toEqual([12, 14])
+  })
+
   it('fuera del horario laboral → schedule', async () => {
     const [r] = (
       await db.query<Fila>(

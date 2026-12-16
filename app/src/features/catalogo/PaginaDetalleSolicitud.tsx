@@ -37,6 +37,8 @@ const MAX_NOTA = 280 // P-12, igual que la nota del estudiante
 /** Códigos tras los que lo que se ve ya no es cierto: se vuelve a cargar. */
 const RECARGAR_TRAS = ['invalid_transition', 'not_found', 'expired']
 
+const AVISO_ACTUALIZADO = 'catalogo:admin.editar.actualizado'
+
 export function PaginaDetalleSolicitud() {
   // key: al ir de una solicitud a otra (enlace de Conflicto) no se arrastran el aviso ni el error.
   const id = useParams().id ?? ''
@@ -51,7 +53,8 @@ function DetallePorId({ id }: { id: number }) {
   const ubicacion = useLocation()
   const navegar = useNavigate()
   const claveAlLlegar = (ubicacion.state as { avisoClave?: unknown } | null)?.avisoClave
-  const [avisoClave, setAvisoClave] = useState<string | null>(typeof claveAlLlegar === 'string' ? claveAlLlegar : null)
+  // Solo se acepta el aviso conocido: el state del historial no decide qué texto se muestra.
+  const [avisoClave, setAvisoClave] = useState<string | null>(claveAlLlegar === AVISO_ACTUALIZADO ? AVISO_ACTUALIZADO : null)
   useEffect(() => {
     if (claveAlLlegar !== undefined) void navegar(ubicacion.pathname, { replace: true, state: null })
   }, [claveAlLlegar, navegar, ubicacion.pathname])
