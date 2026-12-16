@@ -55,7 +55,7 @@
   },
   "enviada": {
     "titulo": "Tu reserva está en espera de aprobación",
-    "texto": "Hemos recibido tu solicitud. Te notificaremos a través de tu correo institucional cuando sea aprobada o rechazada.",
+    "texto": "Hemos recibido tu solicitud. Cuando sea aprobada o rechazada lo verás en Mis reservas y en Notificaciones.",
     "codigo": "Código de reserva",
     "articulos": "Artículos",
     "verReservas": "Ver mis reservas",
