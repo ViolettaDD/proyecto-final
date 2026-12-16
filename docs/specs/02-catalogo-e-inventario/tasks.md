@@ -104,3 +104,7 @@ Plan: [docs/superpowers/plans/2026-12-02-solicitudes-hoy.md](../../superpowers/p
 ### T22. Rediseño de Kits y espacios: lista y detalle lado a lado (spec 02e CA-9)
 - **Criterios:** spec 02e CA-9
 - [x] Hecha. `SeccionKits` con tabla y detalle (`TarjetaKit` como sección); alta en `components/Dialogo` lateral desde la cabecera; confirmaciones en diálogo; ícono `edit` nuevo. Pruebas en `kitsPantalla.test.tsx`.
+
+### T23. Comprobante de solicitudes aprobadas para el admin (spec 02b CA-5c)
+- **Criterios:** spec 02b CA-5c
+- [x] Hecha. `BotonComprobante` en el detalle de Solicitudes; `approved_at` se lee de `v_admin_requests` (sin migración). Pruebas en `detalleSolicitud.test.tsx`.
