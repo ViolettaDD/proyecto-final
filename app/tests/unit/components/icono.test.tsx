@@ -44,4 +44,7 @@ describe('Icono', () => {
     const { container } = render(<Icono nombre="home" className="x" />)
     expect(svgDe(container)).toHaveClass('x')
   })
+  it('tiene los íconos de Hoy', () => {
+    for (const n of ['input', 'output', 'warning']) expect(TRAZOS).toHaveProperty(n)
+  })
 })

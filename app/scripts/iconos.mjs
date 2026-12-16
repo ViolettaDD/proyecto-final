@@ -26,12 +26,14 @@ const NOMBRES = [
   'home_repair_service',
   'hourglass_empty',
   'info',
+  'input',
   'inventory_2',
   'lightbulb',
   'list',
   'meeting_room',
   'mic',
   'notifications',
+  'output',
   'person',
   'photo_camera',
   'search',
@@ -39,6 +41,7 @@ const NOMBRES = [
   'stacks',
   'today',
   'videocam',
+  'warning',
 ]
 
 /** Los que tienen versión rellena (ítem activo del menú). */
