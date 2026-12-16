@@ -4,7 +4,7 @@
   gap: var(--esp-5);
   max-width: 420px;
   margin: 0 auto;
-  padding: var(--esp-5) 0;
+  padding: var(--esp-7) 0;
 }
 
 .marca {
@@ -16,7 +16,9 @@
 .formulario {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-4);
+  gap: var(--esp-5);
+  padding-block: var(--esp-5);
+  border-block: 1px solid var(--color-borde);
 }
 
 .info {

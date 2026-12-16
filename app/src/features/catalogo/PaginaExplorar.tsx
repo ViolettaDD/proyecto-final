@@ -13,7 +13,7 @@ import { estadoEquipo, normalizar, tipoIconoDeCategoria, type EstadoVisible } fr
 import { conFranja, leerFranja, type Franja } from './fechaUrl'
 import { detalleKit, formatearFranja, idiomaDe } from './formato'
 import { fotosDe } from './fotos'
-import { IconoBuscar, IconoCalendario } from './Iconos'
+import { IconoArticulo, IconoBuscar, IconoCalendario, type TipoIcono } from './Iconos'
 import { validarFranja } from './horario'
 import { SelectorFecha } from './SelectorFecha'
 import { TarjetaArticulo } from './TarjetaArticulo'
@@ -136,9 +136,15 @@ function Catalogo({ franja, params, cambiarParams }: CatalogoProps) {
   const visibles = vista === 'productos' ? equipos.length : kits.length
 
   const categoriasConEquipos = catalogo.categorias.filter((c) => catalogo.equipos.some((e) => e.category_id === c.id))
-  const chips =
+  const chips: { valor: string | null; texto: string; foto?: string | null; icono?: TipoIcono }[] =
     vista === 'productos'
-      ? [{ valor: null, texto: t('explorar.todo') }, ...categoriasConEquipos.map((c) => ({ valor: String(c.id), texto: c.name }))]
+      ? [{ valor: null, texto: t('explorar.todo') }, ...categoriasConEquipos.map((c) => ({
+          valor: String(c.id),
+          texto: c.name,
+          foto: catalogo.equipos.filter((equipo) => equipo.category_id === c.id)
+            .flatMap((equipo) => fotosDe(equipo.images, equipo.image_url).slice(0, 1))[0],
+          icono: tipoIconoDeCategoria(c.name),
+        }))]
       : [
           { valor: null, texto: t('explorar.todo') },
           { valor: 'kit' as TipoKit, texto: t('explorar.soloKits') },
@@ -190,6 +196,12 @@ function Catalogo({ franja, params, cambiarParams }: CatalogoProps) {
             aria-pressed={(chipActivo ?? null) === chip.valor}
             onClick={() => cambiarParams({ [claveChip]: chip.valor })}
           >
+            {chip.icono && (
+              <span className={estilos.miniaturaChip}>
+                <IconoArticulo tipo={chip.icono} tamano={20} />
+                {chip.foto && <img src={chip.foto} alt="" loading="lazy" onError={(e) => { e.currentTarget.hidden = true }} />}
+              </span>
+            )}
             {chip.texto}
           </button>
         ))}

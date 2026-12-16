@@ -1,6 +1,7 @@
 # Spec 03 — Reservas
 
 > Estado: **En revisión**. El código se escribió antes de la aprobación, por encargo de la dueña del carril el 2 dic 2026. Falta que otra integrante apruebe esta spec en el PR. La actualización del 15 dic (cancelación con una sola confirmación, CA-6b y CA-6c) también espera esa aprobación.
+> La dueña del carril aprobó la dirección visual descrita en §9. Su integración sigue la revisión por carril.
 
 - **Carril / dueña:** C / Ariana Puerta
 - **Rama:** `feature/reservas-ariana` (nombre pedido por la dueña). Incluye `feat/acceso-demo` y `feat/catalogo-inventario`, que todavía no están en `main`.
@@ -76,5 +77,25 @@ Cada uno tiene prueba en `app/tests/unit/reservas/` (`sql.test.ts` corre las mig
 ## 8. Fuera de alcance
 Pantallas Solicitudes y Hoy (B), correos (A), edición de una solicitud ya enviada por el admin (RN-21) y chatbot (P-17).
 
-## 9. Nota de implementación (15 dic)
+## 9. Rediseño del 15 dic
+
+Las capturas y el parche para volver a abrir la vista previa están en [docs/diseno/rediseno-2026-12-15](../../diseno/rediseno-2026-12-15/README.md).
+
+### Cancelación del estudiante
+
 La app cancela con `change_request_status(p_status: 'cancelled')`, que ya valida la sesión, el dueño, el plazo de 60 min y la transición. No hace falta ninguna migración: `cancel_reservation` queda en la base como estaba y la app ya no la llama. Los motivos guardados antes se siguen mostrando en el detalle y en `v_admin_requests`. El modal y el aviso de éxito tienen textos en español e inglés (RN-34).
+
+### Dirección visual y alcance por carril
+
+La propuesta conserva el rojo USFQ, los neutros, la tipografía y los estados de [DESIGN.md §4–§7](../../../DESIGN.md), conforme a [H-E5-06](../../backlog/E5-avisos-y-experiencia.md#h-e5-06-identidad-de-la-usfq-y-del-cocoa). De las referencias del 15 dic toma el encuadre editorial de las fotos, la escala de titulares, la composición asimétrica y la separación entre secciones. Los patrones de navegación y el orden de las acciones siguen el flujo existente.
+
+| Alcance para revisión | Cambio propuesto | Trazabilidad |
+|---|---|---|
+| C · Carrito, historial y detalle | Agrupar artículos y resumen, dar prioridad visual a la acción principal y usar los colores semánticos junto al nombre de cada estado. En el historial, reforzar la diferencia entre activas, finalizadas y canceladas dentro de los grupos existentes. Revisar fechas, acciones y estados vacíos. Aplicar el modal de cancelación al detalle. | RN-05, RN-08, RN-19, RN-35, RN-39 · [H-E3-06](../../backlog/E3-reserva-del-estudiante.md#h-e3-06-cancelar-sin-motivo-obligatorio-y-en-menos-pasos) · DESIGN.md §7–§8 |
+| B · Inicio, Explorar y fichas | Usar fotos reales y accesos directos a Productos, Kits y Espacios en Inicio. Mostrar miniaturas circulares en categorías y mantener el icono cuando falte una foto. Reutilizar una tarjeta con foto de proporción fija y disponibilidad superpuesta. En las fichas, dar prioridad a la galería, el calendario y la acción de reserva. La separación de productos y kits se valida contra el inventario y la clasificación revisada. | RN-12, RN-24–26 · [H-E2-01 a H-E2-05](../../backlog/E2-catalogo-e-inventario.md#h-e2-01-elegir-primero-la-fecha) · DESIGN.md §7 |
+| A · Acceso, perfil y estudiantes | Aplicar la misma jerarquía a campos, botones, errores y estados de cuenta en los flujos existentes. | RN-01–04, RN-37 · [H-E1-01 a H-E1-05](../../backlog/E1-acceso-y-cuentas.md#h-e1-01-entrar-con-el-correo-de-la-usfq) · DESIGN.md §7 |
+| Compartido · Navegación y componentes | Refinar separación, foco, estado activo y transiciones de botones, campos, tarjetas y navegación. Mantener accesibles las mismas rutas en móvil y escritorio. | RN-34, RN-35 · [H-E5-04 a H-E5-06](../../backlog/E5-avisos-y-experiencia.md#h-e5-04-español-e-inglés) · DESIGN.md §6–§7 y §10 |
+
+Para aceptar el rediseño, comprobar Inicio, Explorar, detalle de artículos, carrito y reservas en móvil, tablet, escritorio y con zoom al 200 %. Verificar navegación por teclado, foco visible, áreas táctiles de 48 px, movimiento reducido, fotos ausentes, errores y ambos idiomas. El desplazamiento horizontal de las categorías queda contenido en su fila. Las pruebas de cancelación cubren volver, confirmar sin motivo, mostrar el estado y el aviso de éxito, y respetar el plazo y la propiedad de la reserva.
+
+Las dueñas de A y B revisarán lo que afecte a sus carriles en sus specs. Los componentes compartidos requieren el PR pequeño y el aviso en el grupo definidos en AGENTS.md.

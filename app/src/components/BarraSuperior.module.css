@@ -44,3 +44,11 @@
   outline: none;
   box-shadow: var(--anillo-foco);
 }
+
+@media (max-width: 599px) {
+  .titulo {
+    font: var(--texto-pequeno);
+    white-space: normal;
+    text-wrap: balance;
+  }
+}

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import i18n from '../../../src/i18n'
@@ -16,6 +16,9 @@ vi.mock('../../../src/features/reservas/feriados', async (original) => ({
   ...(await original<typeof import('../../../src/features/reservas/feriados')>()),
   useFeriados: () => feriadosFijos,
 }))
+
+const api = vi.hoisted(() => ({ cargarCatalogo: vi.fn() }))
+vi.mock('../../../src/features/catalogo/api', () => api)
 
 const { PaginaInicio } = await import('../../../src/features/catalogo/PaginaInicio')
 
@@ -41,6 +44,7 @@ describe('Inicio del estudiante (CA-1 a CA-5)', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(fechaEnGuayaquil(2026, 12, 1, 10, 0))
     sesion.usuario = null
+    api.cargarCatalogo.mockReset().mockResolvedValue({ equipos: [], kits: [], categorias: [] })
   })
   afterEach(async () => {
     vi.useRealTimers()
@@ -127,6 +131,37 @@ describe('Inicio del estudiante (CA-1 a CA-5)', () => {
     expect(screen.getByRole('link', { name: 'Equipos' })).toHaveAttribute('href', '/explorar?vista=productos')
     expect(screen.getByRole('link', { name: 'Kits' })).toHaveAttribute('href', '/explorar?vista=kits&tipo=kit')
     expect(screen.getByRole('link', { name: 'Espacios' })).toHaveAttribute('href', '/explorar?vista=kits&tipo=space')
+  })
+
+  it('carga fotos del inventario y conserva el acceso a la categoría si una imagen falla', async () => {
+    api.cargarCatalogo.mockResolvedValue({
+      equipos: [{ name: 'Cámara Sony FX6', category: 'Cámaras', image_url: '/fx6.webp' }],
+      kits: [
+        { kind: 'kit', image_url: '/kit.webp' },
+        { kind: 'space', image_url: '/estudio.webp' },
+      ],
+      categorias: [],
+    })
+    montar()
+    const equipos = screen.getByRole('link', { name: 'Equipos' })
+    const kits = screen.getByRole('link', { name: 'Kits' })
+    const espacios = screen.getByRole('link', { name: 'Espacios' })
+    await waitFor(() => expect(equipos.querySelector('img')).toHaveAttribute('src', '/fx6.webp'))
+    expect(kits.querySelector('img')).toHaveAttribute('src', '/kit.webp')
+    expect(espacios.querySelector('img')).toHaveAttribute('src', '/estudio.webp')
+    const imagenKit = kits.querySelector('img')
+    if (!imagenKit) throw new Error('Falta la foto de kits')
+    fireEvent.error(imagenKit)
+    expect(imagenKit).not.toBeVisible()
+    expect(kits.querySelector('svg')).toBeVisible()
+    expect(kits).toHaveAttribute('href', '/explorar?vista=kits&tipo=kit')
+  })
+
+  it('mantiene los accesos a las categorías cuando el catálogo devuelve un error', async () => {
+    api.cargarCatalogo.mockRejectedValue(new Error('Catálogo sin conexión'))
+    montar()
+    await waitFor(() => expect(api.cargarCatalogo).toHaveBeenCalledOnce())
+    expect(screen.getByRole('link', { name: 'Equipos' })).toHaveAttribute('href', '/explorar?vista=productos')
   })
 
   it('en inglés no queda nada en español (CA-20)', async () => {

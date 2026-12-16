@@ -76,7 +76,9 @@ export function PaginaDetalleKit() {
   return (
     <div className={estilos.pagina}>
       <EnlaceVolver franja={franja} />
-      <Galeria fotos={kit.image_url ? [kit.image_url] : []} nombre={kit.name ?? ''} icono={kit.kind === 'space' ? 'espacio' : 'kit'} />
+      <div className={estilos.galeria}>
+        <Galeria fotos={kit.image_url ? [kit.image_url] : []} nombre={kit.name ?? ''} icono={kit.kind === 'space' ? 'espacio' : 'kit'} />
+      </div>
       <Cabecera nombre={kit.name ?? ''} estado={<EtiquetaUnidad estado={libre ? 'available' : 'occupied'} />}>
         <p className={estilos.dato}>{detalleKit(kit, t)}</p>
         {kit.description && <p className={estilos.descripcion}>{kit.description}</p>}

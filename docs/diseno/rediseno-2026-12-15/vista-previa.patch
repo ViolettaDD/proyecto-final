@@ -1,0 +1,118 @@
+--- a/app/src/app/Layout.module.css
++++ b/app/src/app/Layout.module.css
+@@ -31,3 +31,11 @@
+     padding: var(--esp-5) var(--esp-6);
+   }
+ }
++
++.vistaPrevia {
++  margin-block-end: var(--esp-5);
++  padding-block-end: var(--esp-2);
++  border-block-end: 1px solid var(--color-borde);
++  color: var(--color-gris);
++  font: var(--texto-pequeno);
++}
+--- a/app/src/app/Layout.tsx
++++ b/app/src/app/Layout.tsx
+@@ -36,6 +36,7 @@
+     <div className={conMenu ? `${estilos.marco} ${estilos.marcoConMenu}` : estilos.marco}>
+       <BarraSuperior titulo={t('app.nombre')} acciones={rol === 'student' ? <AccionesBarra /> : undefined} />
+       <main className={conMenu ? `${estilos.contenido} ${estilos.conMenu}` : estilos.contenido}>
++        {rol === 'student' && <p className={estilos.vistaPrevia}>{t('vistaPrevia')}</p>}
+         <Outlet />
+       </main>
+       <MenuInferior items={items} />
+--- a/app/src/features/reservas/api.ts
++++ b/app/src/features/reservas/api.ts
+@@ -1,6 +1,7 @@
+ // Carril C. Único archivo que habla con las tablas y funciones de reservas.
+ import type { SupabaseClient } from '@supabase/supabase-js'
+ import { supabase } from '../../lib/supabase'
++import { reservasMuestra } from './reservasMuestra'
+ import type { ArticuloReserva, Carrito, ItemCarrito, MotivoProblema, Solicitud, SolicitudConArticulos } from './tipos'
+
+ // Lo de C todavía no está en database.ts (se genera al aplicar las migraciones): cliente sin tipos.
+@@ -60,6 +61,10 @@
+ }
+
+ export async function cancelarReserva(id: number): Promise<void> {
++  if (import.meta.env.VITE_SESION_SIMULADA === 'student') {
++    sessionStorage.setItem('muestra-cancelada-' + id, 'true')
++    return
++  }
+   const { error } = await bd.rpc('change_request_status', { p_reservation_id: id, p_status: 'cancelled' })
+   if (error) throw error
+ }
+@@ -78,6 +83,7 @@
+
+ /** Filtra por dueño además de RLS: un admin también pasaría la política y vería las de todos. */
+ export async function cargarMisReservas(usuarioId: string): Promise<SolicitudConArticulos[]> {
++  if (usuarioId === 'simulado-student') return reservasMuestra()
+   const { data, error } = await bd
+     .from('reservations')
+     .select(COLUMNAS)
+@@ -97,6 +103,10 @@
+ /** null si no existe o es de otra persona (RLS no la devuelve). */
+ export async function cargarReserva(id: number, usuarioId: string): Promise<DetalleReserva | null> {
+   if (!Number.isInteger(id) || id <= 0) return null
++  if (usuarioId === 'simulado-student') {
++    const reserva = (await reservasMuestra()).find((fila) => fila.id === id)
++    return reserva ? { reserva, minutosParaCancelar: 60, minutosDeTolerancia: 30 } : null
++  }
+   const [fila, ajustes] = await Promise.all([
+     bd.from('reservations').select(COLUMNAS).eq('id', id).eq('profile_id', usuarioId).maybeSingle(),
+     bd.from('reservation_settings').select('cancel_min_minutes, pickup_tolerance_minutes').single(),
+--- /dev/null
++++ b/app/src/features/reservas/reservasMuestra.ts
+@@ -0,0 +1,35 @@
++import type { EstadoReserva } from '../../lib/estados'
++import { cargarCatalogo } from '../catalogo/api'
++import type { SolicitudConArticulos } from './tipos'
++
++export async function reservasMuestra(): Promise<SolicitudConArticulos[]> {
++  const { equipos } = await cargarCatalogo()
++  const equipo = equipos.find((item) => item.image_url && /canon|sony/i.test(item.name ?? ''))
++  const ejemplos: { estado: EstadoReserva; dias: number }[] = [
++    { estado: 'pending', dias: 2 },
++    { estado: 'approved', dias: 4 },
++    { estado: 'in_progress', dias: 0 },
++    { estado: 'completed', dias: -5 },
++    { estado: 'cancelled', dias: -8 },
++  ]
++  return ejemplos.map(({ estado, dias }, indice) => {
++    const fecha = new Date()
++    fecha.setDate(fecha.getDate() + dias)
++    const inicio = fecha.toISOString()
++    const fin = new Date(fecha.getTime() + 3_600_000).toISOString()
++    const id = indice + 1
++    const cancelada = estado === 'cancelled' || sessionStorage.getItem('muestra-cancelada-' + id) === 'true'
++    return {
++      id, code: 10458 + indice, status: cancelada ? 'cancelled' : estado,
++      starts_at: inicio, ends_at: fin, student_note: null,
++      created_at: new Date(Date.now() - 10 * 86_400_000).toISOString(),
++      status_changed_at: inicio, approved_at: estado === 'approved' ? inicio : null,
++      returned_at: estado === 'completed' ? fin : null,
++      cancelled_by: cancelada ? 'student' : null, cancel_reason: null,
++      articulos: equipo && indice !== 4 ? [{
++        id, reservation_id: id, kind: 'asset', asset_id: null, stock_item_id: null, kit_id: null,
++        quantity: 1, name: equipo.name ?? '', unit_label: '1', image_url: equipo.image_url,
++      }] : [],
++    }
++  })
++}
+--- a/app/src/i18n/locales/en/common.json
++++ b/app/src/i18n/locales/en/common.json
+@@ -1,4 +1,5 @@
+ {
++  "vistaPrevia": "Preview · Sample reservations",
+   "app": {
+     "nombre": "USFQ Reserva COCOA",
+     "subtitulo": "Audiovisual equipment and spaces"
+--- a/app/src/i18n/locales/es/common.json
++++ b/app/src/i18n/locales/es/common.json
+@@ -1,4 +1,5 @@
+ {
++  "vistaPrevia": "Vista previa · Reservas de ejemplo",
+   "app": {
+     "nombre": "USFQ Reserva COCOA",
+     "subtitulo": "Equipos y espacios audiovisuales"

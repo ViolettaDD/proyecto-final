@@ -112,7 +112,9 @@ function Contenido({ detalle, disponibilidad, franja, cambiarFranja }: Contenido
 
   return (
     <>
-      <Galeria fotos={fotosDe(equipo.images, equipo.image_url)} nombre={nombre} icono={tipoIconoDeCategoria(equipo.category)} />
+      <div className={estilos.galeria}>
+        <Galeria fotos={fotosDe(equipo.images, equipo.image_url)} nombre={nombre} icono={tipoIconoDeCategoria(equipo.category)} />
+      </div>
       <Cabecera nombre={nombre} estado={<EtiquetaUnidad estado={estadoEquipo(equipo, libres)} />}>
         {equipo.description && <p className={estilos.descripcion}>{equipo.description}</p>}
       </Cabecera>
