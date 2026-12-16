@@ -112,3 +112,23 @@ export async function cargarReserva(id: number, usuarioId: string): Promise<Deta
     minutosDeTolerancia: ajustes.data.pickup_tolerance_minutes as number,
   }
 }
+
+/**
+ * Spec 03 CA-10: última vez que el admin cambió los artículos de cada reserva (evento 'items_changed').
+ * RLS deja al estudiante leer solo los eventos de sus reservas.
+ */
+export async function cargarCambiosDeArticulos(reservas: readonly number[]): Promise<Map<number, string>> {
+  if (reservas.length === 0) return new Map()
+  const { data, error } = await bd
+    .from('reservation_events')
+    .select('reservation_id, changed_at')
+    .eq('kind', 'items_changed')
+    .in('reservation_id', reservas)
+  if (error) throw error
+  const ultimos = new Map<number, string>()
+  for (const e of data as { reservation_id: number; changed_at: string }[]) {
+    const previo = ultimos.get(e.reservation_id)
+    if (!previo || Date.parse(e.changed_at) > Date.parse(previo)) ultimos.set(e.reservation_id, e.changed_at)
+  }
+  return ultimos
+}

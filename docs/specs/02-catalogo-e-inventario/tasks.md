@@ -76,3 +76,7 @@ Plan: [docs/superpowers/plans/2026-12-02-solicitudes-hoy.md](../../superpowers/p
 
 ### T15. Documentos (contrato, DE-24, deuda técnica)
 - [x] Hecho (15 dic 2026)
+
+### T16. Aviso al estudiante en la campana cuando cambian sus artículos
+- **Criterios:** spec 02c CA-9 y spec 03 CA-10
+- [x] Hecho (`editarSolicitudSql.test.ts` y `pantallas.test.tsx` en verde). Falta aplicar `20261216130000_reservas_event_kind.sql` y `20261216130100_catalogo_items_changed_event.sql`, en ese orden.

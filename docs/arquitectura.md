@@ -138,7 +138,7 @@ Pantallas admin de la 2.ª tarea (en `features/catalogo/`): **Solicitudes** y **
 
 | Nombre | Argumentos | Retorno | Quién la usa |
 |---|---|---|---|
-| `admin_update_reservation_items(p_reservation_id bigint, p_items jsonb)` | reserva y la lista **completa final** con el formato de `create_request`: `[{kind: 'asset' \| 'stock_item' \| 'kit', id, quantity}]` (un espacio es `kit`) | `void`. `security definer`, `search_path = ''`, `execute` solo para `authenticated` | Pantalla Editar artículos (B) |
+| `admin_update_reservation_items(p_reservation_id bigint, p_items jsonb)` | reserva y la lista **completa final** con el formato de `create_request`: `[{kind: 'asset' \| 'stock_item' \| 'kit', id, quantity}]` (un espacio es `kit`) | `void`. `security definer`, `search_path = ''`, `execute` solo para `authenticated`. Si algo cambió, inserta un evento `items_changed` en `reservation_events` (`20261216130100`) | Pantalla Editar artículos (B) |
 
 - **Errores** (`message`): `catalogo.not_allowed` (no es admin), `catalogo.not_found`, `catalogo.not_editable` (no es `pending` ni `approved`), `catalogo.empty_items`, `catalogo.invalid_items` (formato o artículo repetido) y `catalogo.unavailable`, con `detail` = `[{kind, id, reason}]` y `reason` en `not_bookable`, `occupied`, `insufficient` o `schedule`.
 - **Lo que usa de C** (solo llama, no cambia nada): `reservation_private.shortages(lista, starts_at, ends_at, p_exclude => id)` y `reservation_private.expand_item`, y toma **el mismo candado** que la aprobación, `pg_advisory_xact_lock(hashtextextended('reservation_approval', 0))`, antes del `select … for update` de la reserva. Escribe `reservation_items` de esa reserva: borra lo quitado, cambia la cantidad de los lotes y agrega lo nuevo con las fechas de la reserva.
@@ -147,7 +147,7 @@ Pantallas admin de la 2.ª tarea (en `features/catalogo/`): **Solicitudes** y **
 ### Carril C. Reservas
 Spec: [docs/specs/03-reservas/spec.md](specs/03-reservas/spec.md). Migraciones `20261202090000`–`20261202090300` (`*_reservas_*`), **sin aplicar** en la base alojada.
 
-Tablas: `reservations`, `reservation_items`, `reservation_admin_notes` (nota interna, solo admin), `reservation_events`, `carts`, `reservation_settings` (`preparation_minutes`, `cancel_min_minutes`, `pickup_tolerance_minutes`). El cliente no escribe en ellas, salvo `carts` y, el admin, `reservation_settings`.
+Tablas: `reservations`, `reservation_items`, `reservation_admin_notes` (nota interna, solo admin), `reservation_events` (con `kind`: `status` o `items_changed`; el estudiante lee los de sus reservas, sin `changed_by`; por eso nadie puede hacer `select('*')` sobre ella desde la API: hay que nombrar las columnas), `carts`, `reservation_settings` (`preparation_minutes`, `cancel_min_minutes`, `pickup_tolerance_minutes`). El cliente no escribe en ellas, salvo `carts` y, el admin, `reservation_settings`.
 
 | Nombre | Argumentos | Retorno | Quién la usa |
 |---|---|---|---|

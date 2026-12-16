@@ -108,7 +108,8 @@
   },
   "avisos": {
     "titulo": "Notificaciones",
-    "vacio": "Aquí verás los avisos de tus reservas."
+    "vacio": "Aquí verás los avisos de tus reservas.",
+    "articulosCambiados": "Cambiaron los artículos de tu reserva"
   },
   "errores": {
     "generico": "No pudimos completar la acción. Revisa tu conexión e inténtalo otra vez.",
